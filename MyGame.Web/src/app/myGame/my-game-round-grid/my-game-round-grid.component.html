@@ -1,0 +1,11 @@
+<div class="my-game-round-grid">
+  <div class="my-game-round-theme" *ngFor="let theme of state.round.themes">
+    <div class="my-game-round-cell">{{theme.name}}</div>
+    <div class="my-game-round-cell"
+      [ngClass]="{ 'my-game-round-active-cell': question.id && !question.isComplete && canSelectQuestions }"
+      *ngFor="let question of theme.questions; trackBy: trackById"
+      (click)="canSelectQuestions ? selectQuestion(question.id) : null">
+      <span *ngIf="!question.isComplete">{{question.price}}</span>
+    </div>
+  </div>
+</div>

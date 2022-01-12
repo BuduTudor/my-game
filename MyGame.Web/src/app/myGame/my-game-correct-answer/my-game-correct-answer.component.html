@@ -1,0 +1,13 @@
+<div class="my-game-correct-answer">
+  <div *ngIf="state.currentQuestion.answerContent != null">
+    <div *ngIf="isImage">
+      <img *ngIf="state.currentQuestion.answerContent" [src]="state.currentQuestion.answerContent"/>
+      <div *ngIf="!state.currentQuestion.answerContent">
+        {{state.currentQuestion.answer}}
+      </div>
+    </div>
+  </div>
+  <div *ngIf="state.currentQuestion.answerContent == null" class="text-answer">
+    {{state.currentQuestion.answer}}
+  </div>
+</div>

@@ -1,0 +1,22 @@
+.question-grid {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.question-grid img {
+  max-height: 100%;
+  max-width: 100%;
+}
+
+.question-content {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+}
+
+.question-text {
+  text-align: center;
+}

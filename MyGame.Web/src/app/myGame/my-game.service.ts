@@ -1,0 +1,77 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+
+import { environment } from 'src/environments/environment';
+import { Observable } from 'rxjs';
+import { MyGamePackageListInfo } from './models/my-game-package-list-info';
+import { MyGamePackageUpload } from './models/my-game-package-upload';
+import { MyGameSessionListInfo } from './models/my-game-session-list-info';
+import { MyGameCreateSessionCommand } from './models/my-game-create-session-command';
+import { MyGameState } from './models/my-game-state';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class MyGameService {
+
+  constructor(
+    private httpClient: HttpClient
+  ) { }
+
+  getPackages(): Observable<MyGamePackageListInfo[]> {
+    return this.httpClient.get<MyGamePackageListInfo[]>(`${environment.apiUrl}packages`);
+  }
+
+  uploadPackage(packageUpload: MyGamePackageUpload) {
+    const formData = new FormData();
+    formData.append("file", packageUpload.file);
+    formData.append("name", packageUpload.packageName);
+
+    return this.httpClient.post(`${environment.apiUrl}packages`, formData);
+  }
+
+  getSessions(): Observable<MyGameSessionListInfo[]> {
+    return this.httpClient.get<MyGameSessionListInfo[]>(`${environment.apiUrl}sessions`);
+  }
+
+  createSession(command: MyGameCreateSessionCommand): Observable<string> {
+    return this.httpClient.post<string>(`${environment.apiUrl}sessions`, command);
+  }
+
+  joinSession(sessionId: string): Observable<MyGameState> {
+    return this.httpClient.put<MyGameState>(`${environment.apiUrl}sessions/${sessionId}/join`, {});
+  }
+
+  ready(sessionId: string): Observable<boolean> {
+    return this.httpClient.put<boolean>(`${environment.apiUrl}sessions/${sessionId}/readiness`, {});
+  }
+
+  selectQuestion(sessionId: string, questionId: string) {
+    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/questions/${questionId}/select`, {});
+  }
+
+  selectPlayer(sessionId: string, playerId: string) {
+    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/players/${playerId}/select`, {});
+  }
+
+  pauseSession(sessionId: string) {
+    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/pause`, {});
+  }
+
+  startSession(sessionId: string) {
+    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/start`, {});
+  }
+
+  restartSession(sessionId: string) {
+    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/restart`, {});
+  }
+
+  answerQuestion(sessionId: string) {
+    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/answer`, {});
+  }
+
+  submitShowmanQuestionDecision(sessionId: string, value: boolean) {
+    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/answer/correctness/${value}`, {});
+
+  }
+}

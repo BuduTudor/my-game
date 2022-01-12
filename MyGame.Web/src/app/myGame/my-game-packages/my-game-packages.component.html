@@ -1,0 +1,46 @@
+<form name="fileUpload" [formGroup]="packageForm">
+  <div class="form-group" *ngIf="uploadError">
+    <div class="alert alert-danger">
+      {{uploadError}}
+    </div>
+  </div>
+
+  <fieldset class="form-group">
+    <label for="packageName">Package Name</label>
+    <input class="form-control"
+      type="text"
+      formControlName="packageName"
+      [class.is-invalid]="packageForm.get('packageName')?.invalid && packageForm.get('packageName')?.touched"/>
+  </fieldset>
+
+  <fieldset class="form-group">
+    <label for="pacakge">Package</label>
+    <input id="package" name="package" class="form-control-file" type="file" (change)="onFileChange($event)" accept=".siq" />
+  </fieldset>
+
+  <fieldset class="form-group">
+    <button class="btn btn-primary" type="button" (click)="handleSubmit()" [disabled]="packageForm.invalid">
+      Upload
+    </button>
+  </fieldset>
+</form>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Uploaded On</th>
+      <th class="action-cell">
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let pack of packages$ | async">
+      <td>{{pack.name}}</td>
+      <td>{{pack.uploadedOn | date:'dd/MM/yyyy'}}</td>
+      <td class="action-cell">
+        <a class="btn btn-primary" [routerLink]="['/sessions/create', pack.id]">Create Session</a>
+      </td>
+    </tr>
+  </tbody>
+</table>

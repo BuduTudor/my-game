@@ -1,0 +1,80 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using MyGame.Api.DataAccess;
+using MyGame.Api.Exceptions;
+using MyGame.Api.Extensions;
+using MyGame.Api.Services;
+
+namespace MyGame.Api.Controllers
+{
+    [Route("api/packages")]
+    [ApiController]
+    [Authorize]
+    public class PackagesController : ControllerBase
+    {
+        private readonly ILogger<PackagesController> _logger;
+        private readonly IPackageImporter _packageImporter;
+        private readonly MyGameContext _myGameContext;
+
+        public PackagesController(
+            ILogger<PackagesController> logger,
+            IPackageImporter packageImporter,
+            MyGameContext myGameContext)
+        {
+            _logger = logger;
+            _packageImporter = packageImporter;
+            _myGameContext = myGameContext;
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ImportPackage()
+        {
+            var filePath = Path.GetTempFileName();
+
+            try
+            {
+                var form = await Request.ReadFormAsync();
+                if (!form.Files.Any()) return BadRequest();
+
+                if (string.IsNullOrWhiteSpace(form["name"])) return BadRequest();
+
+                using (var stream = System.IO.File.Create(filePath))
+                {
+                    await form.Files[0].CopyToAsync(stream);
+                }
+
+                var package = await _packageImporter.Import(filePath, form["name"]);
+
+                return Ok(package.Id);
+            }
+            catch (PackageNameAlreadyExistsException)
+            {
+                return StatusCode(StatusCodes.Status409Conflict, new { PackageNameConflict = true });
+            }
+            catch (PackageChecksumAlreadyExistsException ex)
+            {
+                return StatusCode(StatusCodes.Status409Conflict, new { PacckageChecksumConflict = true, PackageName = ex.Name });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Could not import a new package", ex);
+                return StatusCode(StatusCodes.Status500InternalServerError);
+            }
+            finally
+            {
+                if (System.IO.File.Exists(filePath))
+                {
+                    System.IO.File.Delete(filePath);
+                }
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetPackages()
+        {
+            var packages = await _myGameContext.Packages.AsNoTracking().ToListAsync();
+            return Ok(packages.Select(x => x.ToPackageListInfo()).ToList());
+        }
+    }
+}

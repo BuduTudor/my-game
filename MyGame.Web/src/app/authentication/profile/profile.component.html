@@ -1,0 +1,112 @@
+<form [formGroup]="profileForm" (ngSubmit)="handleSubmit()">
+  <fieldset class="form-group">
+    <button
+      type="submit"
+      class="btn btn-primary"
+      [disabled]="profileForm.invalid || !profileForm.dirty">Save</button>
+  </fieldset>
+  <fieldset class="form-group">
+    <label for="nickName" class="form-label">Nick Name</label>
+    <input
+      type="text"
+      id="nickName"
+      name="nickName"
+      class="form-control"
+      formControlName="nickName"
+      [class.is-invalid]="profileForm.get('nickName')?.invalid"/>
+  </fieldset>
+  <fieldset class="form-group">
+    <label for="avatar" class="form-label">Avatar (Max 1MB)</label>
+    <div class="text-danger mb-2" *ngIf="sizeTooLarge">The size of the selected file is too large</div>
+    <input
+      type="file"
+      id="avatar"
+      name="avatar"
+      class="form-control-file"
+      accept=".png,.jpg,.jpeg"
+      (change)="onAvatarChange($event)"/>
+    <img
+      *ngIf="profileForm.get('avatar')?.value"
+      [src]="profileForm.get('avatar')?.value"
+      class="avatar mt-3" />
+  </fieldset>
+  <fieldset class="form-group">
+    <label class="form-label" class="form-label">Time To Choose Question by Players ({{profileForm.get('timeToChooseQuestionByPlayers')?.value}})</label>
+    <input
+      type="range"
+      class="form-control-range"
+      id="timeToChooseQuestionByPlayers"
+      name="timeToChooseQuestionByPlayers"
+      min="5"
+      max="60"
+      formControlName="timeToChooseQuestionByPlayers" />
+  </fieldset>
+  <fieldset class="form-group">
+    <label class="form-label" class="form-label">Time To Answer A Question ({{profileForm.get('timeToAnswerQuestion')?.value}})</label>
+    <input
+      type="range"
+      class="form-control-range"
+      id="timeToAnswerQuestion"
+      name="timeToAnswerQuestion"
+      min="5"
+      max="60"
+      formControlName="timeToAnswerQuestion" />
+  </fieldset>
+  <fieldset class="form-group">
+    <label class="form-label" class="form-label">Time To Give A Secret Question Away ({{profileForm.get('timeToGiveSecretQuestionAway')?.value}})</label>
+    <input
+      type="range"
+      class="form-control-range"
+      id="timeToGiveSecretQuestionAway"
+      name="timeToGiveSecretQuestionAway"
+      min="5"
+      max="60"
+      formControlName="timeToGiveSecretQuestionAway" />
+  </fieldset>
+  <fieldset class="form-group">
+    <label class="form-label" class="form-label">Time To Make A Bet ({{profileForm.get('timeToMakeABet')?.value}})</label>
+    <input
+      type="range"
+      class="form-control-range"
+      id="timeToMakeABet"
+      name="timeToMakeABet"
+      min="5"
+      max="60"
+      formControlName="timeToMakeABet" />
+  </fieldset>
+  <fieldset class="form-group">
+    <label class="form-label" class="form-label">Time To Select A Final Theme ({{profileForm.get('timeToSelectFinalTheme')?.value}})</label>
+    <input
+      type="range"
+      class="form-control-range"
+      id="timeToSelectFinalTheme"
+      name="timeToSelectFinalTheme"
+      min="5"
+      max="60"
+      formControlName="timeToSelectFinalTheme" />
+  </fieldset>
+  <fieldset class="form-group">
+    <label class="form-label" class="form-label">Time To Think On Final Question ({{profileForm.get('timeToThinkOnFinalQuestion')?.value}})</label>
+    <input
+      type="range"
+      class="form-control-range"
+      id="timeToThinkOnFinalQuestion"
+      name="timeToThinkOnFinalQuestion"
+      min="5"
+      max="60"
+      formControlName="timeToThinkOnFinalQuestion" />
+  </fieldset>
+  <fieldset class="form-group">
+    <div class="form-check">
+      <input
+        type="checkbox"
+        class="form-check-input"
+        id="noPenaltyForWrongAnswer"
+        name="noPenaltyForWrongAnswer"
+        formControlName="noPenaltyForWrongAnswer" />
+      <label class="form-check-label" for="noPenaltyForWrongAnswer">
+        No Penalty For Wrong Answer
+      </label>
+    </div>
+  </fieldset>
+</form>

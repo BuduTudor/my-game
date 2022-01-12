@@ -1,0 +1,19 @@
+<div class="question-grid">
+  <div class="question-content">
+    <div *ngIf="!!state.userSelectingPlayer; else elseBlock">
+      Cat in a box
+    </div>
+    <ng-template #elseBlock>
+      <div *ngIf="isText" class="question-text">
+        {{state.currentQuestion.questionContent}}
+      </div>
+      <div *ngIf="isImage">
+        <img *ngIf="!!state.currentQuestion.questionContent" [src]="state.currentQuestion.questionContent"/>
+        <div *ngIf="!state.currentQuestion.questionContent">
+          Image Not Found
+        </div>
+      </div>
+    </ng-template>
+  </div>
+</div>
+

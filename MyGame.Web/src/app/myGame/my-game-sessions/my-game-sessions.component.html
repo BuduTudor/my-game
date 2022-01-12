@@ -1,0 +1,21 @@
+<table class="table">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Created On</th>
+      <th>Finished On</th>
+      <th class="action-cell">
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let session of sessions$ | async">
+      <td>{{session.name}}</td>
+      <td>{{session.createdOn | date:'dd/MM/yyyy HH:mm'}}</td>
+      <td>{{session.finishedOn ? (session.finishedOn | date:'dd/MM/yyyy HH:mm') : 'In Progress'}}</td>
+      <td class="action-cell">
+        <a class="btn btn-primary" *ngIf="session.canJoin" [routerLink]="['/sessions', session.id]">Join</a>
+      </td>
+    </tr>
+  </tbody>
+</table>

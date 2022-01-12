@@ -1,0 +1,28 @@
+.my-game-question-answer-container {
+  display: grid;
+  grid-template-rows: 25px auto 40px;
+  width: 80%;
+}
+
+.my-game-question-answer-title {
+  grid-row: 1 / 2;
+  display: flex;
+  text-align: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+.my-game-question-answer {
+  grid-row: 2 / 3;
+  display: flex;
+  text-align: center;
+  justify-content: center;
+  padding: 20px 5px 20px 5px;
+}
+
+.my-game-question-answer-controls {
+  grid-row: 3 / 4;
+  display: flex;
+  justify-content: space-evenly;
+}
+

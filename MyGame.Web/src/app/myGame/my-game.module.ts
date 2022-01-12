@@ -1,0 +1,41 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+import { MyGamePackagesComponent } from './my-game-packages/my-game-packages.component';
+import { MyGameSessionsComponent } from './my-game-sessions/my-game-sessions.component';
+import { MyGameService } from './my-game.service';
+import { MyGameSessionCreateComponent } from './my-game-session-create/my-game-session-create.component';
+import { MyGameSessionComponent } from './my-game-session/my-game-session.component';
+import { MyGamePlayerComponent } from './my-game-player/my-game-player.component';
+import { MyGameRoundGridComponent } from './my-game-round-grid/my-game-round-grid.component';
+import { MyGameRoundPresentationComponent } from './my-game-round-presentation/my-game-round-presentation.component';
+import { MyGameQuestionComponent } from './my-game-question/my-game-question.component';
+import { MyGameTimerComponent } from './my-game-timer/my-game-timer.component';
+import { MyGameQuestionAnswerComponent } from './my-game-question-answer/my-game-question-answer.component';
+import { MyGameCorrectAnswerComponent } from './my-game-correct-answer/my-game-correct-answer.component';
+
+@NgModule({
+  declarations: [
+    MyGamePackagesComponent,
+    MyGameSessionsComponent,
+    MyGameSessionCreateComponent,
+    MyGameSessionComponent,
+    MyGamePlayerComponent,
+    MyGameRoundGridComponent,
+    MyGameRoundPresentationComponent,
+    MyGameQuestionComponent,
+    MyGameTimerComponent,
+    MyGameQuestionAnswerComponent,
+    MyGameCorrectAnswerComponent
+  ],
+  providers: [
+    MyGameService,
+  ],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    RouterModule
+  ],
+})
+export class MyGameModule { }
