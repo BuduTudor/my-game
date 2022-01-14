@@ -24,7 +24,9 @@ namespace MyGame.Api.Extensions
                 IsFinal = string.Equals(round.Type, "final", StringComparison.InvariantCultureIgnoreCase),
                 Themes = round.Themes.Theme.Select(theme => new GameSessionTheme
                 {
+                    Id = Guid.NewGuid(),
                     Name = theme.Name,
+                    IsRemoved = false,
                     Questions = theme.Questions.Question.Select(question =>
                     {
                         var questionAtom = question.Scenario?.Atom.FirstOrDefault();

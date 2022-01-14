@@ -8,6 +8,7 @@ export interface MyGameState {
   totalRounds: number;
   isStarted: boolean;
   isPaused: boolean;
+  isFinished: boolean;
   currentQuestion: MyGameStateCurrentQuestion;
   presentingRound: boolean;
   timer: MyGameStateTimer;
@@ -19,6 +20,9 @@ export interface MyGameState {
   userMakingABet: string;
   userWhoSelectedTheBet: boolean;
   betPrice: number;
+  userRemovingTheme: string;
+  answeringFinalRound: boolean;
+  userAwaitingFinaleDecision: string;
   [key: string]: any
 }
 
@@ -31,6 +35,7 @@ export interface MyGameStateParticipant {
   betPrice?: number;
   isFullSend: boolean;
   mustMakeABet: boolean;
+  answer?: string;
 }
 
 export interface MyGameStateRound {
@@ -41,7 +46,9 @@ export interface MyGameStateRound {
 }
 
 export interface MyGameStateRoundTheme {
+  id: string;
   name: string;
+  isRemoved: boolean;
   questions: MyGameStateRoundThemeQuestion[];
 }
 

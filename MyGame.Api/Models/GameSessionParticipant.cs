@@ -12,5 +12,8 @@
         public bool IsFullSend { get; set; }
         public bool PassOnBet { get; set; }
         public bool MustMakeABet { get; set; }
+        public int? FinalRoundBet { get; set; }
+        public string? FinalRoundAnswer { get; set; }
+        public bool DecisionTakenInFinale { get; set; }
     }
 }

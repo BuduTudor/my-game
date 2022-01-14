@@ -160,5 +160,27 @@ namespace MyGame.Api.Controllers
             await _gameCoordinator.SelectNextRound(sessionId, userId.Value);
             return Ok();
         }
+
+        [HttpPut("{sessionId}/themes/{themeId}/remove")]
+        public async Task<IActionResult> RemoveTheme(Guid sessionId, Guid themeId)
+        {
+            var userId = User.GetId();
+            if (userId == null) return Unauthorized();
+
+            await _gameCoordinator.RemoveTheme(sessionId, themeId, userId.Value);
+            return Ok();
+        }
+
+        [HttpPut("{sessionId}/answer/finale")]
+        public async Task<IActionResult> SubmitFinaleAnswer(Guid sessionId, GameSessionFinaleAnswerCommand command)
+        {
+            var userId = User.GetId();
+            if (userId == null) return Unauthorized();
+
+            command.UserId = userId.Value;
+
+            await _gameCoordinator.SubmitFinaleAnswer(sessionId, command);
+            return Ok();
+        }
     }
 }

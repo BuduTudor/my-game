@@ -27,5 +27,9 @@
         public bool ShowmanDeciding { get; set; }
         public bool DisplayingCorrectAnswer { get; set; }
         public Guid? UserMakingABet { get; set; }
+        public Guid? UserRemovingTheme { get; set; }
+        public bool AnsweringFinalRound { get; set; }
+        public Guid? UserAwaitingFinaleDecision { get; set; }
+        public bool IsFinalRound => Rounds[CurrentRound - 1].IsFinal;
     }
 }

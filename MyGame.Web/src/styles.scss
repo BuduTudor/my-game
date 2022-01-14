@@ -4,3 +4,8 @@
 
 /* Importing Datepicker SCSS file. */
 @import "~ngx-bootstrap/datepicker/bs-datepicker";
+
+
+.modal-dialog-centered {
+  align-items: end;
+}

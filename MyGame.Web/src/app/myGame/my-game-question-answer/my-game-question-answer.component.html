@@ -5,7 +5,7 @@
   <div class="my-game-question-answer">
     {{state.currentQuestion.answer}}
   </div>
-  <div class="my-game-question-answer-controls" *ngIf="!!state.userAnsweringQuestion">
+  <div class="my-game-question-answer-controls" *ngIf="!!state.userAnsweringQuestion || !!state.userAwaitingFinaleDecision">
     <button type="button" class="btn btn-primary" (click)="handleDecision(true)">
       Correct
     </button>

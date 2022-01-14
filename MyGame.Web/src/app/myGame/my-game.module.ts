@@ -15,6 +15,8 @@ import { MyGameTimerComponent } from './my-game-timer/my-game-timer.component';
 import { MyGameQuestionAnswerComponent } from './my-game-question-answer/my-game-question-answer.component';
 import { MyGameCorrectAnswerComponent } from './my-game-correct-answer/my-game-correct-answer.component';
 import { MyGameBetComponent } from './my-game-bet/my-game-bet.component';
+import { MyGameFinalRoundAnswerComponent } from './my-game-final-round-answer/my-game-final-round-answer.component';
+import { MyGamePlayerAnswerComponent } from './my-game-player-answer/my-game-player-answer.component';
 
 @NgModule({
   declarations: [
@@ -29,7 +31,9 @@ import { MyGameBetComponent } from './my-game-bet/my-game-bet.component';
     MyGameTimerComponent,
     MyGameQuestionAnswerComponent,
     MyGameCorrectAnswerComponent,
-    MyGameBetComponent
+    MyGameBetComponent,
+    MyGameFinalRoundAnswerComponent,
+    MyGamePlayerAnswerComponent
   ],
   providers: [
     MyGameService,

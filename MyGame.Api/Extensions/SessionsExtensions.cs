@@ -40,6 +40,7 @@ namespace MyGame.Api.Extensions
                 },
                 IsStarted = session.IsStarted,
                 IsPaused = session.PausedAt != null,
+                IsFinished = session.FinishedOn != null,
                 Round = new GameStateRound
                 {
                     Name = round.Name,
@@ -47,7 +48,9 @@ namespace MyGame.Api.Extensions
                     IsFinal = round.IsFinal,
                     Themes = round.Themes.Select(x => new GameStateRoundTheme
                     {
+                        Id = x.Id,
                         Name = x.Name,
+                        IsRemoved = x.IsRemoved,
                         Questions = x.Questions.Select(x => new GameStateRoundThemeQuestion
                         {
                             Id = x.Id,
@@ -66,8 +69,9 @@ namespace MyGame.Api.Extensions
                     IsReady = x.IsReady,
                     CurrentScore = x.CurrentScore,
                     IsFullSend = x.IsFullSend,
-                    BetPrice = x.BetPrice,
-                    MustMakeABet = x.MustMakeABet
+                    BetPrice = !round.IsFinal ? x.BetPrice : x.FinalRoundBet,
+                    MustMakeABet = x.MustMakeABet,
+                    Answer = x.FinalRoundAnswer
                 }).ToList(),
                 WrongAnswers = session.WrongAnswers.ToList(),
                 MaximumNumberOfPlayers = session.MaximumNumberOfPlayers,
@@ -96,7 +100,10 @@ namespace MyGame.Api.Extensions
                 ShowmanDeciding = session.ShowmanDeciding,
                 DisplayingCorrectAnswer = session.DisplayingCorrectAnswer,
                 UserMakingABet = session.UserMakingABet,
-                BetPrice = session.CurrentQuestion?.NextBetPrice
+                BetPrice = session.CurrentQuestion?.NextBetPrice,
+                UserRemovingTheme = session.UserRemovingTheme,
+                AnsweringFinalRound = session.AnsweringFinalRound,
+                UserAwaitingFinaleDecision = session.UserAwaitingFinaleDecision
             };
 
             var maximumNumberOfQuestions = state.Round.Themes.Max(x => x.Questions.Count);
@@ -117,6 +124,24 @@ namespace MyGame.Api.Extensions
             {
                 Id = participant.Id,
                 Avatar = participant.Avatar,
+            };
+        }
+
+        public static GameSessionCurrentQuestion ToCurrentQuestion(this GameSessionQuestion question, GameSessionTheme theme, Guid userId)
+        {
+            return new GameSessionCurrentQuestion
+            {
+                Id = question.Id,
+                QuestionContent = question.QuestionContent,
+                QuestionMediaType = question.QuestionMediaType,
+                AnswerContent = question.AnswerContent,
+                AnswerMediaType = question.AnswerMediaType,
+                SelectedBy = userId,
+                Price = question.Price,
+                Answer = question.Answer,
+                ThemeName = theme.Name,
+                IsSecretQuesiton = question.IsSecretQuestion,
+                IsAuction = question.IsAuction
             };
         }
     }

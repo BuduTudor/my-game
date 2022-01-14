@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AuthenticationService } from 'src/app/authentication/authentication.service';
-import { MyGameState, MyGameStateRoundThemeQuestion } from '../models/my-game-state';
+import { MyGameState, MyGameStateRoundTheme, MyGameStateRoundThemeQuestion } from '../models/my-game-state';
 
 @Component({
   selector: 'app-my-game-round-grid',
@@ -10,6 +10,7 @@ import { MyGameState, MyGameStateRoundThemeQuestion } from '../models/my-game-st
 export class MyGameRoundGridComponent implements OnInit {
   @Input() state!: MyGameState;
   @Output() selection: EventEmitter<string> = new EventEmitter<string>();
+  @Output() removal: EventEmitter<string> = new EventEmitter<string>();
 
   userId: string = '';
 
@@ -21,7 +22,7 @@ export class MyGameRoundGridComponent implements OnInit {
     this.userId = this.authenticationService.getUserId();
   }
 
-  trackById(index: number, item: MyGameStateRoundThemeQuestion) {
+  trackById(index: number, item: MyGameStateRoundThemeQuestion | MyGameStateRoundTheme) {
     return item.id;
   }
 
@@ -29,9 +30,19 @@ export class MyGameRoundGridComponent implements OnInit {
     this.selection.emit(questionId);
   }
 
+  removeTheme(themeId: string) {
+    this.removal.emit(themeId);
+  }
+
   get canSelectQuestions(): boolean {
     return this.state.isStarted &&
       !this.state.isPaused &&
       this.state.userSelectingQuestion === this.userId;
+  }
+
+  get canRemoveTheme(): boolean {
+    return this.state.isStarted &&
+      !this.state.isPaused &&
+      this.state.userRemovingTheme === this.userId;
   }
 }

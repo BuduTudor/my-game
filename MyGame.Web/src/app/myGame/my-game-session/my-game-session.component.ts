@@ -6,9 +6,10 @@ import { environment } from 'src/environments/environment';
 import { AuthenticationService } from 'src/app/authentication/authentication.service';
 import { MyGameState, MyGameStateParticipant, MyGameStateTimer } from '../models/my-game-state';
 import { MyGameParticipantAvatar } from '../models/my-game-participant-avatar';
-import { Observable, Subscription, interval, fromEvent, timer } from 'rxjs';
+import { Subscription, fromEvent, timer } from 'rxjs';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { MyGameBetComponent } from '../my-game-bet/my-game-bet.component';
+import { MyGameFinalRoundAnswerComponent } from '../my-game-final-round-answer/my-game-final-round-answer.component';
 
 @Component({
   selector: 'app-my-game-session',
@@ -27,7 +28,8 @@ export class MyGameSessionComponent implements OnInit {
   timerPercentage: number = 100;
   timerSubscription?: Subscription | null;
   spaceSubscription?: Subscription;
-  bsModalRef?: BsModalRef | null;
+  betModal?: BsModalRef | null;
+  answerModal?: BsModalRef | null;
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -41,8 +43,13 @@ export class MyGameSessionComponent implements OnInit {
     return this.state.isStarted &&
       !this.state.presentingRound &&
       !this.state.displayingCorrectAnswer &&
-      (this.state.currentQuestion == null || this.state.userMakingABet != null) &&
-      (this.state.userSelectingPlayer != null || this.state.userSelectingQuestion != null);
+      (
+        this.state.currentQuestion == null ||
+        this.state.userMakingABet != null ||
+        this.state.userRemovingTheme != null ||
+        this.state.userSelectingPlayer != null ||
+        this.state.userSelectingQuestion != null
+      );
   }
 
   get roundPresentationCanBeDisplayed(): boolean {
@@ -55,7 +62,8 @@ export class MyGameSessionComponent implements OnInit {
     return this.state.isStarted &&
       this.state.currentQuestion != null &&
       this.state.userMakingABet == null &&
-      !this.state.displayingCorrectAnswer;
+      !this.state.displayingCorrectAnswer &&
+      this.state.userAwaitingFinaleDecision == null;
   }
 
   ngOnInit(): void {
@@ -121,11 +129,15 @@ export class MyGameSessionComponent implements OnInit {
     this.myGameService.nextRound(this.sessionId).subscribe(() => {});
   }
 
+  handleThemeRemoval(themeId: string) {
+    this.myGameService.removeTheme(this.sessionId, themeId).subscribe(() => {});
+  }
+
   private joinSession() {
     this.myGameService.joinSession(this.sessionId)
       .subscribe(async x => {
         this.state = x;
-
+        console.log(this.state);
         try {
           await this.createHubConnection();
           await this.startHubListeners();
@@ -150,6 +162,7 @@ export class MyGameSessionComponent implements OnInit {
       this.updatePlayers();
       this.handleTimer();
       this.handleBetModal();
+      this.handleAnswerModal();
     });
     this.hubConnection.on('Avatars', (value: MyGameParticipantAvatar[]) => {
       for (let avatar of value) {
@@ -162,10 +175,12 @@ export class MyGameSessionComponent implements OnInit {
       for (let key of Object.keys(value)) {
         this.state[key] = value[key];
       }
+      console.log(this.state);
 
       this.updatePlayers();
       this.handleTimer();
       this.handleBetModal();
+      this.handleAnswerModal();
     });
     await this.hubConnection.send('JoinSession', this.sessionId);
   }
@@ -240,11 +255,11 @@ export class MyGameSessionComponent implements OnInit {
   }
 
   private handleBetModal() {
-    if (this.state.userMakingABet == this.userId && !this.bsModalRef) {
+    if (this.state.userMakingABet == this.userId && !this.betModal) {
       const player = this.players.find(x => x.id == this.userId);
       if (!player) return;
 
-      this.bsModalRef = this.modalService.show(MyGameBetComponent, {
+      this.betModal = this.modalService.show(MyGameBetComponent, {
         initialState: {
           sessionId: this.sessionId,
           minValue: this.state.betPrice,
@@ -254,13 +269,39 @@ export class MyGameSessionComponent implements OnInit {
         backdrop: true,
         ignoreBackdropClick: true
       });
-      this.bsModalRef.onHide?.subscribe(() => {
-        this.bsModalRef = null;
+      this.betModal.onHide?.subscribe(() => {
+        this.betModal = null;
       });
     }
 
-    if (this.state.userMakingABet == null && this.bsModalRef != null) {
-      this.bsModalRef.hide();
+    if (this.state.userMakingABet == null && this.betModal != null) {
+      this.betModal.hide();
     }
+  }
+
+  private handleAnswerModal() {
+    if (!this.state.answeringFinalRound) {
+      this.answerModal?.hide();
+      this.answerModal = null;
+      return;
+    }
+
+    if (!!this.answerModal) return;
+
+    const player = this.players.find(x => x.id == this.userId);
+    if (!player || !!player.answer) return;
+    console.log(player.answer);
+    this.answerModal = this.modalService.show(MyGameFinalRoundAnswerComponent, {
+      initialState: {
+        sessionId: this.sessionId,
+        maxValue: player.currentScore
+      },
+      class: 'modal-dialog-centered',
+      backdrop: false,
+      ignoreBackdropClick: true
+    });
+    this.answerModal.onHide?.subscribe(() => {
+      this.answerModal = null;
+    });
   }
 }

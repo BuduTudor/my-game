@@ -47,7 +47,9 @@ export class MyGamePlayerComponent implements OnInit {
           this.state.userSelectingPlayer === this.player.id ||
           this.state.userSelectingQuestion === this.player.id ||
           this.state.userAnsweringQuestion === this.player.id ||
-          this.state.userMakingABet === this.player.id
+          this.state.userMakingABet === this.player.id ||
+          this.state.userRemovingTheme === this.player.id ||
+          (this.state.userAwaitingFinaleDecision != null && this.player.id === this.state.showman.id)
         );
   }
 

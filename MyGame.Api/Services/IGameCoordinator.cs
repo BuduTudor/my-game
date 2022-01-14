@@ -22,5 +22,7 @@ namespace MyGame.Api.Services
         Task AnswerCorrectnessAsync(Guid sessionId, Guid userId, bool value);
         Task SubmitBet(Guid sessionId, GameSessionBetCommand bet);
         Task SelectNextRound(Guid sessionId, Guid userId);
+        Task RemoveTheme(Guid sessionId, Guid themeId, Guid userId);
+        Task SubmitFinaleAnswer(Guid sessionId, GameSessionFinaleAnswerCommand answer);
     }
 }
