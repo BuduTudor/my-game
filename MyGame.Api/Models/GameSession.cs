@@ -4,6 +4,7 @@
     {
         public Guid Id { get; set; }
         public string Name { get; set; }
+        public bool RequiresSave { get; set; }
         public DateTime CreatedOn { get; set; }
         public DateTime? FinishedOn { get; set; }
         public DateTime? PausedAt { get; set; }
@@ -25,5 +26,6 @@
         public Guid? UserAnsweringQuestion { get; set; }
         public bool ShowmanDeciding { get; set; }
         public bool DisplayingCorrectAnswer { get; set; }
+        public Guid? UserMakingABet { get; set; }
     }
 }

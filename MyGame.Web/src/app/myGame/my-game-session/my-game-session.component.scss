@@ -10,7 +10,7 @@
   grid-column: 1 / 2;
   background-color: rgb(225, 225, 225);
   display: grid;
-  grid-template-rows: 300px auto 50px;
+  grid-template-rows: 300px auto 50px 50px;
 }
 
 .my-game-main-grid-sidebar-showman {
@@ -32,10 +32,26 @@
   justify-content: center;
 }
 
-.my-game-main-grid-sidebar-start-pause-controls {
+.my-game-main-grid-sidebar-round-controls {
   grid-row: 3 / 4;
   display: flex;
   justify-content: space-evenly;
+  align-items: center;
+
+  button {
+    height: 40px;
+  }
+}
+
+.my-game-main-grid-sidebar-start-pause-controls {
+  grid-row: 4 / 5;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+
+  button {
+    height: 40px;
+  }
 }
 
 .my-game-main-grid-view {

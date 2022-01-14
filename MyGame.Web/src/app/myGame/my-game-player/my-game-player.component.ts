@@ -29,9 +29,7 @@ export class MyGamePlayerComponent implements OnInit {
   }
 
   get isUser(): boolean {
-    return !!this.userId &&
-      !!this.player.id &&
-      !!this.state &&
+    return !!this.player.id &&
       this.player.id == this.userId &&
       this.state.showman.id != this.userId;
   }
@@ -44,10 +42,12 @@ export class MyGamePlayerComponent implements OnInit {
 
   get isSelecting(): boolean {
     return !this.state.displayingCorrectAnswer &&
+        !this.state.presentingRound &&
         (
           this.state.userSelectingPlayer === this.player.id ||
           this.state.userSelectingQuestion === this.player.id ||
-          this.state.userAnsweringQuestion === this.player.id
+          this.state.userAnsweringQuestion === this.player.id ||
+          this.state.userMakingABet === this.player.id
         );
   }
 
@@ -61,7 +61,7 @@ export class MyGamePlayerComponent implements OnInit {
   }
 
   get canDisplayQuestionPrice(): boolean {
-    return false;
+    return this.player.betPrice != null;
   }
 
   onReadyClick() {

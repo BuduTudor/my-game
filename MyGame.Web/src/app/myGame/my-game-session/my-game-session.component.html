@@ -8,6 +8,9 @@
       <app-my-game-question-answer *ngIf="!!state.currentQuestion && state.showman.id === userId" [state]="state" (decision)="handleQuestionDecision($event)">
       </app-my-game-question-answer>
     </div>
+    <div class="my-game-main-grid-sidebar-round-controls">
+      <button type="button" class="btn btn-primary" *ngIf="state.isStarted && state.showman.id == this.userId && !state.isPaused" (click)="nextRound()">Next Round</button>
+    </div>
     <div class="my-game-main-grid-sidebar-start-pause-controls">
       <button type="button" class="btn btn-primary" *ngIf="!state.isStarted && state.showman.id == this.userId" (click)="start()">Start Game</button>
       <button type="button" class="btn btn-primary" *ngIf="state.isStarted" (click)="pause()">{{ state.isPaused ? 'Unpause Game' : 'Pause Game' }}</button>
@@ -22,7 +25,7 @@
       </app-my-game-round-presentation>
       <app-my-game-question *ngIf="questionCanBeDisplayed" [state]="state">
       </app-my-game-question>
-      <app-my-game-correct-answer *ngIf="state.displayingCorrectAnswer" [state]="state">
+      <app-my-game-correct-answer *ngIf="state.displayingCorrectAnswer && state.currentQuestion != null" [state]="state">
       </app-my-game-correct-answer>
     </div>
     <div class="my-game-main-grid-view-timer">
@@ -31,9 +34,6 @@
     </div>
   </div>
   <div class="my-game-main-grid-players">
-    <div class="round-time-bar" data-style="smooth" style="--duration: 5;">
-      <div></div>
-    </div>
     <app-my-game-player *ngFor="let player of players" [player]="player" [state]="state" [avatars]="avatars" (ready)="onUserReady()" (selected)="handlePlayerSelected($event)">
     </app-my-game-player>
   </div>

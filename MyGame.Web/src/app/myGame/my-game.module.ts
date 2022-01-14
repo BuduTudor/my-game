@@ -14,6 +14,7 @@ import { MyGameQuestionComponent } from './my-game-question/my-game-question.com
 import { MyGameTimerComponent } from './my-game-timer/my-game-timer.component';
 import { MyGameQuestionAnswerComponent } from './my-game-question-answer/my-game-question-answer.component';
 import { MyGameCorrectAnswerComponent } from './my-game-correct-answer/my-game-correct-answer.component';
+import { MyGameBetComponent } from './my-game-bet/my-game-bet.component';
 
 @NgModule({
   declarations: [
@@ -27,7 +28,8 @@ import { MyGameCorrectAnswerComponent } from './my-game-correct-answer/my-game-c
     MyGameQuestionComponent,
     MyGameTimerComponent,
     MyGameQuestionAnswerComponent,
-    MyGameCorrectAnswerComponent
+    MyGameCorrectAnswerComponent,
+    MyGameBetComponent
   ],
   providers: [
     MyGameService,
@@ -35,7 +37,7 @@ import { MyGameCorrectAnswerComponent } from './my-game-correct-answer/my-game-c
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    RouterModule
+    RouterModule,
   ],
 })
 export class MyGameModule { }

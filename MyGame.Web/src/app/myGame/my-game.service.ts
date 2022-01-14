@@ -8,6 +8,7 @@ import { MyGamePackageUpload } from './models/my-game-package-upload';
 import { MyGameSessionListInfo } from './models/my-game-session-list-info';
 import { MyGameCreateSessionCommand } from './models/my-game-create-session-command';
 import { MyGameState } from './models/my-game-state';
+import { MyGameBetCommand } from './models/my-game-bet-command';
 
 @Injectable({
   providedIn: 'root'
@@ -72,6 +73,13 @@ export class MyGameService {
 
   submitShowmanQuestionDecision(sessionId: string, value: boolean) {
     return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/answer/correctness/${value}`, {});
+  }
 
+  submitBet(sessionId: string, command: MyGameBetCommand) {
+    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/bet`, command);
+  }
+
+  nextRound(sessionId: string) {
+    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/nextRound`, {});
   }
 }

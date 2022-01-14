@@ -20,7 +20,7 @@
     {{player.currentScore}}
   </div>
   <div class="player-box-question-price" *ngIf="canDisplayQuestionPrice">
-    0
+    {{player.isFullSend ? 'Full Send' : player.betPrice }}
   </div>
   <div class="player-box-score" *ngIf="!state.isStarted && !isShowman">
     <span *ngIf="!isUser && userId">{{player.isReady ? 'Ready' : 'Not Ready'}}</span>

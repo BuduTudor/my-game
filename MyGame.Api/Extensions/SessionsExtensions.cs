@@ -64,7 +64,10 @@ namespace MyGame.Api.Extensions
                     NickName = x.NickName,
                     IsDisconnected = x.IsDisconnected,
                     IsReady = x.IsReady,
-                    CurrentScore = x.CurrentScore
+                    CurrentScore = x.CurrentScore,
+                    IsFullSend = x.IsFullSend,
+                    BetPrice = x.BetPrice,
+                    MustMakeABet = x.MustMakeABet
                 }).ToList(),
                 WrongAnswers = session.WrongAnswers.ToList(),
                 MaximumNumberOfPlayers = session.MaximumNumberOfPlayers,
@@ -91,7 +94,9 @@ namespace MyGame.Api.Extensions
                 UserSelectingQuestion = session.UserSelectingQuestion,
                 UserAnsweringQuestion = session.UserAnsweringQuestion,
                 ShowmanDeciding = session.ShowmanDeciding,
-                DisplayingCorrectAnswer = session.DisplayingCorrectAnswer
+                DisplayingCorrectAnswer = session.DisplayingCorrectAnswer,
+                UserMakingABet = session.UserMakingABet,
+                BetPrice = session.CurrentQuestion?.NextBetPrice
             };
 
             var maximumNumberOfQuestions = state.Round.Themes.Max(x => x.Questions.Count);
@@ -105,6 +110,7 @@ namespace MyGame.Api.Extensions
 
             return state;
         }
+
         public static GameStateParticipantAvatar ToParticipantAvatar(this GameSessionParticipant participant)
         {
             return new GameStateParticipantAvatar

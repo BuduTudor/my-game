@@ -80,8 +80,7 @@ namespace MyGame.Api.Services
                 if (showman == null) return null;
 
                 gameSession.Showman.UpdateFrom(showman);
-
-                await SaveSessionAsync(gameSession);
+                gameSession.RequiresSave = true;
 
                 return gameSession.ToGameState();
             }
@@ -93,8 +92,7 @@ namespace MyGame.Api.Services
 
                 var player = gameSession.Players.First(x => x.Id == userId);
                 player.UpdateFrom(user);
-
-                await SaveSessionAsync(gameSession);
+                gameSession.RequiresSave = true;
 
                 return gameSession.ToGameState();
             }
@@ -112,7 +110,7 @@ namespace MyGame.Api.Services
                     Id = userId,
                     IsDisconnected = false
                 });
-                await SaveSessionAsync(gameSession);
+                gameSession.RequiresSave = true;
 
                 return gameSession.ToGameState();
             }
@@ -134,8 +132,8 @@ namespace MyGame.Api.Services
                 {
                     gameSession.Showman.IsDisconnected = true;
                 }
+                gameSession.RequiresSave = true;
 
-                await SaveSessionAsync(gameSession);
                 await SendPartialUpdateAsync(gameSession.Id, (state) => new
                 {
                     state.Players,
@@ -184,8 +182,8 @@ namespace MyGame.Api.Services
             if (player == null) return false;
 
             player.IsReady = !player.IsReady;
+            gameSession.RequiresSave = true;
 
-            await SaveSessionAsync(gameSession);
             await SendPartialUpdateAsync(sessionId, (state) => new
             {
                 state.Players
@@ -211,8 +209,8 @@ namespace MyGame.Api.Services
             gameSession.IsStarted = true;
             gameSession.PresentingRound = true;
             gameSession.Timer = new GameSessionTimer(3);
+            gameSession.RequiresSave = true;
 
-            await SaveSessionAsync(gameSession);
             await SendPartialUpdateAsync(sessionId, (state) => new
             {
                 state.IsStarted,
@@ -246,7 +244,8 @@ namespace MyGame.Api.Services
                 Price = question.Price,
                 Answer = question.Answer,
                 ThemeName = theme.Name,
-                IsSecretQuesiton = question.IsSecretQuestion
+                IsSecretQuesiton = question.IsSecretQuestion,
+                IsAuction = question.IsAuction
             };
             gameSession.UserSelectingQuestion = null;
             gameSession.LastQuestionSelectedBy = userId;
@@ -259,19 +258,26 @@ namespace MyGame.Api.Services
             else if (question.IsAuction)
             {
                 gameSession.Timer = new GameSessionTimer(gameSession.Rules.TimeToMakeABet);
+                gameSession.UserMakingABet = userId;
+                gameSession.CurrentQuestion.NextBetPrice = gameSession.CurrentQuestion.Price;
+                var player = gameSession.Players.First(x => x.Id == userId);
+                player.MustMakeABet = true;
             }
             else
             {
                 gameSession.Timer = new GameSessionTimer(gameSession.Rules.TimeToAnswerQuestion);
             }
 
-            await SaveSessionAsync(gameSession);
+            gameSession.RequiresSave = true;
+
             await SendPartialUpdateAsync(sessionId, (state) => new
             {
                 state.Timer,
                 state.CurrentQuestion,
                 state.UserSelectingQuestion,
-                state.UserSelectingPlayer
+                state.UserSelectingPlayer,
+                state.UserMakingABet,
+                state.Players
             });
         }
 
@@ -297,7 +303,8 @@ namespace MyGame.Api.Services
                 gameSession.Timer = new GameSessionTimer(gameSession.Rules.TimeToChooseQuestionByPlayers);
             }
 
-            await SaveSessionAsync(gameSession);
+            gameSession.RequiresSave = true;
+
             await SendPartialUpdateAsync(sessionId, (state) => new
             {
                 state.UserSelectingPlayer,
@@ -309,8 +316,24 @@ namespace MyGame.Api.Services
 
         public async Task ExecuteGameLogic()
         {
-            foreach (var session in _gameSessions.Values.Where(x => x != null && x.IsStarted && x.FinishedOn == null && x.PausedAt == null))
+            var availableSessions = _gameSessions.Values.Where(x => x != null).ToList();
+
+            foreach (var session in availableSessions)
             {
+                if (session.RequiresSave)
+                {
+                    session.RequiresSave = false;
+                    await SaveSessionAsync(session);
+                }
+
+                if (!session.IsStarted || session.PausedAt != null) continue;
+
+                if (session.FinishedOn != null)
+                {
+                    _gameSessions.TryRemove(session.Id, out var _);
+                    continue;
+                }
+
                 if (session.Timer == null || (DateTime.UtcNow - session.Timer.StartedAt).TotalMilliseconds < session.Timer.TotalTime) continue;
 
                 session.Timer = null;
@@ -318,13 +341,21 @@ namespace MyGame.Api.Services
                 if (session.PresentingRound)
                 {
                     session.PresentingRound = false;
-                    session.UserSelectingPlayer = session.Showman.Id;
-                    session.Timer = new GameSessionTimer(session.Rules.TimeToGiveSecretQuestionAway);
-                    await SaveSessionAsync(session);
+                    if (session.UserSelectingQuestion == null)
+                    {
+                        session.UserSelectingPlayer = session.Showman.Id;
+                        session.Timer = new GameSessionTimer(session.Rules.TimeToGiveSecretQuestionAway);
+                    }
+                    else
+                    {
+                        session.Timer = new GameSessionTimer(session.Rules.TimeToChooseQuestionByPlayers);
+                    }
+                    
                     await SendPartialUpdateAsync(session.Id, (state) => new
                     {
                         state.PresentingRound,
                         state.UserSelectingPlayer,
+                        state.UserSelectingQuestion,
                         state.Timer
                     });
                     continue;
@@ -338,7 +369,7 @@ namespace MyGame.Api.Services
 
                 if (session.UserSelectingQuestion != null && !session.DisplayingCorrectAnswer)
                 {
-                    var questions = session.Rounds[session.CurrentRound - 1].Themes.SelectMany(x => x.Questions).ToList();
+                    var questions = session.Rounds[session.CurrentRound - 1].Themes.SelectMany(x => x.Questions).Where(x => !x.IsComplete).ToList();
                     var question = questions[_random.Next(questions.Count)];
                     await SelectQuestion(session.Id, question.Id, session.UserSelectingQuestion.Value);
                     continue;
@@ -346,10 +377,16 @@ namespace MyGame.Api.Services
 
                 if (session.UserSelectingQuestion != null && session.DisplayingCorrectAnswer)
                 {
+                    var questions = session.Rounds[session.CurrentRound - 1].Themes.SelectMany(x => x.Questions).Where(x => !x.IsComplete).ToList();
+                    if (!questions.Any())
+                    {
+                        await SelectNextRound(session.Id, session.Showman.Id);
+                        continue;
+                    }
+
                     session.CurrentQuestion = null;
                     session.DisplayingCorrectAnswer = false;
                     session.Timer = new GameSessionTimer(session.Rules.TimeToChooseQuestionByPlayers);
-                    await SaveSessionAsync(session);
                     await SendPartialUpdateAsync(session.Id, (state) => new
                     {
                         state.CurrentQuestion,
@@ -367,11 +404,20 @@ namespace MyGame.Api.Services
                         continue;
                     }
 
+                    if (session.UserMakingABet != null)
+                    {
+                        await SubmitBet(session.Id, new GameSessionBetCommand
+                        {
+                            UserId = session.UserMakingABet.Value,
+                            Amount = session.CurrentQuestion.NextBetPrice
+                        });
+                        continue;
+                    }
+
                     if (!session.ShowmanDeciding && session.UserAnsweringQuestion != null)
                     {
                         session.ShowmanDeciding = true;
                         session.Timer = new GameSessionTimer(session.Rules.TimeToAnswerQuestion);
-                        await SaveSessionAsync(session);
                         await SendPartialUpdateAsync(session.Id, (state) => new
                         {
                             state.ShowmanDeciding,
@@ -401,7 +447,8 @@ namespace MyGame.Api.Services
                 gameSession.Timer?.Unpause();
             }
 
-            await SaveSessionAsync(gameSession);
+            gameSession.RequiresSave = true;
+
             await SendPartialUpdateAsync(sessionId, (state) => new
             {
                 state.IsPaused,
@@ -425,7 +472,10 @@ namespace MyGame.Api.Services
             gameSession.PreviousTimer = null;
             gameSession.UserAnsweringQuestion = null;
             gameSession.ShowmanDeciding = false;
+            gameSession.UserMakingABet = null;
             gameSession.CurrentRound = 1;
+            gameSession.DisplayingCorrectAnswer = false;
+            gameSession.RequiresSave = true;
             gameSession.Rounds.ForEach(x =>
             {
                 x.Themes.ForEach(y =>
@@ -440,9 +490,11 @@ namespace MyGame.Api.Services
             {
                 x.CurrentScore = 0;
                 x.IsReady = false;
+                x.IsFullSend = false;
+                x.BetPrice =  null;
+                x.PassOnBet = false;
             });
 
-            await SaveSessionAsync(gameSession);
             await SendGameStateAsync(sessionId);
         }
 
@@ -455,6 +507,7 @@ namespace MyGame.Api.Services
                 gameSession.Showman.Id == userId ||
                 gameSession.PausedAt != null ||
                 gameSession.UserAnsweringQuestion != null ||
+                gameSession.UserMakingABet != null ||
                 gameSession.WrongAnswers.Any(x => x == userId)) return;
 
             lock (_mutex)
@@ -462,6 +515,7 @@ namespace MyGame.Api.Services
                 if (gameSession.UserAnsweringQuestion == null)
                 {
                     gameSession.UserAnsweringQuestion = userId;
+                    gameSession.RequiresSave = true;
                 }
             }
 
@@ -470,8 +524,8 @@ namespace MyGame.Api.Services
                 gameSession.Timer?.Pause();
                 gameSession.PreviousTimer = gameSession.Timer;
                 gameSession.Timer = new GameSessionTimer(gameSession.Rules.TimeToAnswerQuestion);
+                gameSession.RequiresSave = true;
 
-                await SaveSessionAsync(gameSession);
                 await SendPartialUpdateAsync(sessionId, (state) => new
                 {
                     state.UserAnsweringQuestion,
@@ -487,6 +541,13 @@ namespace MyGame.Api.Services
 
             if (gameSession.CurrentQuestion == null) return;
 
+            gameSession.Players.ForEach(x =>
+            {
+                x.BetPrice = null;
+                x.IsFullSend = false;
+                x.MustMakeABet = false;
+            });
+
             if (gameSession.UserAnsweringQuestion == null)
             {
                 MarkCurrentQuestionAsComplete(gameSession);
@@ -494,8 +555,8 @@ namespace MyGame.Api.Services
                 gameSession.UserSelectingQuestion = gameSession.LastQuestionSelectedBy;
                 gameSession.Timer = new GameSessionTimer(3);
                 gameSession.DisplayingCorrectAnswer = true;
+                gameSession.RequiresSave = true;
 
-                await SaveSessionAsync(gameSession);
                 await SendPartialUpdateAsync(sessionId, (state) => new
                 {
                     state.UserSelectingQuestion,
@@ -516,7 +577,7 @@ namespace MyGame.Api.Services
             gameSession.Timer?.Unpause();
             gameSession.PreviousTimer = null;
 
-            if (value || gameSession.CurrentQuestion.IsSecretQuesiton || gameSession.WrongAnswers.Count == gameSession.Players.Count)
+            if (value || gameSession.CurrentQuestion.IsSecretQuesiton || gameSession.CurrentQuestion.IsAuction || gameSession.WrongAnswers.Count == gameSession.Players.Count)
             {
                 MarkCurrentQuestionAsComplete(gameSession);
                 gameSession.UserSelectingQuestion = value ? gameSession.UserAnsweringQuestion : gameSession.LastQuestionSelectedBy;
@@ -526,7 +587,8 @@ namespace MyGame.Api.Services
             }
 
             gameSession.UserAnsweringQuestion = null;
-            await SaveSessionAsync(gameSession);
+            gameSession.RequiresSave = true;
+
             await SendPartialUpdateAsync(sessionId, (state) => new
             {
                 state.Players,
@@ -535,8 +597,105 @@ namespace MyGame.Api.Services
                 state.UserSelectingQuestion,
                 state.UserAnsweringQuestion,
                 state.Round,
-                state.DisplayingCorrectAnswer
+                state.DisplayingCorrectAnswer,
+                state.WrongAnswers
             });
+        }
+
+        public async Task SubmitBet(Guid sessionId, GameSessionBetCommand bet)
+        {
+            var gameSession = await LoadGameSessionAsync(sessionId);
+            if (gameSession == null || gameSession.CurrentQuestion == null) return;
+
+            if (gameSession.UserMakingABet == null || gameSession.UserMakingABet != bet.UserId) return;
+
+            var player = gameSession.Players.First(x => x.Id == bet.UserId);
+            if (player.MustMakeABet && bet.IsPass) return;
+            
+            if (bet.IsFullSend)
+            {
+                if (player.CurrentScore < gameSession.CurrentQuestion.Price && !player.MustMakeABet) return;
+
+                player.BetPrice = player.CurrentScore;
+                player.IsFullSend = true;
+                gameSession.CurrentQuestion.Price = player.MustMakeABet && player.CurrentScore < gameSession.CurrentQuestion.NextBetPrice
+                    ? gameSession.CurrentQuestion.NextBetPrice
+                    : player.CurrentScore;
+            }
+            else if (bet.IsPass)
+            {
+                player.PassOnBet = true;
+            }
+            else
+            {
+                if ((bet.Amount < gameSession.CurrentQuestion.Price || bet.Amount > player.CurrentScore) && !player.MustMakeABet) return;
+
+                player.BetPrice = bet.Amount;
+                gameSession.CurrentQuestion.Price = bet.Amount;
+            }
+
+            player.MustMakeABet = false;
+            gameSession.CurrentQuestion.NextBetPrice = gameSession.CurrentQuestion.Price + 100;
+
+            var usersWhoCanMakeABet = gameSession.Players.Where(x => x.CurrentScore >= gameSession.CurrentQuestion.NextBetPrice && !x.PassOnBet).Select(x => x.Id).ToList();
+            if (usersWhoCanMakeABet.Count == 0 || usersWhoCanMakeABet.Count == 1 && (usersWhoCanMakeABet[0] == bet.UserId))
+            {
+                var maxBet = gameSession.Players.Where(x => x.BetPrice != null).Max(x => x.BetPrice);
+                var userMakingABet = gameSession.Players.First(x => x.BetPrice == maxBet);
+
+                gameSession.UserMakingABet = null;
+                gameSession.Players.ForEach(x =>
+                {
+                    if (x.Id != userMakingABet.Id)
+                    {
+                        x.BetPrice = null;
+                        x.IsFullSend = false;
+                        x.MustMakeABet = false;
+                    }
+                });
+                gameSession.UserAnsweringQuestion = userMakingABet.Id;
+            }
+            else
+            {
+                var index = usersWhoCanMakeABet.IndexOf(gameSession.UserMakingABet.Value);
+                gameSession.UserMakingABet = usersWhoCanMakeABet[(index + 1) % usersWhoCanMakeABet.Count];
+            }
+
+            gameSession.Timer = gameSession.UserMakingABet == null
+                ? new GameSessionTimer(gameSession.Rules.TimeToAnswerQuestion)
+                : new GameSessionTimer(gameSession.Rules.TimeToMakeABet);
+            gameSession.RequiresSave = true;
+
+            await SendPartialUpdateAsync(sessionId, (state) => new
+            {
+                state.Players,
+                state.UserMakingABet,
+                state.Timer,
+                state.BetPrice,
+                state.UserAnsweringQuestion
+            });
+        }
+
+        public async Task SelectNextRound(Guid sessionId, Guid userId)
+        {
+            var gameSession = await LoadGameSessionAsync(sessionId);
+            if (gameSession == null || gameSession.Showman.Id != userId) return;
+
+            gameSession.CurrentQuestion = null;
+            gameSession.UserAnsweringQuestion = null;
+            gameSession.UserMakingABet = null;
+            gameSession.UserSelectingPlayer = null;
+            var minScore = gameSession.Players.Min(x => x.CurrentScore);
+            var eligiblePlayers = gameSession.Players.Where(x => x.CurrentScore == minScore).ToList();
+            gameSession.UserSelectingQuestion = eligiblePlayers[0].Id;
+            gameSession.LastQuestionSelectedBy = eligiblePlayers[0].Id;
+            gameSession.PreviousTimer = null;
+            gameSession.Timer = new GameSessionTimer(3);
+            gameSession.PresentingRound = true;
+            gameSession.CurrentRound = gameSession.CurrentRound + 1;
+            gameSession.RequiresSave = true;
+
+            await SendGameStateAsync(sessionId);
         }
 
         private async Task<GameSession?> LoadGameSessionAsync(Guid sessionId)

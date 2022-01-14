@@ -7,5 +7,8 @@
         public string NickName { get; set; }
         public bool IsDisconnected { get; set; }
         public bool IsReady { get; set; }
+        public int? BetPrice { get; set; }
+        public bool IsFullSend { get; set; }
+        public bool MustMakeABet { get; set; }
     }
 }

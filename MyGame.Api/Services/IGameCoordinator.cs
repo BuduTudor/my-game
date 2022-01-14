@@ -20,5 +20,7 @@ namespace MyGame.Api.Services
         Task RestartGameAsync(Guid sessionId, Guid userId);
         Task PlayerWantsToAnswerAsync(Guid sessionId, Guid userId);
         Task AnswerCorrectnessAsync(Guid sessionId, Guid userId, bool value);
+        Task SubmitBet(Guid sessionId, GameSessionBetCommand bet);
+        Task SelectNextRound(Guid sessionId, Guid userId);
     }
 }

@@ -138,5 +138,27 @@ namespace MyGame.Api.Controllers
             await _gameCoordinator.AnswerCorrectnessAsync(sessionId, userId.Value, value);
             return Ok();
         }
+
+        [HttpPut("{sessionId}/bet")]
+        public async Task<IActionResult> SubmitPlayerBet(Guid sessionId, GameSessionBetCommand command)
+        {
+            var userId = User.GetId();
+            if (userId == null) return Unauthorized();
+
+            command.UserId = userId.Value;
+
+            await _gameCoordinator.SubmitBet(sessionId, command);
+            return Ok();
+        }
+
+        [HttpPut("{sessionId}/nextRound")]
+        public async Task<IActionResult> NextRound(Guid sessionId)
+        {
+            var userId = User.GetId();
+            if (userId == null) return Unauthorized();
+
+            await _gameCoordinator.SelectNextRound(sessionId, userId.Value);
+            return Ok();
+        }
     }
 }

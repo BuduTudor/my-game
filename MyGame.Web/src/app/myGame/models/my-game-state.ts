@@ -16,6 +16,9 @@ export interface MyGameState {
   userAnsweringQuestion: string;
   showmanDeciding: boolean;
   displayingCorrectAnswer: boolean;
+  userMakingABet: string;
+  userWhoSelectedTheBet: boolean;
+  betPrice: number;
   [key: string]: any
 }
 
@@ -25,6 +28,9 @@ export interface MyGameStateParticipant {
   nickName: string;
   isDisconnected: boolean;
   isReady: boolean;
+  betPrice?: number;
+  isFullSend: boolean;
+  mustMakeABet: boolean;
 }
 
 export interface MyGameStateRound {

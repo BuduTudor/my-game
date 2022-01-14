@@ -1,0 +1,59 @@
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { BsModalRef } from 'ngx-bootstrap/modal';
+import { MyGameService } from '../my-game.service';
+
+@Component({
+  selector: 'app-my-game-bet',
+  templateUrl: './my-game-bet.component.html',
+  styleUrls: ['./my-game-bet.component.scss']
+})
+export class MyGameBetComponent implements OnInit {
+  betForm!: FormGroup;
+  sessionId!: string;
+  minValue!: number;
+  maxValue!: number;
+  mustMakeABet!: boolean;
+
+  constructor(
+    public bsModalRef: BsModalRef,
+    private formBuilder: FormBuilder,
+    private myGameService: MyGameService
+  ) {}
+
+  ngOnInit(): void {
+    this.betForm = this.formBuilder.group({
+      betAmount: [this.minValue || 0, [Validators.min(this.minValue), Validators.max(this.maxValue)]]
+    });
+  }
+
+  fullSend(): void {
+    this.myGameService.submitBet(this.sessionId, {
+      isFullSend: true,
+      amount: 0,
+      isPass: false
+    }).subscribe(() => {
+      this.bsModalRef.hide();
+    });
+  }
+
+  submitBet(): void {
+    this.myGameService.submitBet(this.sessionId, {
+      isFullSend: false,
+      amount: this.betForm.value.betAmount,
+      isPass: false
+    }).subscribe(() => {
+      this.bsModalRef.hide();
+    });
+  }
+
+  passOnBet(): void {
+    this.myGameService.submitBet(this.sessionId, {
+      isFullSend: false,
+      amount: 0,
+      isPass: true
+    }).subscribe(() => {
+      this.bsModalRef.hide();
+    });
+  }
+}

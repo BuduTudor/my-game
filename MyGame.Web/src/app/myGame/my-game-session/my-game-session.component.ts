@@ -7,6 +7,8 @@ import { AuthenticationService } from 'src/app/authentication/authentication.ser
 import { MyGameState, MyGameStateParticipant, MyGameStateTimer } from '../models/my-game-state';
 import { MyGameParticipantAvatar } from '../models/my-game-participant-avatar';
 import { Observable, Subscription, interval, fromEvent, timer } from 'rxjs';
+import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
+import { MyGameBetComponent } from '../my-game-bet/my-game-bet.component';
 
 @Component({
   selector: 'app-my-game-session',
@@ -25,19 +27,21 @@ export class MyGameSessionComponent implements OnInit {
   timerPercentage: number = 100;
   timerSubscription?: Subscription | null;
   spaceSubscription?: Subscription;
+  bsModalRef?: BsModalRef | null;
 
   constructor(
     private activatedRoute: ActivatedRoute,
     private router: Router,
     private myGameService: MyGameService,
-    private authenticationService: AuthenticationService
+    private authenticationService: AuthenticationService,
+    private modalService: BsModalService
   ) { }
 
   get questionGridCanBeDisplayed(): boolean {
     return this.state.isStarted &&
       !this.state.presentingRound &&
       !this.state.displayingCorrectAnswer &&
-      this.state.currentQuestion == null &&
+      (this.state.currentQuestion == null || this.state.userMakingABet != null) &&
       (this.state.userSelectingPlayer != null || this.state.userSelectingQuestion != null);
   }
 
@@ -50,6 +54,7 @@ export class MyGameSessionComponent implements OnInit {
   get questionCanBeDisplayed(): boolean {
     return this.state.isStarted &&
       this.state.currentQuestion != null &&
+      this.state.userMakingABet == null &&
       !this.state.displayingCorrectAnswer;
   }
 
@@ -99,15 +104,21 @@ export class MyGameSessionComponent implements OnInit {
   handleSpaceClick() {
     if (this.state.currentQuestion != null &&
       this.state.userAnsweringQuestion == null &&
+      this.state.userMakingABet == null &&
       !this.state.isPaused &&
       !this.state.displayingCorrectAnswer &&
-      !this.state.wrongAnswers.some(x => x === this.userId)) {
+      !this.state.wrongAnswers.some(x => x === this.userId)
+    ) {
       this.myGameService.answerQuestion(this.sessionId).subscribe(() => {});
     }
   }
 
   handleQuestionDecision(value: boolean) {
     this.myGameService.submitShowmanQuestionDecision(this.sessionId, value).subscribe(() => {});
+  }
+
+  nextRound() {
+    this.myGameService.nextRound(this.sessionId).subscribe(() => {});
   }
 
   private joinSession() {
@@ -135,10 +146,10 @@ export class MyGameSessionComponent implements OnInit {
 
   private async startHubListeners() {
     this.hubConnection.on('GameState', (value: MyGameState) => {
-      console.log('State');
       this.state = value;
       this.updatePlayers();
       this.handleTimer();
+      this.handleBetModal();
     });
     this.hubConnection.on('Avatars', (value: MyGameParticipantAvatar[]) => {
       for (let avatar of value) {
@@ -148,14 +159,13 @@ export class MyGameSessionComponent implements OnInit {
       }
     });
     this.hubConnection.on('PartialUpdate', value => {
-      console.log('Partial');
-      console.log(value);
       for (let key of Object.keys(value)) {
         this.state[key] = value[key];
       }
 
       this.updatePlayers();
       this.handleTimer();
+      this.handleBetModal();
     });
     await this.hubConnection.send('JoinSession', this.sessionId);
   }
@@ -167,7 +177,9 @@ export class MyGameSessionComponent implements OnInit {
         currentScore: 0,
         nickName: '',
         isDisconnected: false,
-        isReady: false
+        isReady: false,
+        isFullSend: false,
+        betPrice: null
       };
       this.players[i] = player;
     }
@@ -198,7 +210,7 @@ export class MyGameSessionComponent implements OnInit {
 
     let timeRemaining = this.state.timer.timeRemaining;
     let totalTime = this.state.timer.totalTime;
-    if (Math.abs(timeRemaining - totalTime) < 1000) {
+    if (Math.abs(timeRemaining - totalTime) < 500) {
       timeRemaining = totalTime;
     }
 
@@ -222,9 +234,33 @@ export class MyGameSessionComponent implements OnInit {
         })
       }, 0);
     }
-
     setTimeout(() => {
       this.displayTimer = true;
     }, 0);
+  }
+
+  private handleBetModal() {
+    if (this.state.userMakingABet == this.userId && !this.bsModalRef) {
+      const player = this.players.find(x => x.id == this.userId);
+      if (!player) return;
+
+      this.bsModalRef = this.modalService.show(MyGameBetComponent, {
+        initialState: {
+          sessionId: this.sessionId,
+          minValue: this.state.betPrice,
+          maxValue: player.currentScore < this.state.betPrice ? this.state.betPrice : player.currentScore,
+          mustMakeABet: player?.mustMakeABet || false
+        },
+        backdrop: true,
+        ignoreBackdropClick: true
+      });
+      this.bsModalRef.onHide?.subscribe(() => {
+        this.bsModalRef = null;
+      });
+    }
+
+    if (this.state.userMakingABet == null && this.bsModalRef != null) {
+      this.bsModalRef.hide();
+    }
   }
 }

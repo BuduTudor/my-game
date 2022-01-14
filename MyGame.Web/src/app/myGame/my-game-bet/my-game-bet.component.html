@@ -1,0 +1,23 @@
+<div class="modal-header">
+  <h4 class="modal-title pull-left">Make a Bet</h4>
+</div>
+<div class="modal-body">
+  <form [formGroup]="betForm">
+    <fieldset>
+      <label for="betAmount">Amount ({{betForm.value.betAmount}})</label>
+      <input
+        type="range"
+        class="form-control-range"
+        id="betAmount"
+        name="betAmount"
+        [min]="minValue"
+        [max]="maxValue"
+        formControlName="betAmount" />
+    </fieldset>
+  </form>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-primary" (click)="fullSend()">Full Send</button>
+  <button type="button" class="btn btn-primary" (click)="submitBet()">Bet</button>
+  <button type="button" class="btn btn-primary" (click)="passOnBet()" [disabled]="mustMakeABet">Pass</button>
+</div>

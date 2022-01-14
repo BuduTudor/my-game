@@ -8,5 +8,9 @@
         public string NickName { get; set; } = String.Empty;
         public bool IsDisconnected { get; set; }
         public bool IsReady { get; set; }
+        public int? BetPrice { get; set; }
+        public bool IsFullSend { get; set; }
+        public bool PassOnBet { get; set; }
+        public bool MustMakeABet { get; set; }
     }
 }
