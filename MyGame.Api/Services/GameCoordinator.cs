@@ -264,7 +264,8 @@ namespace MyGame.Api.Services
                 state.UserSelectingQuestion,
                 state.UserSelectingPlayer,
                 state.UserMakingABet,
-                state.Players
+                state.Players,
+                state.BetPrice
             });
         }
 
@@ -594,7 +595,7 @@ namespace MyGame.Api.Services
                 if (session.UserAwaitingFinaleDecision == null)
                 {
                     session.DisplayingCorrectAnswer = true;
-                    session.Timer = new GameSessionTimer(3);
+                    session.Timer = new GameSessionTimer(10);
                 }
 
                 session.RequiresSave = true;
@@ -873,6 +874,7 @@ namespace MyGame.Api.Services
             var entity = await _myGameContext.Sessions.FindAsync(session.Id);
             if (entity == null) return;
 
+            entity.FinishedOn = session.FinishedOn;
             entity.SessionJson = JsonConvert.SerializeObject(session);
             await _myGameContext.SaveChangesAsync();
         }

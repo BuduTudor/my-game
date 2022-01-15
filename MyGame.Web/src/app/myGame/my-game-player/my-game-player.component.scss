@@ -47,11 +47,15 @@
   font-weight: bold;
   border-radius: 5px;
   margin: 5px;
-}
-
-.player-box-score-started {
   background-color: rgb(59, 56, 56);
   color: white;
+}
+
+.player-readiness {
+  grid-row: 3 / 4;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .player-box-question-price {

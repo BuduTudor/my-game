@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { BsModalRef } from 'ngx-bootstrap/modal';
+import { Observable } from 'rxjs';
 import { MyGameService } from '../my-game.service';
 
 @Component({
@@ -14,6 +15,8 @@ export class MyGameBetComponent implements OnInit {
   minValue!: number;
   maxValue!: number;
   mustMakeABet!: boolean;
+  isPaused!: boolean;
+  pauseObservable!: Observable<boolean>;
 
   constructor(
     public bsModalRef: BsModalRef,
@@ -22,6 +25,9 @@ export class MyGameBetComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.pauseObservable.subscribe(x => {
+      this.isPaused = x;
+    });
     this.betForm = this.formBuilder.group({
       betAmount: [this.minValue || 0, [Validators.min(this.minValue), Validators.max(this.maxValue)]]
     });

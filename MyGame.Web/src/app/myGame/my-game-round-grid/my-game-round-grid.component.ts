@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AuthenticationService } from 'src/app/authentication/authentication.service';
 import { MyGameState, MyGameStateRoundTheme, MyGameStateRoundThemeQuestion } from '../models/my-game-state';
+import { MyGameService } from '../my-game.service';
 
 @Component({
   selector: 'app-my-game-round-grid',
@@ -9,13 +10,12 @@ import { MyGameState, MyGameStateRoundTheme, MyGameStateRoundThemeQuestion } fro
 })
 export class MyGameRoundGridComponent implements OnInit {
   @Input() state!: MyGameState;
-  @Output() selection: EventEmitter<string> = new EventEmitter<string>();
-  @Output() removal: EventEmitter<string> = new EventEmitter<string>();
 
   userId: string = '';
 
   constructor(
-    private authenticationService: AuthenticationService
+    private authenticationService: AuthenticationService,
+    private myGameService: MyGameService
   ) { }
 
   ngOnInit(): void {
@@ -27,11 +27,15 @@ export class MyGameRoundGridComponent implements OnInit {
   }
 
   selectQuestion(questionId: string) {
-    this.selection.emit(questionId);
+    this.myGameService
+      .selectQuestion(this.state.id, questionId)
+      .subscribe(() => {});
   }
 
   removeTheme(themeId: string) {
-    this.removal.emit(themeId);
+    this.myGameService
+      .removeTheme(this.state.id, themeId)
+      .subscribe(() => {});
   }
 
   get canSelectQuestions(): boolean {

@@ -1,5 +1,6 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { MyGameState } from '../models/my-game-state';
+import { MyGameService } from '../my-game.service';
 
 @Component({
   selector: 'app-my-game-question-answer',
@@ -8,14 +9,17 @@ import { MyGameState } from '../models/my-game-state';
 })
 export class MyGameQuestionAnswerComponent implements OnInit {
   @Input() state!: MyGameState;
-  @Output() decision: EventEmitter<boolean> = new EventEmitter<boolean>();
 
-  constructor() { }
+  constructor(
+    private myGameService: MyGameService
+  ) { }
 
   ngOnInit(): void {
   }
 
   handleDecision(value: boolean) {
-    this.decision.next(value);
+    this.myGameService
+      .submitShowmanQuestionDecision(this.state.id, value)
+      .subscribe(() => {});
   }
 }

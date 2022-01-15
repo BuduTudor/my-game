@@ -2,6 +2,7 @@
 {
     public class GameState
     {
+        public Guid Id { get; set; }
         public GameStateParticipant Showman { get; set; }
         public GameStateRound Round { get; set; }
         public List<GameStateParticipant> Players { get; set; } = new List<GameStateParticipant>();

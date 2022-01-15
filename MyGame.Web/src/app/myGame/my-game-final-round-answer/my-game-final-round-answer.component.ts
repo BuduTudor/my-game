@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { BsModalRef } from 'ngx-bootstrap/modal';
+import { Observable } from 'rxjs';
 import { MyGameService } from '../my-game.service';
 
 @Component({
@@ -12,6 +13,8 @@ export class MyGameFinalRoundAnswerComponent implements OnInit {
   answerForm!: FormGroup;
   sessionId!: string;
   maxValue!: number;
+  isPaused!: boolean;
+  pauseObservable!: Observable<boolean>;
 
   constructor(
     public bsModalRef: BsModalRef,
@@ -20,6 +23,9 @@ export class MyGameFinalRoundAnswerComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.pauseObservable.subscribe(x => {
+      this.isPaused = x;
+    });
     this.answerForm = this.formBuilder.group({
       betAmount: [1, [Validators.min(1), Validators.max(this.maxValue)]],
       answer: ['']

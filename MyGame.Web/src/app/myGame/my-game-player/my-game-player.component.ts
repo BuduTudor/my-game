@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AuthenticationService } from 'src/app/authentication/authentication.service';
 import { MyGameState, MyGameStateParticipant } from '../models/my-game-state';
+import { MyGameService } from '../my-game.service';
 
 @Component({
   selector: 'app-my-game-player',
@@ -11,13 +12,12 @@ export class MyGamePlayerComponent implements OnInit {
   @Input() player!: MyGameStateParticipant;
   @Input() state!: MyGameState;
   @Input() avatars!: Map<string, string>;
-  @Output() ready: EventEmitter<string> = new EventEmitter();
-  @Output() selected: EventEmitter<string> = new EventEmitter();
 
   userId!: string;
 
   constructor(
-    private authenticationService: AuthenticationService
+    private authenticationService: AuthenticationService,
+    private myGameService: MyGameService
   ) { }
 
   ngOnInit(): void {
@@ -25,13 +25,7 @@ export class MyGamePlayerComponent implements OnInit {
   }
 
   get isShowman(): boolean {
-    return !!this.player.id && this.state.showman.id == this.player.id;
-  }
-
-  get isUser(): boolean {
-    return !!this.player.id &&
-      this.player.id == this.userId &&
-      this.state.showman.id != this.userId;
+    return this.state.showman.id == this.player.id;
   }
 
   get avatar(): string {
@@ -66,11 +60,20 @@ export class MyGamePlayerComponent implements OnInit {
     return this.player.betPrice != null;
   }
 
+  get canDisplayPlayerScoreOrReadiness(): boolean {
+    return !!this.player.id &&
+      !this.isShowman;
+  }
+
   onReadyClick() {
-    this.ready.emit('');
+    this.myGameService
+      .ready(this.state.id)
+      .subscribe(() => {});
   }
 
   onPlayerClick() {
-    this.selected.emit(this.player.id);
+    this.myGameService
+      .selectPlayer(this.state.id, this.player.id)
+      .subscribe(() => {});
   }
 }

@@ -4,9 +4,9 @@ import { MyGameService } from '../my-game.service';
 import * as signalR from '@microsoft/signalr';
 import { environment } from 'src/environments/environment';
 import { AuthenticationService } from 'src/app/authentication/authentication.service';
-import { MyGameState, MyGameStateParticipant, MyGameStateTimer } from '../models/my-game-state';
+import { MyGameState } from '../models/my-game-state';
 import { MyGameParticipantAvatar } from '../models/my-game-participant-avatar';
-import { Subscription, fromEvent, timer } from 'rxjs';
+import { Subscription, fromEvent, BehaviorSubject } from 'rxjs';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { MyGameBetComponent } from '../my-game-bet/my-game-bet.component';
 import { MyGameFinalRoundAnswerComponent } from '../my-game-final-round-answer/my-game-final-round-answer.component';
@@ -19,17 +19,13 @@ import { MyGameFinalRoundAnswerComponent } from '../my-game-final-round-answer/m
 export class MyGameSessionComponent implements OnInit {
   private sessionId!: string;
   private hubConnection!: signalR.HubConnection;
-  private previousTimer?: MyGameStateTimer;
   state!: MyGameState;
-  players: MyGameStateParticipant[] = [];
   userId!: string;
   avatars: Map<string, string> = new Map();
-  displayTimer: boolean = false;
-  timerPercentage: number = 100;
-  timerSubscription?: Subscription | null;
   spaceSubscription?: Subscription;
   betModal?: BsModalRef | null;
   answerModal?: BsModalRef | null;
+  pauseSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -47,7 +43,7 @@ export class MyGameSessionComponent implements OnInit {
         this.state.currentQuestion == null ||
         this.state.userMakingABet != null ||
         this.state.userRemovingTheme != null ||
-        this.state.userSelectingPlayer != null ||
+        (this.state.userSelectingPlayer != null && this.state.userSelectingPlayer == this.state.showmanid) ||
         this.state.userSelectingQuestion != null
       );
   }
@@ -85,30 +81,6 @@ export class MyGameSessionComponent implements OnInit {
     this.hubConnection.stop();
   }
 
-  onUserReady(): void {
-    this.myGameService.ready(this.sessionId).subscribe(() => {});
-  }
-
-  handleQuestionSelected(questionId: string) {
-    this.myGameService.selectQuestion(this.sessionId, questionId).subscribe(() => {});
-  }
-
-  handlePlayerSelected(playerId: string) {
-    this.myGameService.selectPlayer(this.sessionId, playerId).subscribe(() => {});
-  }
-
-  start() {
-    this.myGameService.startSession(this.sessionId).subscribe(() => {});
-  }
-
-  pause() {
-    this.myGameService.pauseSession(this.sessionId).subscribe(() => {});
-  }
-
-  restart() {
-    this.myGameService.restartSession(this.sessionId).subscribe(() => {});
-  }
-
   handleSpaceClick() {
     if (this.state.currentQuestion != null &&
       this.state.userAnsweringQuestion == null &&
@@ -121,23 +93,11 @@ export class MyGameSessionComponent implements OnInit {
     }
   }
 
-  handleQuestionDecision(value: boolean) {
-    this.myGameService.submitShowmanQuestionDecision(this.sessionId, value).subscribe(() => {});
-  }
-
-  nextRound() {
-    this.myGameService.nextRound(this.sessionId).subscribe(() => {});
-  }
-
-  handleThemeRemoval(themeId: string) {
-    this.myGameService.removeTheme(this.sessionId, themeId).subscribe(() => {});
-  }
-
   private joinSession() {
     this.myGameService.joinSession(this.sessionId)
       .subscribe(async x => {
         this.state = x;
-        console.log(this.state);
+
         try {
           await this.createHubConnection();
           await this.startHubListeners();
@@ -159,8 +119,8 @@ export class MyGameSessionComponent implements OnInit {
   private async startHubListeners() {
     this.hubConnection.on('GameState', (value: MyGameState) => {
       this.state = value;
-      this.updatePlayers();
-      this.handleTimer();
+      this.pauseSubject.next(this.state.isPaused);
+
       this.handleBetModal();
       this.handleAnswerModal();
     });
@@ -172,91 +132,18 @@ export class MyGameSessionComponent implements OnInit {
       }
     });
     this.hubConnection.on('PartialUpdate', value => {
-      for (let key of Object.keys(value)) {
-        this.state[key] = value[key];
-      }
-      console.log(this.state);
+      this.state = { ...this.state, ...value };
+      this.pauseSubject.next(this.state.isPaused);
 
-      this.updatePlayers();
-      this.handleTimer();
       this.handleBetModal();
       this.handleAnswerModal();
     });
     await this.hubConnection.send('JoinSession', this.sessionId);
   }
 
-  private updatePlayers() {
-    for (let i = 0; i < this.state.maximumNumberOfPlayers; ++i) {
-      let player = this.state.players[i] || {
-        id: '',
-        currentScore: 0,
-        nickName: '',
-        isDisconnected: false,
-        isReady: false,
-        isFullSend: false,
-        betPrice: null
-      };
-      this.players[i] = player;
-    }
-  }
-
-  private handleTimer() {
-    if (this.previousTimer != null &&
-      this.state.timer != null &&
-      this.previousTimer.timeRemaining == this.state.timer.timeRemaining &&
-      this.previousTimer.totalTime == this.state.timer.totalTime
-    ) {
-      return;
-    }
-
-    this.previousTimer = this.state.timer;
-    this.displayTimer = false;
-
-    if (
-      this.state.timer == null ||
-      this.state.timer.timeRemaining <= 0 ||
-      this.state.presentingRound ||
-      this.state.displayingCorrectAnswer
-    ) {
-      this.timerSubscription?.unsubscribe();
-      this.timerSubscription = null;
-      return;
-    }
-
-    let timeRemaining = this.state.timer.timeRemaining;
-    let totalTime = this.state.timer.totalTime;
-    if (Math.abs(timeRemaining - totalTime) < 500) {
-      timeRemaining = totalTime;
-    }
-
-    this.timerPercentage = (timeRemaining / totalTime) * 100;
-    this.timerSubscription?.unsubscribe();
-    this.timerSubscription = null;
-
-    if (this.state.isPaused) {
-      this.timerPercentage = (timeRemaining / totalTime) * 100;
-    } else {
-      setTimeout(() => {
-        this.timerSubscription = timer(0, 1000).subscribe(x => {
-          timeRemaining -= 1000;
-
-          if (timeRemaining <= -1000) {
-            this.displayTimer = false;
-            this.timerSubscription?.unsubscribe();
-          } else {
-            this.timerPercentage = (timeRemaining / totalTime) * 100;
-          }
-        })
-      }, 0);
-    }
-    setTimeout(() => {
-      this.displayTimer = true;
-    }, 0);
-  }
-
   private handleBetModal() {
     if (this.state.userMakingABet == this.userId && !this.betModal) {
-      const player = this.players.find(x => x.id == this.userId);
+      const player = this.state.players.find(x => x.id == this.userId);
       if (!player) return;
 
       this.betModal = this.modalService.show(MyGameBetComponent, {
@@ -264,9 +151,11 @@ export class MyGameSessionComponent implements OnInit {
           sessionId: this.sessionId,
           minValue: this.state.betPrice,
           maxValue: player.currentScore < this.state.betPrice ? this.state.betPrice : player.currentScore,
-          mustMakeABet: player?.mustMakeABet || false
+          mustMakeABet: player?.mustMakeABet || false,
+          pauseObservable: this.pauseSubject
         },
-        backdrop: true,
+        class: 'modal-dialog-centered',
+        backdrop: false,
         ignoreBackdropClick: true
       });
       this.betModal.onHide?.subscribe(() => {
@@ -288,13 +177,14 @@ export class MyGameSessionComponent implements OnInit {
 
     if (!!this.answerModal) return;
 
-    const player = this.players.find(x => x.id == this.userId);
+    const player = this.state.players.find(x => x.id == this.userId);
     if (!player || !!player.answer) return;
-    console.log(player.answer);
+
     this.answerModal = this.modalService.show(MyGameFinalRoundAnswerComponent, {
       initialState: {
         sessionId: this.sessionId,
-        maxValue: player.currentScore
+        maxValue: player.currentScore,
+        pauseObservable: this.pauseSubject
       },
       class: 'modal-dialog-centered',
       backdrop: false,

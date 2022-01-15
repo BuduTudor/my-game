@@ -1,4 +1,5 @@
 export interface MyGameState {
+  id: string;
   showman: MyGameStateParticipant;
   round: MyGameStateRound;
   players: MyGameStateParticipant[];

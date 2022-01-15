@@ -1,14 +1,11 @@
 <div class="player-box" [ngClass]="{ 'player-box-showman': isShowman }">
   <div class="player-box-nick-name">
-    <span *ngIf="player.id && !player.isDisconnected">
-      {{player.nickName}}
-    </span>
-    <span *ngIf="player.id && player.isDisconnected">
-      Disconnected
-    </span>
-    <div *ngIf="!player.id">
-      Free Slot
+    <div *ngIf="!!player.id; else freeSlotBlock">
+      {{!player.isDisconnected ? player.nickName : 'Disconnected'}}
     </div>
+    <ng-template #freeSlotBlock>
+      Free Slot
+    </ng-template>
   </div>
   <div class="player-box-avatar"
     [ngClass]="{ 'player-box-selecting': isSelecting, 'player-box-selectable': isSelectable || state.userAwaitingFinaleDecision === player.id }">
@@ -16,14 +13,24 @@
       [src]="avatar"
       (click)="isSelectable ? onPlayerClick() : null">
   </div>
-  <div class="player-box-score" [ngClass]="{ 'player-box-score-started': state.isStarted }" *ngIf="state.isStarted && player.id && state.showman.id != player.id">
-    {{player.currentScore}}
+  <div class="player-readiness" *ngIf="!state.isStarted; else started">
+    <button
+      type="button"
+      class="btn btn-primary"
+      *ngIf="canDisplayPlayerScoreOrReadiness && player.id == userId"
+      (click)="onReadyClick()">
+      {{ player.isReady ? 'Ready' : 'Not Ready' }}
+    </button>
+    <span *ngIf="canDisplayPlayerScoreOrReadiness && player.id != userId">
+      {{ player.isReady ? 'Ready' : 'Not Ready' }}
+    </span>
   </div>
+  <ng-template #started>
+    <div class="player-box-score" *ngIf="canDisplayPlayerScoreOrReadiness">
+      {{player.currentScore}}
+    </div>
+  </ng-template>
   <div class="player-box-question-price" *ngIf="canDisplayQuestionPrice">
     {{player.isFullSend ? 'Full Send' : player.betPrice }}
-  </div>
-  <div class="player-box-score" *ngIf="!state.isStarted && !isShowman">
-    <span *ngIf="!isUser && userId">{{player.isReady ? 'Ready' : 'Not Ready'}}</span>
-    <button type="button" class="btn btn-primary" *ngIf="isUser" (click)="onReadyClick()">{{ player.isReady ? 'Ready' : 'Not Ready' }}</button>
   </div>
 </div>

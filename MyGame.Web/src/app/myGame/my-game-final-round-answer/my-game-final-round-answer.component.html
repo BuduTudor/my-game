@@ -26,6 +26,6 @@
   </form>
 </div>
 <div class="modal-footer">
-  <button type="button" class="btn btn-primary" (click)="fullSend()">Full Send</button>
-  <button type="button" class="btn btn-primary" (click)="submitAnswer()">Submit Answer</button>
+  <button type="button" class="btn btn-primary" [disabled]="answerForm.invalid || isPaused" (click)="fullSend()">Full Send</button>
+  <button type="button" class="btn btn-primary" [disabled]="answerForm.invalid || isPaused" (click)="submitAnswer()">Submit Answer</button>
 </div>

@@ -17,7 +17,7 @@
   </form>
 </div>
 <div class="modal-footer">
-  <button type="button" class="btn btn-primary" (click)="fullSend()" [disabled]="betForm.invalid">Full Send</button>
-  <button type="button" class="btn btn-primary" (click)="submitBet()" [disabled]="betForm.invalid">Bet</button>
-  <button type="button" class="btn btn-primary" (click)="passOnBet()" [disabled]="mustMakeABet">Pass</button>
+  <button type="button" class="btn btn-primary" (click)="fullSend()" [disabled]="betForm.invalid || isPaused">Full Send</button>
+  <button type="button" class="btn btn-primary" (click)="submitBet()" [disabled]="betForm.invalid || isPaused">Bet</button>
+  <button type="button" class="btn btn-primary" (click)="passOnBet()" [disabled]="mustMakeABet || isPaused">Pass</button>
 </div>

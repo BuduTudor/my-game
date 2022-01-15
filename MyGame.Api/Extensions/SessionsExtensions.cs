@@ -30,6 +30,7 @@ namespace MyGame.Api.Extensions
 
             var state = new GameState
             {
+                Id = session.Id,
                 Showman = new GameStateParticipant
                 {
                     Id = session.Showman.Id,
@@ -85,7 +86,7 @@ namespace MyGame.Api.Extensions
                         QuestionMediaType = session.CurrentQuestion.QuestionMediaType?.ToString(),
                         Answer = session.CurrentQuestion.Answer,
                         Price = session.CurrentQuestion.Price,
-                        ThemeName = session.CurrentQuestion.ThemeName
+                        ThemeName = session.CurrentQuestion.ThemeName,
                     } : null,
                 Timer = session.Timer != null
                     ? new GameStateTimer
@@ -100,7 +101,7 @@ namespace MyGame.Api.Extensions
                 ShowmanDeciding = session.ShowmanDeciding,
                 DisplayingCorrectAnswer = session.DisplayingCorrectAnswer,
                 UserMakingABet = session.UserMakingABet,
-                BetPrice = session.CurrentQuestion?.NextBetPrice,
+                BetPrice = session.CurrentQuestion?.NextBetPrice ?? session.CurrentQuestion?.Price,
                 UserRemovingTheme = session.UserRemovingTheme,
                 AnsweringFinalRound = session.AnsweringFinalRound,
                 UserAwaitingFinaleDecision = session.UserAwaitingFinaleDecision
