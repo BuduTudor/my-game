@@ -40,6 +40,7 @@
       <td>{{pack.uploadedOn | date:'dd/MM/yyyy'}}</td>
       <td class="action-cell">
         <a class="btn btn-primary" [routerLink]="['/sessions/create', pack.id]">Create Session</a>
+        <button type="button" class="btn btn-danger" (click)="remove(pack.id)">Delete</button>
       </td>
     </tr>
   </tbody>

@@ -1,5 +1,8 @@
-﻿using MyGame.Api.Entities;
+﻿using MediaToolkit.Services;
+using MediaToolkit.Tasks;
+using MyGame.Api.Entities;
 using MyGame.Api.Models;
+using System.Globalization;
 
 namespace MyGame.Api.Extensions
 {
@@ -15,7 +18,7 @@ namespace MyGame.Api.Extensions
             };
         }
 
-        public static GameSessionRound ToGameSessionRound(this PackageRound round, int index, string basePath)
+        public static GameSessionRound ToGameSessionRound(this PackageRound round, int index, IMediaToolkitService mediaToolkitService, string storagPath, Guid packageId)
         {
             return new GameSessionRound
             {
@@ -27,27 +30,32 @@ namespace MyGame.Api.Extensions
                     Id = Guid.NewGuid(),
                     Name = theme.Name,
                     IsRemoved = false,
-                    Questions = theme.Questions.Question.Select(question =>
-                    {
-                        var questionAtom = question.Scenario?.Atom.FirstOrDefault();
-                        var markerAtom = question.Scenario?.Atom.ElementAtOrDefault(1);
-                        var answerContentAtom = question.Scenario?.Atom.ElementAtOrDefault(2);
-                        
-                        return new GameSessionQuestion
-                        {
-                            Id = Guid.NewGuid(),
-                            Answer = question.Right.Answer,
-                            Price = question.Price,
-                            QuestionContent = LoadContent(questionAtom, basePath),
-                            QuestionMediaType = questionAtom.ToMediaType(),
-                            AnswerContent = markerAtom != null && answerContentAtom != null ? LoadContent(answerContentAtom, basePath) : null,
-                            AnswerMediaType = markerAtom != null && answerContentAtom != null ? answerContentAtom.ToMediaType() : null,
-                            IsAuction = question.Type?.Name?.ToLower() == "auction" || question.Type?.Name?.ToLower() == "sponsored",
-                            IsSecretQuestion = string.Equals(question.Type?.Name, "cat", StringComparison.InvariantCultureIgnoreCase),
-                            IsComplete = false
-                        };
-                    }).ToList()
+                    Questions = theme.Questions.Question.Select(async question => await ToQuestion(question, mediaToolkitService, storagPath, packageId)).Select(x => x.Result).ToList()
                 }).ToList()
+            };
+        }
+
+        private static async Task<GameSessionQuestion> ToQuestion(PackageRoundThemeQuestion question, IMediaToolkitService mediaToolkitService, string storagePath, Guid packageId)
+        {
+            var questionAtom = question.Scenario?.Atom.FirstOrDefault();
+            var answerContentAtom = question.Scenario?.Atom.ElementAtOrDefault(1);
+            var (questionContent, questionContentLength) = await LoadContent(questionAtom, mediaToolkitService, storagePath, packageId);
+            var (answerContent, answerContentLength) = answerContentAtom != null ? await LoadContent(answerContentAtom, mediaToolkitService, storagePath, packageId) : (null, null);
+
+            return new GameSessionQuestion
+            {
+                Id = Guid.NewGuid(),
+                Answer = question.Right.Answer,
+                Price = question.Price,
+                QuestionContent = questionContent,
+                QuestionContentLength = questionContentLength,
+                QuestionMediaType = questionAtom.ToMediaType(),
+                AnswerContent = answerContent,
+                AnswerContentLength = answerContentLength,
+                AnswerMediaType = answerContentAtom != null ? answerContentAtom.ToMediaType() : null,
+                IsAuction = question.Type?.Name?.ToLower() == "auction" || question.Type?.Name?.ToLower() == "sponsored",
+                IsSecretQuestion = string.Equals(question.Type?.Name, "cat", StringComparison.InvariantCultureIgnoreCase),
+                IsComplete = false
             };
         }
 
@@ -57,36 +65,53 @@ namespace MyGame.Api.Extensions
             {
                 "image" => QuestionMediaType.Image,
                 "video" => QuestionMediaType.Video,
+                "voice" => QuestionMediaType.Audio,
                 _ => QuestionMediaType.Text
             };
         }
 
-        private static string? LoadContent(PackageRoundThemeQuestionAtom? atom, string basePath)
+        public static string ToFolder(this QuestionMediaType mediaType)
         {
-            if (atom == null) return null;
-
-            if (atom.Type?.ToLower() == "image")
+            return mediaType switch
             {
-                var path = Path.Combine(basePath, "Images", atom.Text.Substring(1));
-                if (!File.Exists(path)) return null;
+                QuestionMediaType.Image => "Images",
+                QuestionMediaType.Video => "Video",
+                QuestionMediaType.Audio => "Audio",
+                _ => string.Empty
+            };
+        }
 
-                var bytes = File.ReadAllBytes(path);
-                var prefix = path.EndsWith(".png")
-                    ? "data:image/png;base64,"
-                    : "data:image/jpeg;base64,";
-                return $"{prefix}{Convert.ToBase64String(bytes)}";
+        private static async Task<(string?, int?)> LoadContent(PackageRoundThemeQuestionAtom? atom, IMediaToolkitService mediaToolkitService, string storagePath, Guid packageId)
+        {
+            if (atom == null) return (null, null);
+
+            var mediaType = atom.ToMediaType();
+            var folder = mediaType.ToFolder();
+
+            if (mediaType == QuestionMediaType.Text)
+            {
+                return (atom.Text, null);
             }
 
-            if (atom.Type?.ToLower() == "video")
+            if (mediaType == QuestionMediaType.Image)
             {
-                var path = Path.Combine(basePath, "Videos", atom.Text.Substring(1));
-                if (!File.Exists(path)) return null;
+                var path = Path.Combine(storagePath, packageId.ToString(), folder, atom.Text);
+                if (!File.Exists(path)) return (null, null);
 
-                var bytes = File.ReadAllBytes(path);
-                return Convert.ToBase64String(bytes);
+                return ($"package/assets/{packageId}/{folder}/{atom.Text}", null);
             }
 
-            return atom.Text;
+            var mediaPath = Path.Combine(storagePath, packageId.ToString(), folder, atom.Text);
+            if (!File.Exists(mediaPath)) return (null, null);
+
+            var metadata = await mediaToolkitService.ExecuteAsync(new FfTaskGetMetadata(mediaPath));
+            int? duration = null;
+            if (double.TryParse(metadata.Metadata.Format.Duration, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var mediaDuration))
+            {
+                duration = (int)Math.Ceiling(mediaDuration);
+            }
+
+            return ($"package/assets/{packageId}/{folder}/{atom.Text}", duration);
         }
     }
 }

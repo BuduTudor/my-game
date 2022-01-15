@@ -1,4 +1,5 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, ElementRef, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
+import { environment } from 'src/environments/environment';
 import { MyGameState } from '../models/my-game-state';
 
 @Component({
@@ -6,12 +7,36 @@ import { MyGameState } from '../models/my-game-state';
   templateUrl: './my-game-question.component.html',
   styleUrls: ['./my-game-question.component.scss']
 })
-export class MyGameQuestionComponent implements OnInit {
+export class MyGameQuestionComponent implements OnInit, OnChanges, OnDestroy {
   @Input() state!: MyGameState;
+
+  private audio?: HTMLAudioElement | null;
 
   constructor() { }
 
   ngOnInit(): void {
+  }
+
+  ngOnDestroy(): void {
+    if (this.audio != null) {
+      this.audio.pause();
+      this.audio = null;
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (this.isAudio && !!this.state.currentQuestion.questionContent) {
+      if (this.state.isPaused) {
+        if (this.audio != null) {
+          this.audio.pause()
+        }
+      } else {
+        if (this.audio == null) {
+          this.audio = new Audio(this.assetUrl);
+        }
+        this.audio.play();
+      }
+    }
   }
 
   get isText(): boolean {
@@ -24,5 +49,13 @@ export class MyGameQuestionComponent implements OnInit {
 
   get isVideo(): boolean {
     return this.state.currentQuestion.questionMediaType == 'Video';
+  }
+
+  get isAudio(): boolean {
+    return this.state.currentQuestion.questionMediaType == 'Audio';
+  }
+
+  get assetUrl(): string {
+    return `${environment.baseUrl}${this.state.currentQuestion.questionContent}`;
   }
 }

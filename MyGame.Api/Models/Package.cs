@@ -2,7 +2,7 @@
 
 namespace MyGame.Api.Models
 {
-	[XmlRoot(Namespace = "http://vladimirkhil.com/ygpackage3.0.xsd", ElementName = "package")]
+	[XmlRoot(Namespace = "", ElementName = "package")]
 	public class Package
 	{
 		[XmlElement(ElementName = "info")]

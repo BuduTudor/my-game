@@ -50,6 +50,12 @@ export class MyGamePackagesComponent implements OnInit {
       });
   }
 
+  remove(packageId: string) {
+    this.myGameService.removePackage(packageId).subscribe(() => {
+      this.packages$ = this.myGameService.getPackages();
+    });
+  }
+
   private createForm() {
     this.packageForm = this.formBuilder.group({
       packageName: ['', Validators.required],

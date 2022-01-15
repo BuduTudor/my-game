@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using MyGame.Api.DataAccess;
 using MyGame.Api.Entities;
 using MyGame.Api.Exceptions;
+using MyGame.Api.Extensions;
 using MyGame.Api.Models;
 using MyGame.Api.Options;
 using Newtonsoft.Json;
@@ -44,7 +45,28 @@ namespace MyGame.Api.Services
 
             var serializer = new XmlSerializer(typeof(Package));
 
-            var package = (Package)serializer.Deserialize(XmlReader.Create(Path.Combine(folderPath, "content.xml")));
+            var xmlReader = new XmlTextReader(Path.Combine(folderPath, "content.xml"))
+            {
+                Namespaces = false
+            };
+            var package = (Package)serializer.Deserialize(xmlReader);
+
+            foreach (var round in package.Rounds.Round)
+            {
+                foreach (var theme in round.Themes.Theme)
+                {
+                    foreach (var question in theme.Questions.Question)
+                    {
+                        if (question.Scenario == null) continue;
+                        question.Scenario.Atom = question.Scenario.Atom.Where(x => !string.IsNullOrWhiteSpace(x.Text)).ToList();
+
+                        foreach (var atom in question.Scenario.Atom)
+                        {
+                            MoveFile(atom, folderPath);
+                        }
+                    }
+                }
+            }
 
             var entity = new PackageEntity
             {
@@ -72,6 +94,35 @@ namespace MyGame.Api.Services
             }
 
             return hash.ToString();
+        }
+
+        private void MoveFile(PackageRoundThemeQuestionAtom? atom, string folderPath)
+        {
+            if (atom == null) return;
+
+            var mediaType = atom.ToMediaType();
+            if (mediaType == QuestionMediaType.Text) return;
+
+            var folder = mediaType.ToFolder();
+
+            var previousName = Uri.EscapeUriString(atom.Text.Substring(1));
+            var newName = $"{Guid.NewGuid()}{Path.GetExtension(previousName)}";
+            MoveFile(folderPath, folder, previousName, newName);
+            atom.Text = newName;
+        }
+
+        private void MoveFile(string storagePath, string folder, string previousFileName, string currentFileName)
+        {
+            try
+            {
+                File.Move(
+                    Path.Combine(storagePath, folder, previousFileName),
+                    Path.Combine(storagePath, folder, currentFileName));
+            }
+            catch (Exception)
+            {
+                return;
+            }
         }
     }
 }

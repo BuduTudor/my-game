@@ -5,6 +5,6 @@
         Text,
         Image,
         Video,
-        Music
+        Audio
     }
 }

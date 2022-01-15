@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.SignalR;
+﻿using MediaToolkit.Services;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using MyGame.Api.Commands;
@@ -17,15 +18,17 @@ namespace MyGame.Api.Services
     {
         private readonly MyGameContext _myGameContext;
         private readonly IHubContext<SessionHub> _sessionHub;
+        private readonly IMediaToolkitService _mediaToolkitService;
         private readonly StorageOptions _storageOptions;
         private static readonly ConcurrentDictionary<Guid, GameSession> _gameSessions = new ConcurrentDictionary<Guid, GameSession>();
         private static readonly Random _random = new Random();
         private static readonly object _mutex = new object();
 
-        public GameCoordinator(MyGameContext myGameContext, IHubContext<SessionHub> sessionHub, IOptions<StorageOptions> storageOptions = null)
+        public GameCoordinator(MyGameContext myGameContext, IHubContext<SessionHub> sessionHub, IMediaToolkitService mediaToolkitService, IOptions<StorageOptions> storageOptions = null)
         {
             _myGameContext = myGameContext;
             _sessionHub = sessionHub;
+            _mediaToolkitService = mediaToolkitService;
             _storageOptions = storageOptions?.Value ?? new StorageOptions();
         }
 
@@ -51,7 +54,7 @@ namespace MyGame.Api.Services
                     IsDisconnected = false,
                     IsReady = false
                 },
-                Rounds = package.Package.Rounds.Round.Select((x, i) => x.ToGameSessionRound(i, Path.Combine(_storageOptions.Path, package.Id.ToString()))).ToList(),
+                Rounds = package.Package.Rounds.Round.Select((x, i) => x.ToGameSessionRound(i, _mediaToolkitService, _storageOptions.Path, package.Id)).ToList(),
                 CurrentQuestion = null,
                 Rules = showman.ToGameSessionRules()
             };
@@ -252,7 +255,7 @@ namespace MyGame.Api.Services
             }
             else
             {
-                session.Timer = new GameSessionTimer(session.Rules.TimeToAnswerQuestion);
+                session.Timer = new GameSessionTimer(GetTimeToAnswerCurrentQuestion(session));
             }
 
             session.RequiresSave = true;
@@ -281,7 +284,7 @@ namespace MyGame.Api.Services
             session.UserSelectingPlayer = null;
             if (session.CurrentQuestion?.IsSecretQuesiton ?? false)
             {
-                session.Timer = new GameSessionTimer(session.Rules.TimeToAnswerQuestion);
+                session.Timer = new GameSessionTimer(GetTimeToAnswerCurrentQuestion(session));
                 session.UserAnsweringQuestion = playerId;
                 session.LastQuestionSelectedBy = playerId;
             }
@@ -322,7 +325,7 @@ namespace MyGame.Api.Services
                     continue;
                 }
 
-                if (session.Timer == null || (DateTime.UtcNow - session.Timer.StartedAt).TotalMilliseconds < session.Timer.TotalTime) continue;
+                if (session.Timer == null || (DateTime.UtcNow - session.Timer.StartedAt).TotalMilliseconds < (session.Timer.TotalTime - (session.Timer.TotalTime - session.Timer.TimeRemaining))) continue;
 
                 session.Timer = null;
 
@@ -595,7 +598,7 @@ namespace MyGame.Api.Services
                 if (session.UserAwaitingFinaleDecision == null)
                 {
                     session.DisplayingCorrectAnswer = true;
-                    session.Timer = new GameSessionTimer(10);
+                    session.Timer = new GameSessionTimer(Math.Max(10, GetTimeToDisplayCurrentQuestionAnswer(session)));
                 }
 
                 session.RequiresSave = true;
@@ -621,7 +624,7 @@ namespace MyGame.Api.Services
                 MarkCurrentQuestionAsComplete(session);
 
                 session.UserSelectingQuestion = session.LastQuestionSelectedBy;
-                session.Timer = new GameSessionTimer(3);
+                session.Timer = new GameSessionTimer(GetTimeToDisplayCurrentQuestionAnswer(session));
                 session.DisplayingCorrectAnswer = true;
                 session.RequiresSave = true;
 
@@ -650,7 +653,7 @@ namespace MyGame.Api.Services
                 MarkCurrentQuestionAsComplete(session);
                 session.UserSelectingQuestion = value ? session.UserAnsweringQuestion : session.LastQuestionSelectedBy;
                 session.WrongAnswers.Clear();
-                session.Timer = new GameSessionTimer(3);
+                session.Timer = new GameSessionTimer(GetTimeToDisplayCurrentQuestionAnswer(session));
                 session.DisplayingCorrectAnswer = true;
             }
 
@@ -730,7 +733,7 @@ namespace MyGame.Api.Services
             }
 
             session.Timer = session.UserMakingABet == null
-                ? new GameSessionTimer(session.Rules.TimeToAnswerQuestion)
+                ? new GameSessionTimer(GetTimeToAnswerCurrentQuestion(session))
                 : new GameSessionTimer(session.Rules.TimeToMakeABet);
             session.RequiresSave = true;
 
@@ -944,6 +947,26 @@ namespace MyGame.Api.Services
             {
                 question.IsComplete = true;
             }
+        }
+
+        private static int GetTimeToAnswerCurrentQuestion(GameSession session)
+        {
+            if (session.CurrentQuestion?.QuestionContentLength != null && session.CurrentQuestion.QuestionContentLength > session.Rules.TimeToAnswerQuestion)
+            {
+                return session.CurrentQuestion.QuestionContentLength.Value;
+            }
+
+            return session.Rules.TimeToAnswerQuestion;
+        }
+
+        private static int GetTimeToDisplayCurrentQuestionAnswer(GameSession session)
+        {
+            if (session.CurrentQuestion?.AnswerContentLength != null && session.CurrentQuestion.AnswerContentLength > 3)
+            {
+                return session.CurrentQuestion.AnswerContentLength.Value;
+            }
+
+            return 3;
         }
     }
 }

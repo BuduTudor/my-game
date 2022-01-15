@@ -1,7 +1,7 @@
 <div class="my-game-correct-answer">
   <div *ngIf="state.currentQuestion.answerContent != null">
     <div *ngIf="isImage">
-      <img *ngIf="state.currentQuestion.answerContent" [src]="state.currentQuestion.answerContent"/>
+      <img *ngIf="state.currentQuestion.answerContent" [src]="assetUrl"/>
       <div *ngIf="!state.currentQuestion.answerContent">
         {{state.currentQuestion.answer}}
       </div>

@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using MyGame.Api.DataAccess;
 using MyGame.Api.Exceptions;
 using MyGame.Api.Extensions;
+using MyGame.Api.Options;
 using MyGame.Api.Services;
 
 namespace MyGame.Api.Controllers
@@ -16,18 +18,22 @@ namespace MyGame.Api.Controllers
         private readonly ILogger<PackagesController> _logger;
         private readonly IPackageImporter _packageImporter;
         private readonly MyGameContext _myGameContext;
+        private readonly StorageOptions _storageOptions;
 
         public PackagesController(
             ILogger<PackagesController> logger,
             IPackageImporter packageImporter,
-            MyGameContext myGameContext)
+            MyGameContext myGameContext,
+            IOptions<StorageOptions> storageOptions = null)
         {
             _logger = logger;
             _packageImporter = packageImporter;
             _myGameContext = myGameContext;
+            _storageOptions = storageOptions?.Value ?? new StorageOptions();
         }
 
         [HttpPost]
+        [DisableRequestSizeLimit]
         public async Task<IActionResult> ImportPackage()
         {
             var filePath = Path.GetTempFileName();
@@ -73,8 +79,26 @@ namespace MyGame.Api.Controllers
         [HttpGet]
         public async Task<IActionResult> GetPackages()
         {
-            var packages = await _myGameContext.Packages.AsNoTracking().ToListAsync();
+            var packages = await _myGameContext.Packages.AsNoTracking().OrderByDescending(x => x.UploadedOn).ToListAsync();
             return Ok(packages.Select(x => x.ToPackageListInfo()).ToList());
+        }
+
+        [HttpDelete("{packageId}")]
+        public async Task<IActionResult> DeletePacakge(Guid packageId)
+        {
+            var package = await _myGameContext.Packages.FindAsync(packageId);
+            if (package != null)
+            {
+                var path = Path.Combine(_storageOptions.Path, package.Id.ToString());
+                if (Directory.Exists(path))
+                {
+                    Directory.Delete(path, true);
+                }
+
+                _myGameContext.Remove(package);
+                await _myGameContext.SaveChangesAsync();
+            }
+            return Ok();
         }
     }
 }

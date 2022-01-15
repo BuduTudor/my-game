@@ -6,6 +6,14 @@ EXPOSE 80
 EXPOSE 443
 
 FROM mcr.microsoft.com/dotnet/sdk:6.0 AS build
+
+RUN set -x \
+    && add-apt-repository ppa:mc3man/trusty-media \
+    && apt-get update \
+    && apt-get dist-upgrade \
+    && apt-get install -y --no-install-recommends \
+        ffmpeg \ 
+
 WORKDIR /src
 COPY ["MyGame.Api/MyGame.Api.csproj", "MyGame.Api/"]
 RUN dotnet restore "MyGame.Api/MyGame.Api.csproj"

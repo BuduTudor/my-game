@@ -1,4 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
+import { environment } from 'src/environments/environment';
 import { MyGameState } from '../models/my-game-state';
 
 @Component({
@@ -24,5 +25,9 @@ export class MyGameCorrectAnswerComponent implements OnInit {
 
   get isVideo(): boolean {
     return this.state.currentQuestion.answerMediaType == 'Video';
+  }
+
+  get assetUrl(): string {
+    return `${environment.baseUrl}${this.state.currentQuestion.answerContent}`;
   }
 }

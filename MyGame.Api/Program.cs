@@ -2,8 +2,11 @@ using Autofac;
 using Autofac.Extensions.DependencyInjection;
 using FluentScheduler;
 using FluentValidation.AspNetCore;
+using MediaToolkit;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using MyGame.Api.DataAccess;
 using MyGame.Api.Hubs;
@@ -33,10 +36,14 @@ builder.Services.AddCors(options =>
 });
 builder.Services.AddSignalR();
 
+
 var connectionString = builder.Configuration.GetConnectionString("Database");
 builder.Services.AddDbContext<MyGameContext>(options => options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
-builder.Services.Configure<StorageOptions>(builder.Configuration.GetSection("StorageOptions"));
+var storageOptionsSection = builder.Configuration.GetSection("StorageOptions");
+builder.Services.Configure<StorageOptions>(storageOptionsSection);
+var storageOptions = storageOptionsSection.Get<StorageOptions>();
+builder.Services.AddMediaToolkit(storageOptions.MpegPath);
 
 var appSettingsSection = builder.Configuration.GetSection("AppSettings");
 builder.Services.Configure<AppSettings>(appSettingsSection);
@@ -116,6 +123,12 @@ if (app.Environment.IsDevelopment())
 
 app.UseRouting();
 app.UseCors("Any");
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(storageOptions.Path),
+    RequestPath = new PathString("/package/assets")
+});
 
 app.UseAuthentication();
 app.UseAuthorization();

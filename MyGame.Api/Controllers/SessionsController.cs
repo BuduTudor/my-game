@@ -31,6 +31,7 @@ namespace MyGame.Api.Controllers
             command.ShowmanId = userId.Value;
 
             var sessionId = await _gameCoordinator.CreateGameAsync(command);
+
             return Ok(sessionId);
         }
 

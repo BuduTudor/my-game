@@ -8,12 +8,16 @@
         {{state.currentQuestion.questionContent}}
       </div>
       <div *ngIf="isImage">
-        <img *ngIf="!!state.currentQuestion.questionContent" [src]="state.currentQuestion.questionContent"/>
+        <img *ngIf="!!state.currentQuestion.questionContent" [src]="assetUrl"/>
         <div *ngIf="!state.currentQuestion.questionContent">
           Image Not Found
+        </div>
+      </div>
+      <div *ngIf="isAudio">
+        <div *ngIf="!state.currentQuestion.questionContent">
+          No Audio Found
         </div>
       </div>
     </ng-template>
   </div>
 </div>
-

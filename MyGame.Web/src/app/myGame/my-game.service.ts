@@ -32,6 +32,10 @@ export class MyGameService {
     return this.httpClient.post(`${environment.apiUrl}packages`, formData);
   }
 
+  removePackage(packageId: string) {
+    return this.httpClient.delete(`${environment.apiUrl}packages/${packageId}`);
+  }
+
   getSessions(): Observable<MyGameSessionListInfo[]> {
     return this.httpClient.get<MyGameSessionListInfo[]>(`${environment.apiUrl}sessions`);
   }
