@@ -867,6 +867,25 @@ namespace MyGame.Api.Services
             await SubmitAnswerCorrectnessAsync(sessionId, userId, false);
         }
 
+        public async Task ChangePlayerScoreAsync(Guid sessionId, ChangePlayerScoreCommand command)
+        {
+            var session = await LoadGameSessionAsync(sessionId);
+            if (session == null) return;
+
+            if (session.Showman.Id != command.UserId) return;
+
+            var player = session.Players.FirstOrDefault(x => x.Id == command.PlayerId);
+            if (player == null) return;
+
+            player.CurrentScore = command.Score;
+            session.RequiresSave = true;
+
+            await SendPartialUpdateAsync(sessionId, (state) => new
+            {
+                state.Players
+            });
+        }
+
         private async Task<GameSession?> LoadGameSessionAsync(Guid sessionId)
         {
             if (!_gameSessions.ContainsKey(sessionId))

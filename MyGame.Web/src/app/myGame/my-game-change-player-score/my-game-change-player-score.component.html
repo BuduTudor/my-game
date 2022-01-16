@@ -1,0 +1,20 @@
+<div class="modal-header">
+  <h4 class="modal-title pull-left">{{playerName}} Score</h4>
+</div>
+<div class="modal-body">
+  <form [formGroup]="scoreForm">
+    <fieldset>
+      <label for="score">Score:</label>
+      <input
+        type="number"
+        class="form-control"
+        id="score"
+        name="score"
+        formControlName="score" />
+    </fieldset>
+  </form>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-primary" (click)="changeScore()" [disabled]="scoreForm.invalid">Change</button>
+  <button type="button" class="btn btn-primary" (click)="cancel()">Cancel</button>
+</div>

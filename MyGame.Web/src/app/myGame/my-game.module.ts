@@ -19,6 +19,7 @@ import { MyGameFinalRoundAnswerComponent } from './my-game-final-round-answer/my
 import { MyGamePlayerAnswerComponent } from './my-game-player-answer/my-game-player-answer.component';
 import { MyGameSidebarComponent } from './my-game-sidebar/my-game-sidebar.component';
 import { MyGamePlayersComponent } from './my-game-players/my-game-players.component';
+import { MyGameChangePlayerScoreComponent } from './my-game-change-player-score/my-game-change-player-score.component';
 
 @NgModule({
   declarations: [
@@ -37,7 +38,8 @@ import { MyGamePlayersComponent } from './my-game-players/my-game-players.compon
     MyGameFinalRoundAnswerComponent,
     MyGamePlayerAnswerComponent,
     MyGameSidebarComponent,
-    MyGamePlayersComponent
+    MyGamePlayersComponent,
+    MyGameChangePlayerScoreComponent
   ],
   providers: [
     MyGameService,

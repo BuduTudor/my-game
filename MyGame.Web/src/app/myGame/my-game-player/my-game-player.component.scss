@@ -51,6 +51,11 @@
   color: white;
 }
 
+.player-box-score-changeable:hover {
+  cursor: pointer;
+  background-color: rgb(92, 90, 90);
+}
+
 .player-readiness {
   grid-row: 3 / 4;
   display: flex;

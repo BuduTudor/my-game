@@ -25,5 +25,6 @@ namespace MyGame.Api.Services
         Task RemoveThemeAsync(Guid sessionId, Guid themeId, Guid userId);
         Task SubmitFinaleAnswerAsync(Guid sessionId, GameSessionFinaleAnswerCommand answer);
         Task SkipQuestionAsync(Guid sessionId, Guid userId);
+        Task ChangePlayerScoreAsync(Guid sessionId, ChangePlayerScoreCommand command);
     }
 }

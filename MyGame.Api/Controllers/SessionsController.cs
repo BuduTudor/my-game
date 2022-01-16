@@ -193,5 +193,17 @@ namespace MyGame.Api.Controllers
             await _gameCoordinator.SkipQuestionAsync(sessionId, userId.Value);
             return Ok();
         }
+
+        [HttpPut("{sessionId}/players/score")]
+        public async Task<IActionResult> ChangePlayerScore(Guid sessionId, ChangePlayerScoreCommand command)
+        {
+            var userId = User.GetId();
+            if (userId == null) return Unauthorized();
+
+            command.UserId = userId.Value;
+
+            await _gameCoordinator.ChangePlayerScoreAsync(sessionId, command);
+            return Ok();
+        }
     }
 }

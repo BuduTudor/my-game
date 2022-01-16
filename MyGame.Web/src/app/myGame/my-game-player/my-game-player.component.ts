@@ -1,6 +1,8 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { BsModalService } from 'ngx-bootstrap/modal';
 import { AuthenticationService } from 'src/app/authentication/authentication.service';
 import { MyGameState, MyGameStateParticipant } from '../models/my-game-state';
+import { MyGameChangePlayerScoreComponent } from '../my-game-change-player-score/my-game-change-player-score.component';
 import { MyGameService } from '../my-game.service';
 
 @Component({
@@ -17,7 +19,8 @@ export class MyGamePlayerComponent implements OnInit {
 
   constructor(
     private authenticationService: AuthenticationService,
-    private myGameService: MyGameService
+    private myGameService: MyGameService,
+    private modalService: BsModalService
   ) { }
 
   ngOnInit(): void {
@@ -65,6 +68,10 @@ export class MyGamePlayerComponent implements OnInit {
       !this.isShowman;
   }
 
+  get canChangePlayerScore(): boolean {
+    return !!this.player.id && this.state.isStarted && this.userId == this.state.showman.id;
+  }
+
   onReadyClick() {
     this.myGameService
       .ready(this.state.id)
@@ -75,5 +82,16 @@ export class MyGamePlayerComponent implements OnInit {
     this.myGameService
       .selectPlayer(this.state.id, this.player.id)
       .subscribe(() => {});
+  }
+
+  changePlayerScore() {
+    this.modalService.show(MyGameChangePlayerScoreComponent, {
+      initialState: {
+        playerId: this.player.id,
+        playerName: this.player.nickName,
+        playerScore: this.player.currentScore,
+        sessionId: this.state.id
+      }
+    });
   }
 }

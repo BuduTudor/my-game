@@ -26,7 +26,10 @@
     </span>
   </div>
   <ng-template #started>
-    <div class="player-box-score" *ngIf="canDisplayPlayerScoreOrReadiness">
+    <div class="player-box-score"
+      *ngIf="canDisplayPlayerScoreOrReadiness"
+      [ngClass]="{ 'player-box-score-changeable': canChangePlayerScore }"
+      (click)="canChangePlayerScore ? changePlayerScore() : null">
       {{player.currentScore}}
     </div>
   </ng-template>
