@@ -8,7 +8,20 @@
     </app-my-game-question-answer>
   </div>
   <div class="my-game-main-grid-sidebar-round-controls">
-    <button type="button" class="btn btn-primary" *ngIf="state.isStarted && state.showman.id == this.userId && !state.isPaused && !state.isFinished" (click)="nextRound()">Next Round</button>
+    <button
+      type="button"
+      class="btn btn-primary"
+      *ngIf="state.isStarted && state.showman.id == this.userId && !state.isPaused && !state.isFinished"
+      (click)="nextRound()">
+      Next Round
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary"
+      *ngIf="state.isStarted && state.showman.id == this.userId && !state.isPaused && !state.isFinished"
+      (click)="skipQuestion()">
+      Skip Question
+    </button>
   </div>
   <div class="my-game-main-grid-sidebar-start-pause-controls">
     <button type="button" class="btn btn-primary" *ngIf="!state.isStarted && state.showman.id == this.userId" (click)="start()">Start Game</button>

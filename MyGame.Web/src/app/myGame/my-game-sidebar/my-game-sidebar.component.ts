@@ -38,4 +38,8 @@ export class MyGameSidebarComponent implements OnInit {
   nextRound() {
     this.myGameService.nextRound(this.state.id).subscribe(() => {});
   }
+
+  skipQuestion() {
+    this.myGameService.skipQuestion(this.state.id).subscribe(() => {});
+  }
 }

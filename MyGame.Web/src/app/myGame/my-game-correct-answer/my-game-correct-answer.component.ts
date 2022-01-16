@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { MyGameState } from '../models/my-game-state';
 
@@ -7,12 +7,58 @@ import { MyGameState } from '../models/my-game-state';
   templateUrl: './my-game-correct-answer.component.html',
   styleUrls: ['./my-game-correct-answer.component.scss']
 })
-export class MyGameCorrectAnswerComponent implements OnInit {
+export class MyGameCorrectAnswerComponent implements OnInit, OnChanges, OnDestroy {
   @Input() state!: MyGameState;
+
+  private audio?: HTMLAudioElement | null;
+  private video?: HTMLVideoElement | null;
 
   constructor() { }
 
   ngOnInit(): void {
+  }
+
+  ngOnDestroy(): void {
+    if (this.audio != null) {
+      this.audio.pause();
+      this.audio = null;
+    }
+    if (this.video != null) {
+      this.video.pause();
+      this.video = null;
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (this.isAudio && !!this.state.currentQuestion.answerContent) {
+      if (this.state.isPaused) {
+        if (this.audio != null) {
+          this.audio.pause();
+        }
+      } else {
+        if (this.audio == null) {
+          this.audio = new Audio(this.assetUrl);
+        }
+        this.audio.play();
+      }
+    }
+
+    if (this.isVideo && !!this.state.currentQuestion.answerContent) {
+      if (this.state.isPaused) {
+        if (this.video != null) {
+          this.video.pause();
+        }
+      } else {
+        if (this.video == null) {
+          setTimeout(() => {
+            this.video = document.getElementById('videoPlayer') as HTMLVideoElement;
+            this.video?.play();
+          }, 0);
+        } else {
+          this.video.play();
+        }
+      }
+    }
   }
 
   get isText(): boolean {
@@ -25,6 +71,10 @@ export class MyGameCorrectAnswerComponent implements OnInit {
 
   get isVideo(): boolean {
     return this.state.currentQuestion.answerMediaType == 'Video';
+  }
+
+  get isAudio(): boolean {
+    return this.state.currentQuestion.questionMediaType == 'Audio';
   }
 
   get assetUrl(): string {

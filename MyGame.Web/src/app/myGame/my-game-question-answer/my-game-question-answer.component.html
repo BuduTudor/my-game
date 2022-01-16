@@ -6,10 +6,10 @@
     {{state.currentQuestion.answer}}
   </div>
   <div class="my-game-question-answer-controls" *ngIf="!!state.userAnsweringQuestion || !!state.userAwaitingFinaleDecision">
-    <button type="button" class="btn btn-primary" (click)="handleDecision(true)">
+    <button type="button" class="btn btn-primary" [disabled]="state.isPaused" (click)="handleDecision(true)">
       Correct
     </button>
-    <button type="button" class="btn btn-danger" (click)="handleDecision(false)">
+    <button type="button" class="btn btn-danger" [disabled]="state.isPaused" (click)="handleDecision(false)">
       Wrong
     </button>
   </div>

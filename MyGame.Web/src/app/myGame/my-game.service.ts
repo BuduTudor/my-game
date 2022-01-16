@@ -88,6 +88,10 @@ export class MyGameService {
     return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/nextRound`, {});
   }
 
+  skipQuestion(sessionId: string) {
+    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/questions/skip`, {});
+  }
+
   removeTheme(sessionId: string, themeId: string) {
     return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/themes/${themeId}/remove`, {});
   }

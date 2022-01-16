@@ -110,7 +110,7 @@ JobManager.AddJob(async () =>
     using (var scope = app.Services.CreateScope())
     {
         var gameCoordinator = scope.ServiceProvider.GetRequiredService<IGameCoordinator>();
-        await gameCoordinator.ExecuteGameLogic();
+        await gameCoordinator.ExecuteGameLogicAsync();
     }
 }, s => s.ToRunEvery(500).Milliseconds());
 

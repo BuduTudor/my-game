@@ -12,6 +12,7 @@ import { MyGameService } from '../my-game.service';
 export class MyGameSessionCreateComponent implements OnInit {
   private packageId!: string;
   sessionForm!: FormGroup;
+  processingInProgress: boolean = false;
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -37,8 +38,10 @@ export class MyGameSessionCreateComponent implements OnInit {
       name: this.sessionForm.value.name,
       maximumNumberOfPlayers: this.sessionForm.value.maximumNumberOfPlayers
     };
+    this.processingInProgress = true;
     this.myGameService.createSession(command)
       .subscribe(x => {
+        this.processingInProgress = false;
         this.router.navigate(['/sessions', x]);
       });
   }

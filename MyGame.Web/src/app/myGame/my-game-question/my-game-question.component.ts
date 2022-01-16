@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { MyGameState } from '../models/my-game-state';
 
@@ -11,6 +11,7 @@ export class MyGameQuestionComponent implements OnInit, OnChanges, OnDestroy {
   @Input() state!: MyGameState;
 
   private audio?: HTMLAudioElement | null;
+  private video?: HTMLVideoElement | null;
 
   constructor() { }
 
@@ -21,6 +22,10 @@ export class MyGameQuestionComponent implements OnInit, OnChanges, OnDestroy {
     if (this.audio != null) {
       this.audio.pause();
       this.audio = null;
+    }
+    if (this.video != null) {
+      this.video.pause();
+      this.video = null;
     }
   }
 
@@ -35,6 +40,22 @@ export class MyGameQuestionComponent implements OnInit, OnChanges, OnDestroy {
           this.audio = new Audio(this.assetUrl);
         }
         this.audio.play();
+      }
+    }
+    if (this.isVideo && !!this.state.currentQuestion.answerContent) {
+      if (this.state.isPaused) {
+        if (this.video != null) {
+          this.video.pause();
+        }
+      } else {
+        if (this.video == null) {
+          setTimeout(() => {
+            this.video = document.getElementById('videoPlayer') as HTMLVideoElement;
+            this.video?.play();
+          }, 0);
+        } else {
+          this.video.play();
+        }
       }
     }
   }

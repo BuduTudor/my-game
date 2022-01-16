@@ -18,6 +18,14 @@
           No Audio Found
         </div>
       </div>
+      <div *ngIf="isVideo">
+        <video *ngIf="state.currentQuestion.questionContent" [src]="assetUrl" id="videoPlayer">
+          <source [src]="assetUrl" type="video/mp4" />
+        </video>
+        <div *ngIf="!state.currentQuestion.questionContent">
+          No Video Found
+        </div>
+      </div>
     </ng-template>
   </div>
 </div>

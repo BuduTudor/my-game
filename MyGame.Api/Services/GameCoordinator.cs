@@ -174,15 +174,15 @@ namespace MyGame.Api.Services
             await SendMessageToSession(sessionId, "Avatars", avatars);
         }
 
-        public async Task<bool> ReadinessCheckAsync(Guid sessionId, Guid userId)
+        public async Task ChangeUserReadinessAsync(Guid sessionId, Guid userId)
         {
             var session = await LoadGameSessionAsync(sessionId);
-            if (session == null) return false;
+            if (session == null) return;
 
-            if (session.IsStarted) return true;
+            if (session.IsStarted) return;
 
             var player = session.Players.FirstOrDefault(x => x.Id == userId);
-            if (player == null) return false;
+            if (player == null) return;
 
             player.IsReady = !player.IsReady;
             session.RequiresSave = true;
@@ -196,18 +196,16 @@ namespace MyGame.Api.Services
             {
                 await StartGameAsync(sessionId, userId);
             }
-
-            return true;
         }
 
-        public async Task<bool> StartGameAsync(Guid sessionId, Guid userId)
+        public async Task StartGameAsync(Guid sessionId, Guid userId)
         {
             var session = await LoadGameSessionAsync(sessionId);
-            if (session == null) return false;
+            if (session == null) return;
 
-            if (session.Showman.Id != userId && session.Players.All(x => x.Id != userId)) return false;
+            if (session.Showman.Id != userId && session.Players.All(x => x.Id != userId)) return;
 
-            if (session.Showman.Id != userId && session.Players.Count < session.MaximumNumberOfPlayers) return false;
+            if (session.Showman.Id != userId && session.Players.Count < session.MaximumNumberOfPlayers) return;
 
             session.IsStarted = true;
             session.PresentingRound = true;
@@ -220,11 +218,9 @@ namespace MyGame.Api.Services
                 state.PresentingRound,
                 state.Timer
             });
-
-            return true;
         }
 
-        public async Task SelectQuestion(Guid sessionId, Guid questionId, Guid userId)
+        public async Task SelectQuestionAsync(Guid sessionId, Guid questionId, Guid userId)
         {
             var session = await LoadGameSessionAsync(sessionId);
             if (session == null) return;
@@ -272,10 +268,10 @@ namespace MyGame.Api.Services
             });
         }
 
-        public async Task SelectPlayer(Guid sessionId, Guid playerId, Guid userId)
+        public async Task SelectPlayerAsync(Guid sessionId, Guid playerId, Guid userId)
         {
             var session = await LoadGameSessionAsync(sessionId);
-            if (session?.UserSelectingPlayer == null) return;
+            if (session == null || session.UserSelectingPlayer == null || session.PausedAt != null) return;
 
             if (session.Showman.Id == playerId) return;
 
@@ -305,7 +301,7 @@ namespace MyGame.Api.Services
             });
         }
 
-        public async Task ExecuteGameLogic()
+        public async Task ExecuteGameLogicAsync()
         {
             var availableSessions = _gameSessions.Values.Where(x => x != null).ToList();
 
@@ -325,7 +321,7 @@ namespace MyGame.Api.Services
                     continue;
                 }
 
-                if (session.Timer == null || (DateTime.UtcNow - session.Timer.StartedAt).TotalMilliseconds < (session.Timer.TotalTime - (session.Timer.TotalTime - session.Timer.TimeRemaining))) continue;
+                if (session.Timer == null || (DateTime.UtcNow - session.Timer.StartedAt).TotalMilliseconds < session.Timer.TimeRemaining) continue;
 
                 session.Timer = null;
 
@@ -366,7 +362,7 @@ namespace MyGame.Api.Services
                 {
                     var questions = session.Rounds[session.CurrentRound - 1].Themes.SelectMany(x => x.Questions).Where(x => !x.IsComplete).ToList();
                     var question = questions[_random.Next(questions.Count)];
-                    await SelectQuestion(session.Id, question.Id, session.UserSelectingQuestion.Value);
+                    await SelectQuestionAsync(session.Id, question.Id, session.UserSelectingQuestion.Value);
                     continue;
                 }
 
@@ -375,7 +371,7 @@ namespace MyGame.Api.Services
                     var questions = session.Rounds[session.CurrentRound - 1].Themes.SelectMany(x => x.Questions).Where(x => !x.IsComplete).ToList();
                     if (!questions.Any())
                     {
-                        await SelectNextRound(session.Id, session.Showman.Id);
+                        await SelectNextRoundAsync(session.Id, session.Showman.Id);
                         continue;
                     }
 
@@ -395,7 +391,7 @@ namespace MyGame.Api.Services
                 {
                     var themes = session.Rounds[session.CurrentRound - 1].Themes.Where(x => !x.IsRemoved).ToList();
                     var theme = themes[_random.Next(themes.Count)];
-                    await RemoveTheme(session.Id, theme.Id, session.UserRemovingTheme.Value);
+                    await RemoveThemeAsync(session.Id, theme.Id, session.UserRemovingTheme.Value);
                     continue;
                 }
 
@@ -413,7 +409,7 @@ namespace MyGame.Api.Services
 
                 if (session.IsFinalRound && session.UserAwaitingFinaleDecision != null)
                 {
-                    await AnswerCorrectnessAsync(session.Id, session.Showman.Id, false);
+                    await SubmitAnswerCorrectnessAsync(session.Id, session.Showman.Id, false);
                     continue;
                 }
 
@@ -445,7 +441,7 @@ namespace MyGame.Api.Services
 
                     if (session.UserMakingABet != null)
                     {
-                        await SubmitBet(session.Id, new GameSessionBetCommand
+                        await SubmitBetAsync(session.Id, new GameSessionBetCommand
                         {
                             UserId = session.UserMakingABet.Value,
                             Amount = session.CurrentQuestion.NextBetPrice
@@ -465,12 +461,12 @@ namespace MyGame.Api.Services
                         continue;
                     }
 
-                    await AnswerCorrectnessAsync(session.Id, session.Showman.Id, false);
+                    await SubmitAnswerCorrectnessAsync(session.Id, session.Showman.Id, false);
                 }
             }
         }
 
-        public async Task PauseGame(Guid sessionId)
+        public async Task PauseGameAsync(Guid sessionId)
         {
             var session = await LoadGameSessionAsync(sessionId);
             if (session == null) return;
@@ -547,7 +543,7 @@ namespace MyGame.Api.Services
         public async Task PlayerWantsToAnswerAsync(Guid sessionId, Guid userId)
         {
             var session = await LoadGameSessionAsync(sessionId);
-            if (session == null || session.Showman.Id == userId) return;
+            if (session == null || session.Showman.Id == userId || session.PausedAt != null) return;
 
             if (session.CurrentQuestion == null ||
                 session.Showman.Id == userId ||
@@ -580,10 +576,10 @@ namespace MyGame.Api.Services
             }
         }
 
-        public async Task AnswerCorrectnessAsync(Guid sessionId, Guid userId, bool value)
+        public async Task SubmitAnswerCorrectnessAsync(Guid sessionId, Guid userId, bool value)
         {
             var session = await LoadGameSessionAsync(sessionId);
-            if (session == null || session.Showman.Id != userId) return;
+            if (session == null || session.Showman.Id != userId || session.PausedAt != null) return;
 
             if (session.CurrentQuestion == null) return;
 
@@ -630,6 +626,7 @@ namespace MyGame.Api.Services
 
                 await SendPartialUpdateAsync(sessionId, (state) => new
                 {
+                    state.UserAnsweringQuestion,
                     state.UserSelectingQuestion,
                     state.Timer,
                     state.Round,
@@ -673,10 +670,10 @@ namespace MyGame.Api.Services
             });
         }
 
-        public async Task SubmitBet(Guid sessionId, GameSessionBetCommand bet)
+        public async Task SubmitBetAsync(Guid sessionId, GameSessionBetCommand bet)
         {
             var session = await LoadGameSessionAsync(sessionId);
-            if (session == null || session.CurrentQuestion == null) return;
+            if (session == null || session.CurrentQuestion == null || session.PausedAt != null) return;
 
             if (session.UserMakingABet == null || session.UserMakingABet != bet.UserId) return;
 
@@ -747,10 +744,10 @@ namespace MyGame.Api.Services
             });
         }
 
-        public async Task SelectNextRound(Guid sessionId, Guid userId)
+        public async Task SelectNextRoundAsync(Guid sessionId, Guid userId)
         {
             var session = await LoadGameSessionAsync(sessionId);
-            if (session == null || session.Showman.Id != userId) return;
+            if (session == null || session.Showman.Id != userId || session.PausedAt != null) return;
 
             var currentRound = session.Rounds[session.CurrentRound - 1];
             if (currentRound.IsFinal) return;
@@ -786,10 +783,10 @@ namespace MyGame.Api.Services
             await SendGameStateAsync(sessionId);
         }
 
-        public async Task RemoveTheme(Guid sessionId, Guid themeId, Guid userId)
+        public async Task RemoveThemeAsync(Guid sessionId, Guid themeId, Guid userId)
         {
             var session = await LoadGameSessionAsync(sessionId);
-            if (session == null) return;
+            if (session == null || session.PausedAt != null) return;
 
             if (session.UserRemovingTheme != userId) return;
 
@@ -831,10 +828,10 @@ namespace MyGame.Api.Services
             });
         }
 
-        public async Task SubmitFinaleAnswer(Guid sessionId, GameSessionFinaleAnswerCommand answer)
+        public async Task SubmitFinaleAnswerAsync(Guid sessionId, GameSessionFinaleAnswerCommand answer)
         {
             var session = await LoadGameSessionAsync(sessionId);
-            if (session == null) return;
+            if (session == null || session.PausedAt != null) return;
 
             var round = session.Rounds[session.CurrentRound - 1];
             if (!round.IsFinal) return;
@@ -857,6 +854,17 @@ namespace MyGame.Api.Services
             {
                 await TransitionToCheckingFinaleAnswers(session);
             }
+        }
+
+        public async Task SkipQuestionAsync(Guid sessionId, Guid userId)
+        {
+            var session = await LoadGameSessionAsync(sessionId);
+            if (session == null || session.PausedAt != null || session.CurrentQuestion == null) return;
+
+            if (session.Showman.Id != userId) return;
+
+            session.UserAnsweringQuestion = null;
+            await SubmitAnswerCorrectnessAsync(sessionId, userId, false);
         }
 
         private async Task<GameSession?> LoadGameSessionAsync(Guid sessionId)
@@ -892,7 +900,7 @@ namespace MyGame.Api.Services
             var minScore = session.Players.Min(x => x.CurrentScore);
             var eligiblePlayers = session.Players.Where(x => x.CurrentScore == minScore).ToList();
             var player = eligiblePlayers[_random.Next(eligiblePlayers.Count)];
-            await SelectPlayer(session.Id, player.Id, session.Showman.Id);
+            await SelectPlayerAsync(session.Id, player.Id, session.Showman.Id);
         }
 
         private async Task TransitionToCheckingFinaleAnswers(GameSession session)
