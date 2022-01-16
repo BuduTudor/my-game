@@ -1,8 +1,5 @@
-﻿using MediaToolkit.Services;
-using MediaToolkit.Tasks;
-using MyGame.Api.Entities;
+﻿using MyGame.Api.Entities;
 using MyGame.Api.Models;
-using System.Globalization;
 
 namespace MyGame.Api.Extensions
 {
@@ -18,7 +15,7 @@ namespace MyGame.Api.Extensions
             };
         }
 
-        public static GameSessionRound ToGameSessionRound(this PackageRound round, int index, IMediaToolkitService mediaToolkitService, string storagPath, Guid packageId)
+        public static GameSessionRound ToGameSessionRound(this PackageRound round, int index, string storagPath, Guid packageId)
         {
             return new GameSessionRound
             {
@@ -30,17 +27,17 @@ namespace MyGame.Api.Extensions
                     Id = Guid.NewGuid(),
                     Name = theme.Name,
                     IsRemoved = false,
-                    Questions = theme.Questions.Question.Select(async question => await ToQuestion(question, mediaToolkitService, storagPath, packageId)).Select(x => x.Result).ToList()
+                    Questions = theme.Questions.Question.Select(question => ToQuestion(question, storagPath, packageId)).ToList()
                 }).ToList()
             };
         }
 
-        private static async Task<GameSessionQuestion> ToQuestion(PackageRoundThemeQuestion question, IMediaToolkitService mediaToolkitService, string storagePath, Guid packageId)
+        private static GameSessionQuestion ToQuestion(PackageRoundThemeQuestion question, string storagePath, Guid packageId)
         {
             var questionAtom = question.Scenario?.Atom.FirstOrDefault();
             var answerContentAtom = question.Scenario?.Atom.ElementAtOrDefault(1);
-            var (questionContent, questionContentLength) = await LoadContent(questionAtom, mediaToolkitService, storagePath, packageId);
-            var (answerContent, answerContentLength) = answerContentAtom != null ? await LoadContent(answerContentAtom, mediaToolkitService, storagePath, packageId) : (null, null);
+            var (questionContent, questionContentLength) = LoadContent(questionAtom, storagePath, packageId);
+            var (answerContent, answerContentLength) = answerContentAtom != null ? LoadContent(answerContentAtom, storagePath, packageId) : (null, null);
 
             return new GameSessionQuestion
             {
@@ -81,7 +78,7 @@ namespace MyGame.Api.Extensions
             };
         }
 
-        private static async Task<(string?, int?)> LoadContent(PackageRoundThemeQuestionAtom? atom, IMediaToolkitService mediaToolkitService, string storagePath, Guid packageId)
+        private static (string?, int?) LoadContent(PackageRoundThemeQuestionAtom? atom, string storagePath, Guid packageId)
         {
             if (atom == null) return (null, null);
 
@@ -104,14 +101,7 @@ namespace MyGame.Api.Extensions
             var mediaPath = Path.Combine(storagePath, packageId.ToString(), folder, atom.Text);
             if (!File.Exists(mediaPath)) return (null, null);
 
-            var metadata = await mediaToolkitService.ExecuteAsync(new FfTaskGetMetadata(mediaPath));
-            int? duration = null;
-            if (double.TryParse(metadata.Metadata.Format.Duration, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var mediaDuration))
-            {
-                duration = (int)Math.Ceiling(mediaDuration);
-            }
-
-            return ($"package/assets/{packageId}/{folder}/{atom.Text}", duration);
+            return ($"package/assets/{packageId}/{folder}/{atom.Text}", null);
         }
     }
 }

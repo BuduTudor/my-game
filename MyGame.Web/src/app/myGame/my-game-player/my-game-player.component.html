@@ -1,5 +1,5 @@
 <div class="player-box" [ngClass]="{ 'player-box-showman': isShowman }">
-  <div class="player-box-nick-name">
+  <div class="player-box-nick-name" [ngClass]="{ 'player-box-nick-name-selecting': isSelecting, 'player-box-nick-name-selectable': isSelectable || state.userAwaitingFinaleDecision === player.id }">
     <div *ngIf="!!player.id; else freeSlotBlock">
       {{!player.isDisconnected ? player.nickName : 'Disconnected'}}
     </div>

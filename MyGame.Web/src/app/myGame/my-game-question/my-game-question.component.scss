@@ -5,8 +5,43 @@
 }
 
 .question-grid img {
-  max-height: 100%;
   max-width: 100%;
+}
+
+@media screen and (max-height: 1440px) {
+  .question-grid img, .question-grid video {
+    max-height: 700px;
+  }
+}
+
+@media screen and (max-height: 1080px) {
+  .question-grid img, .question-grid video {
+    max-height: 550px;
+  }
+}
+
+@media screen and (max-height: 920px) {
+  .question-grid img, .question-grid video {
+    max-height: 450px;
+  }
+}
+
+@media screen and (max-height: 820px) {
+  .question-grid img, .question-grid video {
+    max-height: 400px;
+  }
+}
+
+@media screen and (max-height: 720px) {
+  .question-grid img, .question-grid video {
+    max-height: 350px;
+  }
+}
+
+@media screen and (max-height: 620px) {
+  .question-grid img, .question-grid video {
+    max-height: 300px;
+  }
 }
 
 .question-content {

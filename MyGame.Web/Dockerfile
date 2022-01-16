@@ -30,7 +30,7 @@ RUN npm run build
 # Switch to the scratch image
 FROM scratch
 
-EXPOSE 3000
+EXPOSE 4000
 
 # Copy over the user
 COPY --from=builder /etc/passwd /etc/passwd
@@ -47,4 +47,4 @@ WORKDIR /home/static
 COPY --from=builder /usr/src/app/dist/playground .
 
 # Run thttpd
-CMD ["/thttpd", "-D", "-h", "0.0.0.0", "-p", "3000", "-d", "/home/static", "-u", "static", "-l", "-", "-M", "60"]
+CMD ["/thttpd", "-D", "-h", "0.0.0.0", "-p", "4000", "-d", "/home/static", "-u", "static", "-l", "-", "-M", "60"]

@@ -2,9 +2,7 @@ using Autofac;
 using Autofac.Extensions.DependencyInjection;
 using FluentScheduler;
 using FluentValidation.AspNetCore;
-using MediaToolkit;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Http.Features;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
@@ -43,7 +41,6 @@ builder.Services.AddDbContext<MyGameContext>(options => options.UseMySql(connect
 var storageOptionsSection = builder.Configuration.GetSection("StorageOptions");
 builder.Services.Configure<StorageOptions>(storageOptionsSection);
 var storageOptions = storageOptionsSection.Get<StorageOptions>();
-builder.Services.AddMediaToolkit(storageOptions.MpegPath);
 
 var appSettingsSection = builder.Configuration.GetSection("AppSettings");
 builder.Services.Configure<AppSettings>(appSettingsSection);

@@ -10,3 +10,39 @@
 .text-answer {
   text-align: center;
 }
+
+@media screen and (max-height: 1440px) {
+  .my-game-correct-answer img, .my-game-correct-answer video {
+    max-height: 700px;
+  }
+}
+
+@media screen and (max-height: 1080px) {
+  .my-game-correct-answer img, .my-game-correct-answer video {
+    max-height: 550px;
+  }
+}
+
+@media screen and (max-height: 920px) {
+  .my-game-correct-answer img, .my-game-correct-answer video {
+    max-height: 450px;
+  }
+}
+
+@media screen and (max-height: 820px) {
+  .my-game-correct-answer img, .my-game-correct-answer video {
+    max-height: 400px;
+  }
+}
+
+@media screen and (max-height: 720px) {
+  .my-game-correct-answer img, .my-game-correct-answer video {
+    max-height: 350px;
+  }
+}
+
+@media screen and (max-height: 620px) {
+  .my-game-correct-answer img, .my-game-correct-answer video {
+    max-height: 300px;
+  }
+}

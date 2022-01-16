@@ -8,12 +8,19 @@
   grid-template-rows: 25px 200px;
 }
 
+.player-box-nick-name-selecting {
+  color: red;
+}
+
+.player-box-nick-name-selectable {
+  color: yellow;
+}
 .player-box-avatar.player-box-selecting img {
-  border: 3px solid blue;
+  border: 5px solid red;
 }
 
 .player-box-avatar.player-box-selectable img {
-  border: 3px solid yellow;
+  border: 5px solid yellow;
 }
 
 .player-box-nick-name {

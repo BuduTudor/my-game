@@ -1,5 +1,4 @@
-﻿using MediaToolkit.Services;
-using Microsoft.AspNetCore.SignalR;
+﻿using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using MyGame.Api.Commands;
@@ -18,17 +17,15 @@ namespace MyGame.Api.Services
     {
         private readonly MyGameContext _myGameContext;
         private readonly IHubContext<SessionHub> _sessionHub;
-        private readonly IMediaToolkitService _mediaToolkitService;
         private readonly StorageOptions _storageOptions;
         private static readonly ConcurrentDictionary<Guid, GameSession> _gameSessions = new ConcurrentDictionary<Guid, GameSession>();
         private static readonly Random _random = new Random();
         private static readonly object _mutex = new object();
 
-        public GameCoordinator(MyGameContext myGameContext, IHubContext<SessionHub> sessionHub, IMediaToolkitService mediaToolkitService, IOptions<StorageOptions> storageOptions = null)
+        public GameCoordinator(MyGameContext myGameContext, IHubContext<SessionHub> sessionHub, IOptions<StorageOptions> storageOptions = null)
         {
             _myGameContext = myGameContext;
             _sessionHub = sessionHub;
-            _mediaToolkitService = mediaToolkitService;
             _storageOptions = storageOptions?.Value ?? new StorageOptions();
         }
 
@@ -54,7 +51,7 @@ namespace MyGame.Api.Services
                     IsDisconnected = false,
                     IsReady = false
                 },
-                Rounds = package.Package.Rounds.Round.Select((x, i) => x.ToGameSessionRound(i, _mediaToolkitService, _storageOptions.Path, package.Id)).ToList(),
+                Rounds = package.Package.Rounds.Round.Select((x, i) => x.ToGameSessionRound(i, _storageOptions.Path, package.Id)).ToList(),
                 CurrentQuestion = null,
                 Rules = showman.ToGameSessionRules()
             };
@@ -940,7 +937,7 @@ namespace MyGame.Api.Services
             });
         }
 
-        private Guid? GetNextFinaleUser(GameSession session)
+        private static Guid? GetNextFinaleUser(GameSession session)
         {
             var players = session.Players.Where(x => x.CurrentScore > 0 && !x.DecisionTakenInFinale).ToList();
             if (!players.Any()) return null;
