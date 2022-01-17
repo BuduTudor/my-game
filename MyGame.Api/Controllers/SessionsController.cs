@@ -172,6 +172,18 @@ namespace MyGame.Api.Controllers
             return Ok();
         }
 
+        [HttpPut("{sessionId}/bet/finale")]
+        public async Task<IActionResult> SubmitFinaleBet(Guid sessionId, GameSessionFinaleBetCommand command)
+        {
+            var userId = User.GetId();
+            if (userId == null) return Unauthorized();
+
+            command.UserId = userId.Value;
+
+            await _gameCoordinator.SubmitFinaleBetAsync(sessionId, command);
+            return Ok();
+        }
+
         [HttpPut("{sessionId}/answer/finale")]
         public async Task<IActionResult> SubmitFinaleAnswer(Guid sessionId, GameSessionFinaleAnswerCommand command)
         {
@@ -203,6 +215,14 @@ namespace MyGame.Api.Controllers
             command.UserId = userId.Value;
 
             await _gameCoordinator.ChangePlayerScoreAsync(sessionId, command);
+            return Ok();
+        }
+
+        [HttpDelete("{sessionId}")]
+        public async Task<IActionResult> Delete(Guid sessionId)
+        {
+
+            await _gameCoordinator.DeleteSessionAsync(sessionId);
             return Ok();
         }
     }

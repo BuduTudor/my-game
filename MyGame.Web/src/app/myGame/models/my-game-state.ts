@@ -22,6 +22,7 @@ export interface MyGameState {
   userWhoSelectedTheBet: boolean;
   betPrice: number;
   userRemovingTheme: string;
+  bettingOnFinalRound: boolean;
   answeringFinalRound: boolean;
   userAwaitingFinaleDecision: string;
   [key: string]: any

@@ -24,6 +24,7 @@
         public Guid? UserMakingABet { get; set; }
         public int? BetPrice { get; set; }
         public Guid? UserRemovingTheme { get; set; }
+        public bool BettingOnFinalRound { get; set; }
         public bool AnsweringFinalRound { get; set; }
         public Guid? UserAwaitingFinaleDecision { get; set; }
     }

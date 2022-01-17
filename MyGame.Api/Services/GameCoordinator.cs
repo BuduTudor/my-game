@@ -40,6 +40,7 @@ namespace MyGame.Api.Services
             {
                 Id = Guid.NewGuid(),
                 CreatedOn = DateTime.UtcNow,
+                LastSavedOn = DateTime.UtcNow,
                 MaximumNumberOfPlayers = command.MaximumNumberOfPlayers,
                 Name = command.Name,
                 Showman = new GameSessionParticipant
@@ -307,7 +308,14 @@ namespace MyGame.Api.Services
                 if (session.RequiresSave)
                 {
                     session.RequiresSave = false;
+                    session.LastSavedOn = DateTime.UtcNow;
                     await SaveSessionAsync(session);
+                }
+
+                if ((DateTime.UtcNow - session.LastSavedOn).TotalMinutes > 60)
+                {
+                    _gameSessions.TryRemove(session.Id, out _);
+                    return;
                 }
 
                 if (!session.IsStarted || session.PausedAt != null) continue;
@@ -394,10 +402,20 @@ namespace MyGame.Api.Services
 
                 if (session.IsFinalRound && session.AnsweringFinalRound)
                 {
-                    var players = session.Players.Where(x => x.CurrentScore > 0 && x.FinalRoundBet == null).ToList();
+                    var players = session.Players.Where(x => x.CurrentScore > 0 && !x.IsDisconnected && x.FinalRoundBet == null).ToList();
                     foreach (var player in players)
                     {
                         player.FinalRoundBet = player.CurrentScore;
+                    }
+                    await TransitionToSubmittingFinaleAnswersAsync(session);
+                    continue;
+                }
+
+                if (session.IsFinalRound && session.AnsweringFinalRound)
+                {
+                    var players = session.Players.Where(x => x.CurrentScore > 0 && !x.IsDisconnected && string.IsNullOrWhiteSpace(x.FinalRoundAnswer)).ToList();
+                    foreach (var player in players)
+                    {
                         player.FinalRoundAnswer = "No Answer";
                     }
                     await TransitionToCheckingFinaleAnswers(session);
@@ -702,10 +720,10 @@ namespace MyGame.Api.Services
             player.MustMakeABet = false;
             session.CurrentQuestion.NextBetPrice = session.CurrentQuestion.Price + 100;
 
-            var usersWhoCanMakeABet = session.Players.Where(x => x.CurrentScore >= session.CurrentQuestion.NextBetPrice && !x.PassOnBet).Select(x => x.Id).ToList();
+            var usersWhoCanMakeABet = session.Players.Where(x => !x.IsDisconnected && x.CurrentScore >= session.CurrentQuestion.NextBetPrice && !x.PassOnBet).Select(x => x.Id).ToList();
             if (usersWhoCanMakeABet.Count == 0 || usersWhoCanMakeABet.Count == 1 && (usersWhoCanMakeABet[0] == bet.UserId))
             {
-                var maxBet = session.Players.Where(x => x.BetPrice != null).Max(x => x.BetPrice);
+                var maxBet = session.Players.Where(x => x.BetPrice != null && !x.IsDisconnected).Max(x => x.BetPrice);
                 var userMakingABet = session.Players.First(x => x.BetPrice == maxBet);
 
                 session.UserMakingABet = null;
@@ -764,13 +782,13 @@ namespace MyGame.Api.Services
             var round = session.Rounds[session.CurrentRound - 1];
             if (round.IsFinal)
             {
-                var players = session.Players.Where(x => x.CurrentScore > 0).OrderBy(x => x.CurrentScore).ToList();
+                var players = session.Players.Where(x => x.CurrentScore > 0 && !x.IsDisconnected).OrderBy(x => x.CurrentScore).ToList();
                 session.UserRemovingTheme = players[0].Id;
             }
             else
             {
                 var minScore = session.Players.Min(x => x.CurrentScore);
-                var eligiblePlayers = session.Players.Where(x => x.CurrentScore == minScore).ToList();
+                var eligiblePlayers = session.Players.Where(x => x.CurrentScore == minScore && !x.IsDisconnected).ToList();
                 session.UserSelectingQuestion = eligiblePlayers[0].Id;
                 session.LastQuestionSelectedBy = eligiblePlayers[0].Id;
             }
@@ -801,12 +819,12 @@ namespace MyGame.Api.Services
             {
                 session.UserRemovingTheme = null;
                 session.CurrentQuestion = theme.Questions[0].ToCurrentQuestion(theme, userId);
-                session.Timer = new GameSessionTimer(session.Rules.TimeToThinkOnFinalQuestion);
-                session.AnsweringFinalRound = true;
+                session.Timer = new GameSessionTimer(session.Rules.TimeToMakeABet);
+                session.BettingOnFinalRound = true;
             }
             else
             {
-                var players = session.Players.Where(x => x.CurrentScore > 0).ToList();
+                var players = session.Players.Where(x => x.CurrentScore > 0 && !x.IsDisconnected).ToList();
                 var playerIndex = players.IndexOf(player);
                 var nextIndex = (playerIndex + 1) % players.Count;
                 session.UserRemovingTheme = players[nextIndex].Id;
@@ -820,9 +838,35 @@ namespace MyGame.Api.Services
                 state.UserRemovingTheme,
                 state.CurrentQuestion,
                 state.Timer,
-                state.AnsweringFinalRound,
+                state.BettingOnFinalRound,
                 state.Round
             });
+        }
+
+        public async Task SubmitFinaleBetAsync(Guid sessionId, GameSessionFinaleBetCommand command)
+        {
+            var session = await LoadGameSessionAsync(sessionId);
+            if (session == null || session.PausedAt != null) return;
+
+            var round = session.Rounds[session.CurrentRound - 1];
+            if (!round.IsFinal) return;
+
+            var player = session.Players.FirstOrDefault(x => x.Id == command.UserId);
+            if (player == null || player.FinalRoundBet != null) return;
+
+            player.FinalRoundBet = command.BetPrice < 1 ? 1 : command.BetPrice > player.CurrentScore ? player.CurrentScore : command.BetPrice;
+            session.RequiresSave = true;
+
+            var eligiblePlayers = session.Players.Where(x => x.CurrentScore > 0 && !x.IsDisconnected).ToList();
+            var submittedPlayers = eligiblePlayers.Where(x => x.FinalRoundBet != null && !x.IsDisconnected).ToList();
+            await SendPartialUpdateAsync(sessionId, (state) => new
+            {
+                state.Players
+            });
+            if (eligiblePlayers.Count == submittedPlayers.Count)
+            {
+                await TransitionToSubmittingFinaleAnswersAsync(session);
+            }
         }
 
         public async Task SubmitFinaleAnswerAsync(Guid sessionId, GameSessionFinaleAnswerCommand answer)
@@ -834,14 +878,13 @@ namespace MyGame.Api.Services
             if (!round.IsFinal) return;
 
             var player = session.Players.FirstOrDefault(x => x.Id == answer.UserId);
-            if (player == null || !string.IsNullOrEmpty(player.FinalRoundAnswer) || player.FinalRoundBet != null) return;
+            if (player == null || !string.IsNullOrEmpty(player.FinalRoundAnswer)) return;
 
             player.FinalRoundAnswer = answer.Answer;
-            player.FinalRoundBet = answer.BetPrice < 1 ? 1 : answer.BetPrice > player.CurrentScore ? player.CurrentScore : answer.BetPrice;
             session.RequiresSave = true;
 
-            var eligiblePlayers = session.Players.Where(x => x.CurrentScore > 0).ToList();
-            var submittedPlayers = eligiblePlayers.Where(x => x.FinalRoundBet != null).ToList();
+            var eligiblePlayers = session.Players.Where(x => x.CurrentScore > 0 && !x.IsDisconnected).ToList();
+            var submittedPlayers = eligiblePlayers.Where(x => !string.IsNullOrEmpty(x.FinalRoundAnswer) && !x.IsDisconnected).ToList();
 
             await SendPartialUpdateAsync(sessionId, (state) => new
             {
@@ -883,6 +926,16 @@ namespace MyGame.Api.Services
             });
         }
 
+        public async Task DeleteSessionAsync(Guid sessionId)
+        {
+            var session = await _myGameContext.Sessions.FindAsync(sessionId);
+            if (session == null) return;
+
+            _gameSessions.TryRemove(sessionId, out _);
+            _myGameContext.Remove(session);
+            await _myGameContext.SaveChangesAsync();
+        }
+
         private async Task<GameSession?> LoadGameSessionAsync(Guid sessionId)
         {
             if (!_gameSessions.ContainsKey(sessionId))
@@ -913,16 +966,32 @@ namespace MyGame.Api.Services
 
         private async Task SelectRandomEligiblePlayer(GameSession session)
         {
-            var minScore = session.Players.Min(x => x.CurrentScore);
-            var eligiblePlayers = session.Players.Where(x => x.CurrentScore == minScore).ToList();
+            var minScore = session.Players.Where(x => !x.IsDisconnected).Min(x => x.CurrentScore);
+            var eligiblePlayers = session.Players.Where(x => x.CurrentScore == minScore && !x.IsDisconnected).ToList();
             var player = eligiblePlayers[_random.Next(eligiblePlayers.Count)];
             await SelectPlayerAsync(session.Id, player.Id, session.Showman.Id);
+        }
+
+        private async Task TransitionToSubmittingFinaleAnswersAsync(GameSession session)
+        {
+            session.BettingOnFinalRound = false;
+            session.AnsweringFinalRound = true;
+            session.UserRemovingTheme = null;
+            session.Timer = new GameSessionTimer(session.Rules.TimeToThinkOnFinalQuestion);
+            session.RequiresSave = true;
+
+            await SendPartialUpdateAsync(session.Id, (state) => new
+            {
+                state.AnsweringFinalRound,
+                state.UserRemovingTheme,
+                state.Timer,
+                state.BettingOnFinalRound
+            });
         }
 
         private async Task TransitionToCheckingFinaleAnswers(GameSession session)
         {
             session.AnsweringFinalRound = false;
-            session.UserRemovingTheme = null;
             session.Timer = new GameSessionTimer(session.Rules.TimeToAnswerQuestion);
             session.UserAwaitingFinaleDecision = GetNextFinaleUser(session);
             session.RequiresSave = true;
@@ -930,7 +999,6 @@ namespace MyGame.Api.Services
             await SendPartialUpdateAsync(session.Id, (state) => new
             {
                 state.AnsweringFinalRound,
-                state.UserRemovingTheme,
                 state.Timer,
                 state.UserAwaitingFinaleDecision,
                 state.Players
@@ -939,7 +1007,7 @@ namespace MyGame.Api.Services
 
         private static Guid? GetNextFinaleUser(GameSession session)
         {
-            var players = session.Players.Where(x => x.CurrentScore > 0 && !x.DecisionTakenInFinale).ToList();
+            var players = session.Players.Where(x => x.CurrentScore > 0 && !x.DecisionTakenInFinale && !x.IsDisconnected).ToList();
             if (!players.Any()) return null;
 
             players[0].DecisionTakenInFinale = true;

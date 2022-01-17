@@ -10,6 +10,7 @@ import { Subscription, fromEvent, BehaviorSubject } from 'rxjs';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { MyGameBetComponent } from '../my-game-bet/my-game-bet.component';
 import { MyGameFinalRoundAnswerComponent } from '../my-game-final-round-answer/my-game-final-round-answer.component';
+import { MyGameFinalRoundBetComponent } from '../my-game-final-round-bet/my-game-final-round-bet.component';
 
 @Component({
   selector: 'app-my-game-session',
@@ -24,7 +25,8 @@ export class MyGameSessionComponent implements OnInit {
   avatars: Map<string, string> = new Map();
   spaceSubscription?: Subscription;
   betModal?: BsModalRef | null;
-  answerModal?: BsModalRef | null;
+  finalRoundBetModal?: BsModalRef | null;
+  finalRoundAnswerModal?: BsModalRef | null;
   pauseSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
 
   constructor(
@@ -43,7 +45,8 @@ export class MyGameSessionComponent implements OnInit {
         this.state.currentQuestion == null ||
         this.state.userMakingABet != null ||
         this.state.userRemovingTheme != null ||
-        (this.state.userSelectingPlayer != null && this.state.userSelectingPlayer == this.state.showmanid) ||
+        // (this.state.userSelectingPlayer != null && this.state.userSelectingPlayer == this.state.showman.id) ||
+        this.state.userSelectingPlayer != null ||
         this.state.userSelectingQuestion != null
       );
   }
@@ -59,6 +62,7 @@ export class MyGameSessionComponent implements OnInit {
       this.state.currentQuestion != null &&
       this.state.userMakingABet == null &&
       !this.state.displayingCorrectAnswer &&
+      !this.state.bettingOnFinalRound &&
       this.state.userAwaitingFinaleDecision == null;
   }
 
@@ -97,6 +101,7 @@ export class MyGameSessionComponent implements OnInit {
     this.myGameService.joinSession(this.sessionId)
       .subscribe(async x => {
         this.state = x;
+        console.log(x);
 
         try {
           await this.createHubConnection();
@@ -122,7 +127,8 @@ export class MyGameSessionComponent implements OnInit {
       this.pauseSubject.next(this.state.isPaused);
 
       this.handleBetModal();
-      this.handleAnswerModal();
+      this.handleFinalRoundBetModal();
+      this.handleFinalRoundAnswerModal();
     });
     this.hubConnection.on('Avatars', (value: MyGameParticipantAvatar[]) => {
       for (let avatar of value) {
@@ -136,7 +142,8 @@ export class MyGameSessionComponent implements OnInit {
       this.pauseSubject.next(this.state.isPaused);
 
       this.handleBetModal();
-      this.handleAnswerModal();
+      this.handleFinalRoundBetModal();
+      this.handleFinalRoundAnswerModal();
     });
     await this.hubConnection.send('JoinSession', this.sessionId);
   }
@@ -168,19 +175,19 @@ export class MyGameSessionComponent implements OnInit {
     }
   }
 
-  private handleAnswerModal() {
-    if (!this.state.answeringFinalRound) {
-      this.answerModal?.hide();
-      this.answerModal = null;
+  private handleFinalRoundBetModal() {
+    if (!this.state.bettingOnFinalRound) {
+      this.finalRoundBetModal?.hide();
+      this.finalRoundBetModal = null;
       return;
     }
 
-    if (!!this.answerModal) return;
+    if (!!this.finalRoundBetModal) return;
 
     const player = this.state.players.find(x => x.id == this.userId);
-    if (!player || !!player.answer) return;
+    if (!player || !!player.betPrice) return;
 
-    this.answerModal = this.modalService.show(MyGameFinalRoundAnswerComponent, {
+    this.finalRoundBetModal = this.modalService.show(MyGameFinalRoundBetComponent, {
       initialState: {
         sessionId: this.sessionId,
         maxValue: player.currentScore,
@@ -190,8 +197,34 @@ export class MyGameSessionComponent implements OnInit {
       backdrop: false,
       ignoreBackdropClick: true
     });
-    this.answerModal.onHide?.subscribe(() => {
-      this.answerModal = null;
+    this.finalRoundBetModal.onHide?.subscribe(() => {
+      this.finalRoundBetModal = null;
+    });
+  }
+
+  private handleFinalRoundAnswerModal() {
+    if (!this.state.answeringFinalRound) {
+      this.finalRoundAnswerModal?.hide();
+      this.finalRoundAnswerModal = null;
+      return;
+    }
+
+    if (!!this.finalRoundAnswerModal) return;
+
+    const player = this.state.players.find(x => x.id == this.userId);
+    if (!player || !!player.answer) return;
+
+    this.finalRoundAnswerModal = this.modalService.show(MyGameFinalRoundAnswerComponent, {
+      initialState: {
+        sessionId: this.sessionId,
+        pauseObservable: this.pauseSubject
+      },
+      class: 'modal-dialog-centered',
+      backdrop: false,
+      ignoreBackdropClick: true
+    });
+    this.finalRoundAnswerModal.onHide?.subscribe(() => {
+      this.finalRoundAnswerModal = null;
     });
   }
 }

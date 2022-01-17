@@ -4,28 +4,17 @@
 <div class="modal-body">
   <form [formGroup]="answerForm">
     <fieldset>
-      <label for="betAmount">Amount ({{answerForm.value.betAmount}})</label>
-      <input
-        type="range"
-        class="form-control-range"
-        id="betAmount"
-        name="betAmount"
-        [min]="1"
-        [max]="maxValue"
-        formControlName="betAmount" />
-    </fieldset>
-    <fieldset>
       <label for="answer">Answer</label>
-      <input
-        type="text"
+      <textarea
         class="form-control"
         id="answer"
         name="answer"
-        formControlName="answer" />
+        formControlName="answer"
+        rows="3">
+      </textarea>
     </fieldset>
   </form>
 </div>
 <div class="modal-footer">
-  <button type="button" class="btn btn-primary" [disabled]="answerForm.invalid || isPaused" (click)="fullSend()">Full Send</button>
   <button type="button" class="btn btn-primary" [disabled]="answerForm.invalid || isPaused" (click)="submitAnswer()">Submit Answer</button>
 </div>

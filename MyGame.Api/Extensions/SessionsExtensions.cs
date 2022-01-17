@@ -104,6 +104,7 @@ namespace MyGame.Api.Extensions
                 BetPrice = session.CurrentQuestion?.NextBetPrice ?? session.CurrentQuestion?.Price,
                 UserRemovingTheme = session.UserRemovingTheme,
                 AnsweringFinalRound = session.AnsweringFinalRound,
+                BettingOnFinalRound = session.BettingOnFinalRound,
                 UserAwaitingFinaleDecision = session.UserAwaitingFinaleDecision
             };
 

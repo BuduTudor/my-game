@@ -8,6 +8,7 @@
         public DateTime CreatedOn { get; set; }
         public DateTime? FinishedOn { get; set; }
         public DateTime? PausedAt { get; set; }
+        public DateTime LastSavedOn { get; set; }
         public bool IsStarted { get; set; }
         public GameSessionRules Rules { get; set; }
         public GameSessionParticipant Showman { get; set; }
@@ -28,6 +29,7 @@
         public bool DisplayingCorrectAnswer { get; set; }
         public Guid? UserMakingABet { get; set; }
         public Guid? UserRemovingTheme { get; set; }
+        public bool BettingOnFinalRound { get; set; }
         public bool AnsweringFinalRound { get; set; }
         public Guid? UserAwaitingFinaleDecision { get; set; }
         public bool IsFinalRound => Rounds[CurrentRound - 1].IsFinal;

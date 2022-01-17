@@ -23,8 +23,10 @@ namespace MyGame.Api.Services
         Task SubmitBetAsync(Guid sessionId, GameSessionBetCommand bet);
         Task SelectNextRoundAsync(Guid sessionId, Guid userId);
         Task RemoveThemeAsync(Guid sessionId, Guid themeId, Guid userId);
+        Task SubmitFinaleBetAsync(Guid sessionId, GameSessionFinaleBetCommand command);
         Task SubmitFinaleAnswerAsync(Guid sessionId, GameSessionFinaleAnswerCommand answer);
         Task SkipQuestionAsync(Guid sessionId, Guid userId);
         Task ChangePlayerScoreAsync(Guid sessionId, ChangePlayerScoreCommand command);
+        Task DeleteSessionAsync(Guid sessionId);
     }
 }

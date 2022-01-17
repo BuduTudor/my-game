@@ -12,7 +12,6 @@ import { MyGameService } from '../my-game.service';
 export class MyGameFinalRoundAnswerComponent implements OnInit {
   answerForm!: FormGroup;
   sessionId!: string;
-  maxValue!: number;
   isPaused!: boolean;
   pauseObservable!: Observable<boolean>;
 
@@ -27,19 +26,13 @@ export class MyGameFinalRoundAnswerComponent implements OnInit {
       this.isPaused = x;
     });
     this.answerForm = this.formBuilder.group({
-      betAmount: [1, [Validators.min(1), Validators.max(this.maxValue)]],
       answer: ['']
     });
   }
 
-  fullSend() {
-    this.answerForm.get('betAmount')?.setValue(this.maxValue);
-  }
-
   submitAnswer() {
     this.myGameService.submitFinaleAnswer(this.sessionId, {
-      answer: this.answerForm.value.answer,
-      betPrice: this.answerForm.value.betAmount
+      answer: this.answerForm.value.answer
     }).subscribe(() => {
       this.bsModalRef.hide();
     });

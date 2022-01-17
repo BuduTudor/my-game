@@ -11,6 +11,7 @@ import { MyGameState } from './models/my-game-state';
 import { MyGameBetCommand } from './models/my-game-bet-command';
 import { MyGameFinaleAnswerCommand } from './models/my-game-finale-answer-command';
 import { MyGameChangePlayerScoreCommand } from './models/my-game-change-player-score-command';
+import { MyGameFinaleBetCommand } from './models/my-game-finale-bet-command';
 
 @Injectable({
   providedIn: 'root'
@@ -99,6 +100,10 @@ export class MyGameService {
 
   submitFinaleAnswer(sessionId: string, command: MyGameFinaleAnswerCommand) {
     return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/answer/finale`, command);
+  }
+
+  submitFinaleBet(sessionId: string, command: MyGameFinaleBetCommand) {
+    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/bet/finale`, command);
   }
 
   changePlayerScore(sessionId: string, command: MyGameChangePlayerScoreCommand) {
