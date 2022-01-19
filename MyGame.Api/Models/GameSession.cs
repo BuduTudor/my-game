@@ -33,5 +33,43 @@
         public bool AnsweringFinalRound { get; set; }
         public Guid? UserAwaitingFinaleDecision { get; set; }
         public bool IsFinalRound => Rounds[CurrentRound - 1].IsFinal;
+
+        public (GameSessionTheme?, GameSessionQuestion?) FindQuestion(Guid questionId)
+        {
+            foreach (var theme in Rounds[CurrentRound - 1].Themes)
+            {
+                foreach (var question in theme.Questions)
+                {
+                    if (question.Id == questionId)
+                    {
+                        return (theme, question);
+                    }
+                }
+            }
+
+            return (null, null);
+        }
+
+        public void MarkCurrentQuestionAsComplete()
+        {
+            if (CurrentQuestion == null) return;
+
+            var (_, question) = FindQuestion(CurrentQuestion.Id);
+            if (question != null)
+            {
+                question.IsComplete = true;
+            }
+        }
+
+        public Guid? GetNextFinaleUser()
+        {
+            if (!IsFinalRound) return null;
+
+            var players = Players.Where(x => x.CurrentScore > 0 && !x.DecisionTakenInFinale && !x.IsDisconnected).ToList();
+            if (!players.Any()) return null;
+
+            players[0].DecisionTakenInFinale = true;
+            return players[0].Id;
+        }
     }
 }

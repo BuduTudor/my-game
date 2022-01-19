@@ -1,0 +1,54 @@
+﻿using MyGame.Api.DataAccess;
+using MyGame.Api.Models;
+using MyGame.Api.Services;
+
+namespace MyGame.Api.Operations
+{
+    public class SelectNextRoundOperation : IGameSessionOperation
+    {
+        public SelectNextRoundOperation(Guid userId)
+        {
+            UserId = userId;
+        }
+
+        public Guid UserId { get; }
+
+        public async Task Execute(GameSession session, MyGameContext context, IGameCoordinator coordinator)
+        {
+            if (session.Showman.Id != UserId || session.PausedAt != null) return;
+
+            var currentRound = session.Rounds[session.CurrentRound - 1];
+            if (currentRound.IsFinal) return;
+
+            session.CurrentQuestion = null;
+            session.UserAnsweringQuestion = null;
+            session.UserMakingABet = null;
+            session.UserSelectingPlayer = null;
+            session.DisplayingCorrectAnswer = false;
+            session.UserSelectingQuestion = null;
+
+            session.PreviousTimer = null;
+            session.Timer = new GameSessionTimer(3);
+            session.PresentingRound = true;
+            session.CurrentRound = session.CurrentRound + 1;
+
+            var round = session.Rounds[session.CurrentRound - 1];
+            if (round.IsFinal)
+            {
+                var players = session.Players.Where(x => x.CurrentScore > 0 && !x.IsDisconnected).OrderBy(x => x.CurrentScore).ToList();
+                session.UserRemovingTheme = players[0].Id;
+            }
+            else
+            {
+                var minScore = session.Players.Min(x => x.CurrentScore);
+                var eligiblePlayers = session.Players.Where(x => x.CurrentScore == minScore && !x.IsDisconnected).ToList();
+                session.UserSelectingQuestion = eligiblePlayers[0].Id;
+                session.LastQuestionSelectedBy = eligiblePlayers[0].Id;
+            }
+
+            session.RequiresSave = true;
+
+            await coordinator.SendGameStateAsync(session.Id);
+        }
+    }
+}

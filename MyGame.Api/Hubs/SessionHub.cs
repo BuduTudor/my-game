@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.SignalR;
 using MyGame.Api.Extensions;
+using MyGame.Api.Operations;
 using MyGame.Api.Services;
 
 namespace MyGame.Api.Hubs
@@ -20,13 +21,7 @@ namespace MyGame.Api.Hubs
 
             await Groups.AddToGroupAsync(Context.ConnectionId, sessionId.ToString());
 
-            await _gameCoordinator.JoinSessionAsync(sessionId, id.Value);
-            await _gameCoordinator.SendPartialUpdateAsync(sessionId, (state) => new
-            {
-                state.Players,
-                state.Showman,
-            });
-            await _gameCoordinator.SendPlayerAvatarsAsync(sessionId);
+            await _gameCoordinator.ExecuteOperationAsync(sessionId, new JoinSessionOperation(id.Value));
         }
 
         public override async Task OnDisconnectedAsync(Exception? exception)

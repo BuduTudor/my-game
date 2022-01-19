@@ -46,8 +46,8 @@ export class MyGameService {
     return this.httpClient.post<string>(`${environment.apiUrl}sessions`, command);
   }
 
-  joinSession(sessionId: string): Observable<MyGameState> {
-    return this.httpClient.put<MyGameState>(`${environment.apiUrl}sessions/${sessionId}/join`, {});
+  canJoin(sessionId: string) {
+    return this.httpClient.get(`${environment.apiUrl}sessions/${sessionId}/join`);
   }
 
   ready(sessionId: string): Observable<boolean> {

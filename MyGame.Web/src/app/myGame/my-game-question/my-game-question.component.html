@@ -1,7 +1,7 @@
 <div class="question-grid">
   <div class="question-content">
-    <div *ngIf="!!state.userSelectingPlayer; else elseBlock">
-      Cat in a box
+    <div *ngIf="!!state.userSelectingPlayer || state.userMakingABet; else elseBlock">
+      {{!!state.userSelectingPlayer ? 'Cat in a box' : 'Betting Time'}}
     </div>
     <ng-template #elseBlock>
       <div *ngIf="isText" class="question-text">

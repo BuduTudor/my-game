@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using MyGame.Api.Commands;
 using MyGame.Api.DataAccess;
 using MyGame.Api.Extensions;
+using MyGame.Api.Operations;
 using MyGame.Api.Services;
 
 namespace MyGame.Api.Controllers
@@ -45,19 +46,20 @@ namespace MyGame.Api.Controllers
             return Ok(sessions.Select(x => x.ToSessionListInfo(userId.Value)));
         }
 
-        [HttpPut("{sessionId}/join")]
-        public async Task<IActionResult> JoinSession(Guid sessionId)
+
+        [HttpGet("{sessionId}/join")]
+        public async Task<IActionResult> CanJoin(Guid sessionId)
         {
             var userId = User.GetId();
             if (userId == null) return Unauthorized();
 
-            var result = await _gameCoordinator.JoinSessionAsync(sessionId, userId.Value);
-            if (result == null)
+            var result = await _gameCoordinator.CanJoinAsync(sessionId, userId.Value);
+            if (!result)
             {
                 return StatusCode(StatusCodes.Status412PreconditionFailed);
             }
 
-            return Ok(result);
+            return Ok();
         }
 
         [HttpPut("{sessionId}/readiness")]
@@ -66,7 +68,7 @@ namespace MyGame.Api.Controllers
             var userId = User.GetId();
             if (userId == null) return Unauthorized();
 
-            await _gameCoordinator.ChangeUserReadinessAsync(sessionId, userId.Value);
+            await _gameCoordinator.ExecuteOperationAsync(sessionId, new ChangeUserReadinessOperation(userId.Value));
             return Ok();
         }
 
@@ -76,7 +78,7 @@ namespace MyGame.Api.Controllers
             var userId = User.GetId();
             if (userId == null) return Unauthorized();
 
-            await _gameCoordinator.SelectQuestionAsync(sessionId, questionId, userId.Value);
+            await _gameCoordinator.ExecuteOperationAsync(sessionId, new SelectQuestionOperation(userId.Value, questionId));
             return Ok();
         }
 
@@ -86,7 +88,7 @@ namespace MyGame.Api.Controllers
             var userId = User.GetId();
             if (userId == null) return Unauthorized();
 
-            await _gameCoordinator.SelectPlayerAsync(sessionId, playerId, userId.Value);
+            await _gameCoordinator.ExecuteOperationAsync(sessionId, new SelectPlayerOperation(userId.Value, playerId));
             return Ok();
         }
 
@@ -96,7 +98,7 @@ namespace MyGame.Api.Controllers
             var userId = User.GetId();
             if (userId == null) return Unauthorized();
 
-            await _gameCoordinator.PauseGameAsync(sessionId);
+            await _gameCoordinator.ExecuteOperationAsync(sessionId, new PauseGameOperation());
             return Ok();
         }
 
@@ -106,7 +108,7 @@ namespace MyGame.Api.Controllers
             var userId = User.GetId();
             if (userId == null) return Unauthorized();
 
-            await _gameCoordinator.StartGameAsync(sessionId, userId.Value);
+            await _gameCoordinator.ExecuteOperationAsync(sessionId, new StartGameOperation(userId.Value));
             return Ok();
         }
 
@@ -116,7 +118,7 @@ namespace MyGame.Api.Controllers
             var userId = User.GetId();
             if (userId == null) return Unauthorized();
 
-            await _gameCoordinator.RestartGameAsync(sessionId, userId.Value);
+            await _gameCoordinator.ExecuteOperationAsync(sessionId, new RestartGameOperation(userId.Value));
             return Ok();
         }
 
@@ -126,7 +128,7 @@ namespace MyGame.Api.Controllers
             var userId = User.GetId();
             if (userId == null) return Unauthorized();
 
-            await _gameCoordinator.PlayerWantsToAnswerAsync(sessionId, userId.Value);
+            await _gameCoordinator.ExecuteOperationAsync(sessionId, new PlayerWantsToAnswerOperation(userId.Value));
             return Ok();
         }
 
@@ -136,7 +138,7 @@ namespace MyGame.Api.Controllers
             var userId = User.GetId();
             if (userId == null) return Unauthorized();
 
-            await _gameCoordinator.SubmitAnswerCorrectnessAsync(sessionId, userId.Value, value);
+            await _gameCoordinator.ExecuteOperationAsync(sessionId, new SubmitAnswerCorrectnessOperation(userId.Value, value));
             return Ok();
         }
 
@@ -148,7 +150,7 @@ namespace MyGame.Api.Controllers
 
             command.UserId = userId.Value;
 
-            await _gameCoordinator.SubmitBetAsync(sessionId, command);
+            await _gameCoordinator.ExecuteOperationAsync(sessionId, new SubmitBetOperation(command));
             return Ok();
         }
 
@@ -158,7 +160,7 @@ namespace MyGame.Api.Controllers
             var userId = User.GetId();
             if (userId == null) return Unauthorized();
 
-            await _gameCoordinator.SelectNextRoundAsync(sessionId, userId.Value);
+            await _gameCoordinator.ExecuteOperationAsync(sessionId, new SelectNextRoundOperation(userId.Value));
             return Ok();
         }
 
@@ -168,7 +170,7 @@ namespace MyGame.Api.Controllers
             var userId = User.GetId();
             if (userId == null) return Unauthorized();
 
-            await _gameCoordinator.RemoveThemeAsync(sessionId, themeId, userId.Value);
+            await _gameCoordinator.ExecuteOperationAsync(sessionId, new RemoveThemeOperation(userId.Value, themeId));
             return Ok();
         }
 
@@ -180,7 +182,7 @@ namespace MyGame.Api.Controllers
 
             command.UserId = userId.Value;
 
-            await _gameCoordinator.SubmitFinaleBetAsync(sessionId, command);
+            await _gameCoordinator.ExecuteOperationAsync(sessionId, new SubmitFinaleBetOperation(command));
             return Ok();
         }
 
@@ -192,7 +194,7 @@ namespace MyGame.Api.Controllers
 
             command.UserId = userId.Value;
 
-            await _gameCoordinator.SubmitFinaleAnswerAsync(sessionId, command);
+            await _gameCoordinator.ExecuteOperationAsync(sessionId, new SubmitFinaleAnswerOperation(command));
             return Ok();
         }
 
@@ -202,7 +204,7 @@ namespace MyGame.Api.Controllers
             var userId = User.GetId();
             if (userId == null) return Unauthorized();
 
-            await _gameCoordinator.SkipQuestionAsync(sessionId, userId.Value);
+            await _gameCoordinator.ExecuteOperationAsync(sessionId, new SkipCurrentQuestionOperation(userId.Value));
             return Ok();
         }
 
@@ -214,7 +216,7 @@ namespace MyGame.Api.Controllers
 
             command.UserId = userId.Value;
 
-            await _gameCoordinator.ChangePlayerScoreAsync(sessionId, command);
+            await _gameCoordinator.ExecuteOperationAsync(sessionId, new ChangePlayerScoreOperation(command));
             return Ok();
         }
 

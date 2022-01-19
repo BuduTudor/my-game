@@ -41,12 +41,12 @@ export class MyGameSessionComponent implements OnInit {
     return this.state.isStarted &&
       !this.state.presentingRound &&
       !this.state.displayingCorrectAnswer &&
+      this.state.userMakingABet == null &&
       (
         this.state.currentQuestion == null ||
         this.state.userMakingABet != null ||
         this.state.userRemovingTheme != null ||
-        // (this.state.userSelectingPlayer != null && this.state.userSelectingPlayer == this.state.showman.id) ||
-        this.state.userSelectingPlayer != null ||
+        (this.state.userSelectingPlayer != null && this.state.userSelectingPlayer == this.state.showman.id)||
         this.state.userSelectingQuestion != null
       );
   }
@@ -60,7 +60,6 @@ export class MyGameSessionComponent implements OnInit {
   get questionCanBeDisplayed(): boolean {
     return this.state.isStarted &&
       this.state.currentQuestion != null &&
-      this.state.userMakingABet == null &&
       !this.state.displayingCorrectAnswer &&
       !this.state.bettingOnFinalRound &&
       this.state.userAwaitingFinaleDecision == null;
@@ -98,18 +97,15 @@ export class MyGameSessionComponent implements OnInit {
   }
 
   private joinSession() {
-    this.myGameService.joinSession(this.sessionId)
-      .subscribe(async x => {
-        this.state = x;
-        console.log(x);
-
+    this.myGameService.canJoin(this.sessionId)
+      .subscribe(async () => {
         try {
           await this.createHubConnection();
           await this.startHubListeners();
         } catch {
           this.router.navigate(['/sessions']);
         }
-      }, (err) => {
+      }, (_) => {
         this.router.navigate(['/sessions']);
       })
   }
@@ -140,6 +136,7 @@ export class MyGameSessionComponent implements OnInit {
     this.hubConnection.on('PartialUpdate', value => {
       this.state = { ...this.state, ...value };
       this.pauseSubject.next(this.state.isPaused);
+      console.log(this.state);
 
       this.handleBetModal();
       this.handleFinalRoundBetModal();
