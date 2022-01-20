@@ -1,4 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
+import { AuthenticationService } from 'src/app/authentication/authentication.service';
 import { MyGameState } from '../models/my-game-state';
 import { MyGameService } from '../my-game.service';
 
@@ -10,11 +11,15 @@ import { MyGameService } from '../my-game.service';
 export class MyGameQuestionAnswerComponent implements OnInit {
   @Input() state!: MyGameState;
 
+  userId!: string;
+
   constructor(
-    private myGameService: MyGameService
+    private myGameService: MyGameService,
+    private authenticationService: AuthenticationService
   ) { }
 
   ngOnInit(): void {
+    this.userId = this.authenticationService.getUserId();
   }
 
   handleDecision(value: boolean) {

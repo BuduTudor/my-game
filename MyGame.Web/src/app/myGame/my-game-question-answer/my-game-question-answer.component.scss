@@ -1,27 +1,29 @@
 .my-game-question-answer-container {
   display: grid;
-  grid-template-rows: 25px auto 40px;
+  grid-template-rows: auto 25px auto 40px;
   width: 80%;
 }
 
-.my-game-question-answer-title {
+.my-game-question-answer-theme {
   grid-row: 1 / 2;
-  display: flex;
   text-align: center;
-  justify-content: center;
+  font-weight: bold;
+}
+
+.my-game-question-answer-title {
+  grid-row: 2 / 3;
+  text-align: center;
   font-weight: bold;
 }
 
 .my-game-question-answer {
-  grid-row: 2 / 3;
-  display: flex;
+  grid-row: 3 / 4;
   text-align: center;
-  justify-content: center;
   padding: 20px 5px 20px 5px;
 }
 
 .my-game-question-answer-controls {
-  grid-row: 3 / 4;
+  grid-row: 4 / 5;
   display: flex;
   justify-content: space-evenly;
 }

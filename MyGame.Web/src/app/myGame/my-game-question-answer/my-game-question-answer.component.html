@@ -1,16 +1,21 @@
 <div class="my-game-question-answer-container">
-  <div class="my-game-question-answer-title">
-    Right Answer:
+  <div class="my-game-question-answer-theme">
+    {{state.currentQuestion.themeName}} - {{state.currentQuestion.price}}
   </div>
-  <div class="my-game-question-answer">
-    {{state.currentQuestion.answer}}
-  </div>
-  <div class="my-game-question-answer-controls" *ngIf="!!state.userAnsweringQuestion || !!state.userAwaitingFinaleDecision">
-    <button type="button" class="btn btn-primary" [disabled]="state.isPaused" (click)="handleDecision(true)">
-      Correct
-    </button>
-    <button type="button" class="btn btn-danger" [disabled]="state.isPaused" (click)="handleDecision(false)">
-      Wrong
-    </button>
-  </div>
+  <ng-container *ngIf="state.showman.id === userId">
+    <div class="my-game-question-answer-title">
+      Right Answer:
+    </div>
+    <div class="my-game-question-answer">
+      {{state.currentQuestion.answer}}
+    </div>
+    <div class="my-game-question-answer-controls" *ngIf="!!state.userAnsweringQuestion || !!state.userAwaitingFinaleDecision">
+      <button type="button" class="btn btn-primary" [disabled]="state.isPaused" (click)="handleDecision(true)">
+        Correct
+      </button>
+      <button type="button" class="btn btn-danger" [disabled]="state.isPaused" (click)="handleDecision(false)">
+        Wrong
+      </button>
+    </div>
+  </ng-container>
 </div>

@@ -69,6 +69,7 @@ export interface MyGameStateCurrentQuestion {
   content: string;
   answer: string;
   price: number;
+  themeName: string;
 }
 
 export interface MyGameStateTimer {

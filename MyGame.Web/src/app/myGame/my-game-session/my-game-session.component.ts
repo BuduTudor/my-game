@@ -136,7 +136,6 @@ export class MyGameSessionComponent implements OnInit {
     this.hubConnection.on('PartialUpdate', value => {
       this.state = { ...this.state, ...value };
       this.pauseSubject.next(this.state.isPaused);
-      console.log(this.state);
 
       this.handleBetModal();
       this.handleFinalRoundBetModal();
