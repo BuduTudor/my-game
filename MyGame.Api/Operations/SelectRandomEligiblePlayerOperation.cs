@@ -23,6 +23,8 @@ namespace MyGame.Api.Operations
                 .Where(x => ExcludedUser == null || x.Id != ExcludedUser.Value)
                 .ToList();
 
+            if (!possibleSelections.Any()) return;
+
             var minScore = possibleSelections.Min(x => x.CurrentScore);
             var eligiblePlayers = possibleSelections.Where(x => x.CurrentScore == minScore).ToList();
             var player = eligiblePlayers[_random.Next(eligiblePlayers.Count)];

@@ -19,6 +19,7 @@ namespace MyGame.Api.Services
     {
         private readonly MyGameContext _myGameContext;
         private readonly IHubContext<SessionHub> _sessionHub;
+        private readonly ILogger<GameCoordinator> _logger;
         private readonly StorageOptions _storageOptions;
         private static readonly ConcurrentDictionary<Guid, GameSession> _gameSessions = new ConcurrentDictionary<Guid, GameSession>();
         private readonly List<IGameAction> _actions = new List<IGameAction>
@@ -37,10 +38,11 @@ namespace MyGame.Api.Services
             new SubmitAnswerCorrectnessAction()
         };
 
-        public GameCoordinator(MyGameContext myGameContext, IHubContext<SessionHub> sessionHub, IOptions<StorageOptions> storageOptions = null)
+        public GameCoordinator(MyGameContext myGameContext, IHubContext<SessionHub> sessionHub, ILogger<GameCoordinator> logger, IOptions<StorageOptions> storageOptions = null)
         {
             _myGameContext = myGameContext;
             _sessionHub = sessionHub;
+            _logger = logger;
             _storageOptions = storageOptions?.Value ?? new StorageOptions();
         }
 
@@ -100,7 +102,14 @@ namespace MyGame.Api.Services
             var session = await LoadGameSessionAsync(sessionId);
             if (session == null) return;
 
-            await operation.Execute(session, _myGameContext, this);
+            try
+            {
+                await operation.Execute(session, _myGameContext, this);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message, ex);
+            }
         }
 
         public async Task DisconnectUserAsync(Guid userId)

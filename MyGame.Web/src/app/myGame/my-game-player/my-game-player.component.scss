@@ -9,18 +9,32 @@
 }
 
 .player-box-nick-name-selecting {
-  color: red;
+  color: #58FCDB;
 }
 
 .player-box-nick-name-selectable {
-  color: yellow;
+  color: rgb(255, 212, 46);
 }
+
+.player-box-nick-name-selectable-clickable:hover {
+  color: white;
+}
+
 .player-box-avatar.player-box-selecting img {
-  border: 5px solid red;
+  border-image-source: linear-gradient(-45deg, #9BECEB, #1DD6D4);
+  border-image-slice: 1;
+  border-width: 5px;
+  box-shadow: 0px 0px 50px #1DD6D4;
 }
 
 .player-box-avatar.player-box-selectable img {
-  border: 5px solid yellow;
+  border: 5px solid #ffd42e;
+}
+
+.player-box-avatar.player-box-selectable-clickable img:hover {
+  border: 5px solid #fff;
+  box-shadow: 0px 0px 25px #fff;
+  cursor: pointer;
 }
 
 .player-box-nick-name {
@@ -29,7 +43,7 @@
   justify-content: center;
   align-items: center;
   font-size: 18px;
-  font-weight: bold;
+  font-family: museo;
 }
 
 .player-box-avatar {

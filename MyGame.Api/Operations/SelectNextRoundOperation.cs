@@ -36,14 +36,18 @@ namespace MyGame.Api.Operations
             if (round.IsFinal)
             {
                 var players = session.Players.Where(x => x.CurrentScore > 0 && !x.IsDisconnected).OrderBy(x => x.CurrentScore).ToList();
-                session.UserRemovingTheme = players[0].Id;
+                session.UserRemovingTheme = players.Any() ? players[0].Id : session.Showman.Id;
             }
             else
             {
-                var minScore = session.Players.Min(x => x.CurrentScore);
-                var eligiblePlayers = session.Players.Where(x => x.CurrentScore == minScore && !x.IsDisconnected).ToList();
-                session.UserSelectingQuestion = eligiblePlayers[0].Id;
-                session.LastQuestionSelectedBy = eligiblePlayers[0].Id;
+                var players = session.Players.Where(x => !x.IsDisconnected).ToList();
+                if (players.Any())
+                {
+                    var minScore = players.Min(x => x.CurrentScore);
+                    var eligiblePlayers = players.Where(x => x.CurrentScore == minScore).ToList();
+                    session.UserSelectingQuestion = eligiblePlayers[0].Id;
+                    session.LastQuestionSelectedBy = eligiblePlayers[0].Id;
+                }
             }
 
             session.RequiresSave = true;

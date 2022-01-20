@@ -6,7 +6,7 @@
       {{!theme.isRemoved ? theme.name : '&nbsp;'}}
     </div>
     <ng-container *ngIf="!state.round.isFinal">
-      <div class="my-game-round-cell"
+      <div class="my-game-round-cell my-game-round-cell-question"
         [ngClass]="{ 'my-game-round-active-cell': question.id && !question.isComplete && canSelectQuestions }"
         *ngFor="let question of theme.questions; trackBy: trackById"
         (click)="canSelectQuestions ? selectQuestion(question.id) : null">

@@ -73,12 +73,14 @@ export class MyGamePlayerComponent implements OnInit {
   }
 
   onReadyClick() {
+    if (this.state.isPaused) return;
     this.myGameService
       .ready(this.state.id)
       .subscribe(() => {});
   }
 
   onPlayerClick() {
+    if (this.state.isPaused) return;
     this.myGameService
       .selectPlayer(this.state.id, this.player.id)
       .subscribe(() => {});

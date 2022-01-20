@@ -21,6 +21,9 @@ namespace MyGame.Api.Operations
 
             if (session.UserSelectingPlayer != UserId) return;
 
+            var targetPlayer = session.Players.FirstOrDefault(x => x.Id == PlayerId);
+            if (targetPlayer == null || targetPlayer.IsDisconnected) return;
+
             session.UserSelectingPlayer = null;
             if (session.CurrentQuestion?.IsSecretQuesiton ?? false)
             {

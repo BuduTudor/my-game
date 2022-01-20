@@ -4,6 +4,7 @@
   display: flex;
   align-content: stretch;
   flex-direction: column;
+  font-family: futura;
 }
 
 .my-game-round-cell {
@@ -11,9 +12,15 @@
   justify-content: center;
   align-items: center;
   text-align: center;
-  box-shadow: 2px 0 0 0 #fff, 0 2px 0 0 #fff, 2px 2px 0 0 #fff, 2px 0 0 0 #fff inset, 0 2px 0 0 #fff inset;
+  box-shadow: 2px 0 0 0 rgb(255, 212, 46), 0 2px 0 0 rgb(255, 212, 46), 2px 2px 0 0 rgb(255, 212, 46), 2px 0 0 0 rgb(255, 212, 46) inset, 0 2px 0 0 rgb(255, 212, 46) inset;
   flex: 1 1 0px;
   word-break: break-all;
+  color: rgb(255, 212, 46);
+  font-size: 32px;
+}
+
+.my-game-round-cell-question {
+  font-size: 48px;
 }
 
 .my-game-round-theme {
@@ -26,5 +33,5 @@
 }
 
 .my-game-round-active-cell:hover {
-  background: linear-gradient(rgb(86, 96, 255), rgb(0, 51, 193));
+  background: linear-gradient(#69A1F6, #20308E);
 }

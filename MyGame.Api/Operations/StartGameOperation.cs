@@ -19,6 +19,8 @@ namespace MyGame.Api.Operations
 
             if (session.Showman.Id != UserId && session.Players.Count < session.MaximumNumberOfPlayers) return;
 
+            if (session.Showman.Id == UserId && !session.Players.Any()) return;
+
             session.IsStarted = true;
             session.PresentingRound = true;
             session.Timer = new GameSessionTimer(3);

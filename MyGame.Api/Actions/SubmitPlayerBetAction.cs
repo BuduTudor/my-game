@@ -20,7 +20,9 @@ namespace MyGame.Api.Actions
                 UserId = session.UserMakingABet.Value
             };
 
-            var player = session.Players.First(x => x.Id == command.UserId);
+            var player = session.Players.FirstOrDefault(x => x.Id == command.UserId);
+            if (player == null) return;
+
             if (player.MustMakeABet)
             {
                 command.Amount = session.CurrentQuestion.NextBetPrice;

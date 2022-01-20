@@ -8,7 +8,7 @@
     </ng-template>
   </div>
   <div class="player-box-avatar"
-    [ngClass]="{ 'player-box-selecting': isSelecting, 'player-box-selectable': isSelectable || state.userAwaitingFinaleDecision === player.id }">
+    [ngClass]="{ 'player-box-selecting': isSelecting, 'player-box-selectable': isSelectable || state.userAwaitingFinaleDecision === player.id, 'player-box-selectable-clickable': isSelectable }">
     <img
       [src]="avatar"
       (click)="isSelectable ? onPlayerClick() : null">
