@@ -1,11 +1,11 @@
 .player-box {
   display: grid;
-  grid-template-rows: 25px 200px 40px 40px;
-  width: 250px;
+  grid-template-rows: 25px 160px 40px 40px;
+  width: 225px;
 }
 
 .player-box-showman {
-  grid-template-rows: 25px 200px;
+  grid-template-rows: 25px 160px;
 }
 
 .player-box-nick-name-selecting {
@@ -40,9 +40,9 @@
 }
 
 .player-box-avatar img {
-  max-height: 175px;
+  max-height: 150px;
+  max-width: 150px;
   border: 1px solid black;
-  max-width: 100%;
 }
 
 .player-box-score {

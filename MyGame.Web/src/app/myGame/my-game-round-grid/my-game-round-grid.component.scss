@@ -10,7 +10,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  border: 1px solid black;
+  text-align: center;
+  box-shadow: 2px 0 0 0 #fff, 0 2px 0 0 #fff, 2px 2px 0 0 #fff, 2px 0 0 0 #fff inset, 0 2px 0 0 #fff inset;
   flex: 1 1 0px;
   word-break: break-all;
 }
@@ -25,5 +26,5 @@
 }
 
 .my-game-round-active-cell:hover {
-  background-color: rgb(225, 225, 225);
+  background: linear-gradient(rgb(86, 96, 255), rgb(0, 51, 193));
 }

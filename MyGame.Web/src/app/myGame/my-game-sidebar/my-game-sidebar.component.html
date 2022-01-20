@@ -27,8 +27,8 @@
     </button>
   </div>
   <div class="my-game-main-grid-sidebar-start-pause-controls">
-    <button type="button" class="btn btn-primary" *ngIf="!state.isStarted && state.showman.id == this.userId" (click)="start()">Start Game</button>
-    <button type="button" class="btn btn-primary" *ngIf="state.isStarted && !state.isFinished" (click)="pause()">{{ state.isPaused ? 'Unpause Game' : 'Pause Game' }}</button>
-    <button type="button" class="btn btn-primary" *ngIf="state.isStarted && state.showman.id == this.userId" (click)="restart()">Restart Game</button>
+    <button type="button" class="btn btn-primary" *ngIf="!state.isStarted && state.showman.id == this.userId" (click)="start()">Start</button>
+    <button type="button" class="btn btn-primary" *ngIf="state.isStarted && !state.isFinished" (click)="pause()">{{ state.isPaused ? 'Unpause' : 'Pause' }}</button>
+    <button type="button" class="btn btn-primary" *ngIf="state.isStarted && state.showman.id == this.userId" (click)="restart()">Restart</button>
   </div>
 </div>

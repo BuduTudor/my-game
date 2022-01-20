@@ -8,6 +8,11 @@
   max-width: 100%;
 }
 
+.question-info {
+  text-align: center;
+  font-weight: bold;
+}
+
 @media screen and (max-height: 1440px) {
   .question-grid img, .question-grid video {
     max-height: 700px;

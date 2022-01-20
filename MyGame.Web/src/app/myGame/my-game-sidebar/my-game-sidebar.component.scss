@@ -1,7 +1,6 @@
 .my-game-main-grid-sidebar {
-  background-color: rgb(225, 225, 225);
   display: grid;
-  grid-template-rows: 300px 30px auto 50px 50px;
+  grid-template-rows: 200px 30px auto 40px 40px;
   height: 100%;
 }
 
@@ -37,7 +36,8 @@
   align-items: center;
 
   button {
-    height: 40px;
+    height: 35px;
+    width: 130px;
   }
 }
 
@@ -48,6 +48,7 @@
   align-items: center;
 
   button {
-    height: 40px;
+    height: 35px;
+    width: 130px;
   }
 }
