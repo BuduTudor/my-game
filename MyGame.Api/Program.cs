@@ -36,7 +36,7 @@ builder.Services.AddSignalR();
 
 
 var connectionString = builder.Configuration.GetConnectionString("Database");
-builder.Services.AddDbContext<MyGameContext>(options => options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+builder.Services.AddDbContext<MyGameContext>(options => options.UseNpgsql(connectionString));
 
 var storageOptionsSection = builder.Configuration.GetSection("StorageOptions");
 builder.Services.Configure<StorageOptions>(storageOptionsSection);

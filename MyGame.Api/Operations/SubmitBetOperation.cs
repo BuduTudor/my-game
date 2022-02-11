@@ -49,7 +49,7 @@ namespace MyGame.Api.Operations
             session.CurrentQuestion.NextBetPrice = session.CurrentQuestion.Price + 100;
 
             var usersWhoCanMakeABet = session.Players.Where(x => !x.IsDisconnected && x.CurrentScore >= session.CurrentQuestion.NextBetPrice && !x.PassOnBet).Select(x => x.Id).ToList();
-            if (usersWhoCanMakeABet.Count == 0 || (usersWhoCanMakeABet.Count == 1 && Command.IsPass))
+            if (usersWhoCanMakeABet.Count == 0 || (usersWhoCanMakeABet.Count == 1 && (Command.IsPass || usersWhoCanMakeABet[0] == Command.UserId)))
             {
                 var maxBet = session.Players.Where(x => x.BetPrice != null && !x.IsDisconnected).Max(x => x.BetPrice);
                 var userMakingABet = session.Players.First(x => x.BetPrice == maxBet);
