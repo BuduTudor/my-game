@@ -101,7 +101,7 @@ namespace MyGame.Api.Services
             if (atom == null) return;
 
             var mediaType = atom.ToMediaType();
-            if (mediaType == QuestionMediaType.Text) return;
+            if (mediaType == QuestionMediaType.Text || mediaType == QuestionMediaType.Marker || mediaType == QuestionMediaType.Say) return;
 
             var folder = mediaType.ToFolder();
 

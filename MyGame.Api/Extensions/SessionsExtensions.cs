@@ -86,12 +86,11 @@ namespace MyGame.Api.Extensions
                             Content = x.Content,
                             MediaType = x.MediaType.ToString()
                         }).ToList(),
-                        AnswerMedia = session.CurrentQuestion.AnswerMedia != null
-                        ? new GameStateQuestionMediaPart
+                        AnswerParts = session.CurrentQuestion.AnswerParts.Select(x => new GameStateQuestionMediaPart
                         {
-                            Content = session.CurrentQuestion.AnswerMedia.Content,
-                            MediaType = session.CurrentQuestion.AnswerMedia.MediaType.ToString()
-                        } : null,
+                            Content = x.Content,
+                            MediaType = x.MediaType.ToString()
+                        }).ToList(),
                         Answer = session.CurrentQuestion.Answer,
                         Price = session.CurrentQuestion.Price,
                         ThemeName = session.CurrentQuestion.SecretQuestionTheme ?? session.CurrentQuestion.ThemeName,
@@ -146,7 +145,7 @@ namespace MyGame.Api.Extensions
             {
                 Id = question.Id,
                 QuestionParts = question.QuestionParts.ToList(),
-                AnswerMedia = question.AnswerMedia,
+                AnswerParts = question.AnswerParts,
                 SelectedBy = userId,
                 Price = question.Price,
                 Answer = question.Answer,

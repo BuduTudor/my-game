@@ -4,7 +4,7 @@
     {
         public Guid Id { get; set; }
         public List<GameStateQuestionMediaPart> QuestionParts { get; set; } = new List<GameStateQuestionMediaPart>();
-        public GameStateQuestionMediaPart? AnswerMedia { get; set; }
+        public List<GameStateQuestionMediaPart> AnswerParts { get; set; } = new List<GameStateQuestionMediaPart>();
         public string? Answer { get; set; }
         public int Price { get; set; }
         public string? ThemeName { get; set; }

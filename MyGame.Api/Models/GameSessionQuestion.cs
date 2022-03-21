@@ -7,7 +7,7 @@
         public int DisplayPrice { get; set; }
         public List<GameSessionMediaPart> QuestionParts { get; set; } = new List<GameSessionMediaPart>();
         public string? Answer { get; set; }
-        public GameSessionMediaPart? AnswerMedia { get; set; }
+        public List<GameSessionMediaPart> AnswerParts { get; set; } = new List<GameSessionMediaPart>();
         public bool IsAuction { get; set; }
         public bool IsSponsored { get; set; }
         public bool IsSecretQuestion { get; set; }

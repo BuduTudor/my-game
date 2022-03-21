@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
-import { of } from 'rxjs';
+import { of, Subscription } from 'rxjs';
 import { delay } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 import { MyGameState, MyGameStateQuestionMediaPart } from '../models/my-game-state';
@@ -16,6 +16,7 @@ export class MyGameQuestionComponent implements OnInit, OnChanges, OnDestroy {
 
   private audio?: HTMLAudioElement | null;
   private video?: HTMLVideoElement | null;
+  private subscription?: Subscription;
 
   constructor() { }
 
@@ -38,16 +39,7 @@ export class MyGameQuestionComponent implements OnInit, OnChanges, OnDestroy {
       this.currentQuestionPart = this.state.currentQuestion.questionParts[0];
     }
 
-    if (this.currentQuestionPart != null && this.currentQuestionPart.mediaType == 'Text' && this.state.currentQuestion.questionParts.length > 1 && this.state.userSelectingPlayer == null) {
-      of(true)
-        .pipe(
-          delay(((this.currentQuestionPart.content || '').length / 20) * 1000 + 1000)
-        )
-        .subscribe(_ => {
-          this.currentQuestionPart = this.state.currentQuestion.questionParts[1];
-          this.updateMediaState();
-        });
-    }
+    this.initializeSubscription();
 
     const userAnswering = changes.state.previousValue?.userAnsweringQuestion == null && changes.state.currentValue.userAnsweringQuestion != null;
     this.updateMediaState(userAnswering);
@@ -77,6 +69,41 @@ export class MyGameQuestionComponent implements OnInit, OnChanges, OnDestroy {
     return previousParts.length == newParts.length && previousParts.every(x => newParts.some(y => x.content == y.content && x.mediaType == y.mediaType));
   }
 
+  private initializeSubscription() {
+    this.subscription?.unsubscribe();
+    if (this.currentQuestionPart == null) return;
+
+    let interval = 2000;
+    if (this.currentQuestionPart.mediaType === 'Text') {
+      interval = ((this.currentQuestionPart.content || '').length / 20) * 1000 + 1000;
+    }
+
+    this.subscription = of(true)
+      .pipe(
+        delay(interval)
+      ).subscribe(x => {
+        this.subscription?.unsubscribe();
+
+        if (this.currentQuestionPart == null) {
+          return;
+        }
+
+        let index = this.state.currentQuestion.questionParts.indexOf(this.currentQuestionPart);
+        index++;
+        while (!this.state.currentQuestion.questionParts[index]?.content && index < this.state.currentQuestion.questionParts.length) {
+          index++;
+        }
+        if (index >= this.state.currentQuestion.questionParts.length) {
+          return;
+        }
+
+        this.currentQuestionPart = this.state.currentQuestion.questionParts[index];
+        console.log(this.currentQuestionPart);
+        this.updateMediaState();
+        this.initializeSubscription();
+      });
+  }
+
   private updateMediaState(userNowAnswering = false) {
     if (this.currentQuestionPart == null ||
       this.state.userMakingABet ||
@@ -85,10 +112,8 @@ export class MyGameQuestionComponent implements OnInit, OnChanges, OnDestroy {
 
     if (this.isAudio && !!this.currentQuestionPart?.content) {
       if (this.state.isPaused || (userNowAnswering && !this.state.currentQuestion.isSpecial)) {
-        console.log(this.state.currentQuestion.isSpecial);
         if (this.audio != null) {
           this.audio.pause();
-
         }
       } else {
         if (this.audio == null) {

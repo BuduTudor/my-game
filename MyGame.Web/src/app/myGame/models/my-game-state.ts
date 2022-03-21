@@ -64,7 +64,7 @@ export interface MyGameStateRoundThemeQuestion {
 export interface MyGameStateCurrentQuestion {
   id: string;
   questionParts: MyGameStateQuestionMediaPart[];
-  answerMedia: MyGameStateQuestionMediaPart;
+  answerParts: MyGameStateQuestionMediaPart[];
   answer: string;
   price: number;
   isSpecial: boolean;

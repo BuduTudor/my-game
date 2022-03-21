@@ -1,8 +1,11 @@
 <div class="my-game-correct-answer">
-  <div class="text-answer">
+  <div class="text-answer" *ngIf="currentAnswerPart == null">
     {{state.currentQuestion.answer}}
   </div>
-  <div *ngIf="state.currentQuestion.answerMedia != null">
+  <div *ngIf="currentAnswerPart != null">
+    <div class="text-answer text-answer--with-media">
+      {{state.currentQuestion.answer}}
+    </div>
     <div *ngIf="isImage">
       <img [src]="assetUrl" />
     </div>
@@ -12,7 +15,7 @@
       </video>
     </div>
     <div *ngIf="isText" class="text-answer">
-      {{state.currentQuestion.answerMedia.content}}
+      {{currentAnswerPart.content}}
     </div>
     <div *ngIf="isAudio">
       <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" fill="currentColor" class="bi bi-music-note" viewBox="0 0 16 16">

@@ -65,6 +65,12 @@ namespace MyGame.Api.Extensions
                     continue;
                 }
 
+                if (mediaType == QuestionMediaType.Say)
+                {
+                    result.Comments = atom.Text;
+                    continue;
+                }
+
                 var (content, length) = LoadContent(atom, storagePath, packageId);
                 var part = new GameSessionMediaPart
                 {
@@ -75,7 +81,7 @@ namespace MyGame.Api.Extensions
 
                 if (hasMarker)
                 {
-                    result.AnswerMedia = part;
+                    result.AnswerParts.Add(part);
                 }
                 else
                 {
@@ -94,6 +100,7 @@ namespace MyGame.Api.Extensions
                 "video" => QuestionMediaType.Video,
                 "voice" => QuestionMediaType.Audio,
                 "marker" => QuestionMediaType.Marker,
+                "say" => QuestionMediaType.Say,
                 _ => QuestionMediaType.Text
             };
         }
@@ -116,7 +123,7 @@ namespace MyGame.Api.Extensions
             var mediaType = atom.ToMediaType();
             var folder = mediaType.ToFolder();
 
-            if (mediaType == QuestionMediaType.Marker)
+            if (mediaType == QuestionMediaType.Marker || mediaType == QuestionMediaType.Say)
             {
                 return (null, null);
             }
@@ -131,7 +138,7 @@ namespace MyGame.Api.Extensions
                 var path = Path.Combine(storagePath, packageId.ToString(), folder, atom.Text);
                 if (!File.Exists(path)) return (null, null);
 
-                return ($"package/assets/{packageId}/{folder}/{atom.Text}", null);
+                return ($"package/assets/{packageId}/{folder}/{atom.Text}", 2);
             }
 
             var mediaPath = Path.Combine(storagePath, packageId.ToString(), folder, atom.Text);

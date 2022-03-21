@@ -6,6 +6,7 @@
         Image,
         Video,
         Audio,
-        Marker
+        Marker,
+        Say
     }
 }

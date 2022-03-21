@@ -8,7 +8,7 @@
         public int NextBetPrice { get; set; }
         public List<GameSessionMediaPart> QuestionParts { get; set; } = new List<GameSessionMediaPart>();
         public string? Answer { get; set; }
-        public GameSessionMediaPart? AnswerMedia { get; set; }
+        public List<GameSessionMediaPart> AnswerParts { get; set; } = new List<GameSessionMediaPart>();
         public string? ThemeName { get; set; }
         public bool IsSecretQuestion { get; set; }
         public string? SecretQuestionTheme { get; set; }

@@ -56,7 +56,7 @@ namespace MyGame.Api.Operations
             if (session.UserAwaitingFinaleDecision == null)
             {
                 session.DisplayingCorrectAnswer = true;
-                session.Timer = new GameSessionTimer(10 + (session.CurrentQuestion?.AnswerMedia?.Length ?? 0));
+                session.Timer = new GameSessionTimer(10 + (session.CurrentQuestion?.AnswerParts.Select(x => x.Length).Sum() ?? 0));
             }
 
             session.RequiresSave = true;
@@ -74,7 +74,7 @@ namespace MyGame.Api.Operations
             session.MarkCurrentQuestionAsComplete();
 
             session.UserSelectingQuestion = session.LastQuestionSelectedBy;
-            session.Timer = new GameSessionTimer(5 + (session.CurrentQuestion?.AnswerMedia?.Length ?? 0));
+            session.Timer = new GameSessionTimer(5 + (session.CurrentQuestion?.AnswerParts.Select(x => x.Length).Sum() ?? 0));
             session.DisplayingCorrectAnswer = true;
             session.RequiresSave = true;
 
@@ -105,7 +105,7 @@ namespace MyGame.Api.Operations
                 session.MarkCurrentQuestionAsComplete();
                 session.UserSelectingQuestion = Value ? session.UserAnsweringQuestion : session.LastQuestionSelectedBy;
                 session.WrongAnswers.Clear();
-                session.Timer = new GameSessionTimer(5 + (session.CurrentQuestion?.AnswerMedia?.Length ?? 0));
+                session.Timer = new GameSessionTimer(5 + (session.CurrentQuestion?.AnswerParts.Select(x => x.Length).Sum() ?? 0));
                 session.DisplayingCorrectAnswer = true;
             }
 

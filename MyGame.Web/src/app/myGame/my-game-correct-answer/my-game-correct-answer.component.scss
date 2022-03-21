@@ -5,10 +5,15 @@
   justify-content: center;
   align-items: center;
   font-size: 48px;
+  flex-direction: column;
 }
 
 .text-answer {
   text-align: center;
+}
+
+.text-answer--with-media {
+  font-size: 24px;
 }
 
 @media screen and (max-height: 1440px) {
