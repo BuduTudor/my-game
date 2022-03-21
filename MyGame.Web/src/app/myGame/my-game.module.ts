@@ -9,7 +9,7 @@ import { MyGameSessionCreateComponent } from './my-game-session-create/my-game-s
 import { MyGameSessionComponent } from './my-game-session/my-game-session.component';
 import { MyGamePlayerComponent } from './my-game-player/my-game-player.component';
 import { MyGameRoundGridComponent } from './my-game-round-grid/my-game-round-grid.component';
-import { MyGameRoundPresentationComponent } from './my-game-round-presentation/my-game-round-presentation.component';
+import { MyGameMessageComponent } from './my-game-message/my-game-message.component';
 import { MyGameQuestionComponent } from './my-game-question/my-game-question.component';
 import { MyGameTimerComponent } from './my-game-timer/my-game-timer.component';
 import { MyGameQuestionAnswerComponent } from './my-game-question-answer/my-game-question-answer.component';
@@ -30,7 +30,7 @@ import { MyGameFinalRoundBetComponent } from './my-game-final-round-bet/my-game-
     MyGameSessionComponent,
     MyGamePlayerComponent,
     MyGameRoundGridComponent,
-    MyGameRoundPresentationComponent,
+    MyGameMessageComponent,
     MyGameQuestionComponent,
     MyGameTimerComponent,
     MyGameQuestionAnswerComponent,

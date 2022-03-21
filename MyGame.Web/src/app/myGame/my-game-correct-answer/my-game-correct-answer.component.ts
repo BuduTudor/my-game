@@ -30,7 +30,7 @@ export class MyGameCorrectAnswerComponent implements OnInit, OnChanges, OnDestro
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (this.isAudio && !!this.state.currentQuestion.answerContent) {
+    if (this.isAudio && !!this.state.currentQuestion.answerMedia?.content) {
       if (this.state.isPaused) {
         if (this.audio != null) {
           this.audio.pause();
@@ -43,7 +43,7 @@ export class MyGameCorrectAnswerComponent implements OnInit, OnChanges, OnDestro
       }
     }
 
-    if (this.isVideo && !!this.state.currentQuestion.answerContent) {
+    if (this.isVideo && !!this.state.currentQuestion.answerMedia?.content) {
       if (this.state.isPaused) {
         if (this.video != null) {
           this.video.pause();
@@ -62,22 +62,22 @@ export class MyGameCorrectAnswerComponent implements OnInit, OnChanges, OnDestro
   }
 
   get isText(): boolean {
-    return this.state.currentQuestion.answerMediaType == 'Text';
+    return this.state.currentQuestion.answerMedia?.content == 'Text';
   }
 
   get isImage(): boolean {
-    return this.state.currentQuestion.answerMediaType == 'Image';
+    return this.state.currentQuestion.answerMedia?.content == 'Image';
   }
 
   get isVideo(): boolean {
-    return this.state.currentQuestion.answerMediaType == 'Video';
+    return this.state.currentQuestion.answerMedia?.content == 'Video';
   }
 
   get isAudio(): boolean {
-    return this.state.currentQuestion.questionMediaType == 'Audio';
+    return this.state.currentQuestion.answerMedia?.content == 'Audio';
   }
 
   get assetUrl(): string {
-    return `${environment.baseUrl}${this.state.currentQuestion.answerContent}`;
+    return `${environment.baseUrl}${this.state.currentQuestion.answerMedia?.content || ''}`;
   }
 }

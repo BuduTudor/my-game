@@ -18,5 +18,8 @@ namespace MyGame.Api.Models
 
 		[XmlElement(ElementName = "type")]
 		public PackageRoundThemeQuestionType Type { get; set; }
-	}
+
+		[XmlElement(ElementName = "info")]
+		public PackageRoundThemeQuestionInfo Info { get; set; }
+    }
 }

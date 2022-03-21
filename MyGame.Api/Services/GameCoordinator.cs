@@ -25,6 +25,7 @@ namespace MyGame.Api.Services
         private readonly List<IGameAction> _actions = new List<IGameAction>
         {
             new PresentingRoundAction(),
+            new DisplaySponsoredQuestionAction(),
             new UserSelectingPlayerAction(),
             new SelectNextQuestionAction(),
             new NextQuestionTransitionAction(),

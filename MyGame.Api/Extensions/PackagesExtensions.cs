@@ -26,6 +26,7 @@ namespace MyGame.Api.Extensions
                 {
                     Id = Guid.NewGuid(),
                     Name = theme.Name,
+                    Comments = theme.Info?.Comments,
                     IsRemoved = false,
                     Questions = theme.Questions.Question.Select(question => ToQuestion(question, storagPath, packageId)).ToList()
                 }).ToList()
@@ -34,26 +35,55 @@ namespace MyGame.Api.Extensions
 
         private static GameSessionQuestion ToQuestion(PackageRoundThemeQuestion question, string storagePath, Guid packageId)
         {
-            var questionAtom = question.Scenario?.Atom.FirstOrDefault();
-            var answerContentAtom = question.Scenario?.Atom.ElementAtOrDefault(1);
-            var (questionContent, questionContentLength) = LoadContent(questionAtom, storagePath, packageId);
-            var (answerContent, answerContentLength) = answerContentAtom != null ? LoadContent(answerContentAtom, storagePath, packageId) : (null, null);
-
-            return new GameSessionQuestion
+            var result = new GameSessionQuestion
             {
                 Id = Guid.NewGuid(),
                 Answer = question.Right.Answer,
-                Price = question.Price,
-                QuestionContent = questionContent,
-                QuestionContentLength = questionContentLength,
-                QuestionMediaType = questionAtom.ToMediaType(),
-                AnswerContent = answerContent,
-                AnswerContentLength = answerContentLength,
-                AnswerMediaType = answerContentAtom != null ? answerContentAtom.ToMediaType() : null,
-                IsAuction = question.Type?.Name?.ToLower() == "auction" || question.Type?.Name?.ToLower() == "sponsored",
-                IsSecretQuestion = string.Equals(question.Type?.Name, "cat", StringComparison.InvariantCultureIgnoreCase),
-                IsComplete = false
+                Price = int.TryParse(question.Type?.Param?.FirstOrDefault(x => x.Name == "cost")?.Value, out var priceOverride)
+                    ? priceOverride
+                    : question.Price,
+                DisplayPrice = question.Price,
+                IsAuction = question.Type?.Name?.ToLower() == "auction",
+                IsSponsored = question.Type?.Name?.ToLower() == "sponsored",
+                IsSecretQuestion = string.Equals(question.Type?.Name, "cat", StringComparison.InvariantCultureIgnoreCase) ||
+                    string.Equals(question.Type?.Name, "bagcat", StringComparison.InvariantCultureIgnoreCase),
+                SecretQuestionTheme = question.Type?.Param.FirstOrDefault(x => x.Name == "theme")?.Value,
+                IsComplete = false,
+                Comments = question.Info?.Comments
             };
+
+            var hasMarker = false;
+
+            foreach (var atom in question.Scenario.Atom)
+            {
+                if (atom == null) continue;
+
+                var mediaType = atom.ToMediaType();
+                if (mediaType == QuestionMediaType.Marker)
+                {
+                    hasMarker = true;
+                    continue;
+                }
+
+                var (content, length) = LoadContent(atom, storagePath, packageId);
+                var part = new GameSessionMediaPart
+                {
+                    Content = content,
+                    Length = length,
+                    MediaType = mediaType
+                };
+
+                if (hasMarker)
+                {
+                    result.AnswerMedia = part;
+                }
+                else
+                {
+                    result.QuestionParts.Add(part);
+                }
+            }
+            
+            return result;
         }
 
         public static QuestionMediaType ToMediaType(this PackageRoundThemeQuestionAtom? atom)
@@ -63,6 +93,7 @@ namespace MyGame.Api.Extensions
                 "image" => QuestionMediaType.Image,
                 "video" => QuestionMediaType.Video,
                 "voice" => QuestionMediaType.Audio,
+                "marker" => QuestionMediaType.Marker,
                 _ => QuestionMediaType.Text
             };
         }
@@ -85,6 +116,11 @@ namespace MyGame.Api.Extensions
             var mediaType = atom.ToMediaType();
             var folder = mediaType.ToFolder();
 
+            if (mediaType == QuestionMediaType.Marker)
+            {
+                return (null, null);
+            }
+
             if (mediaType == QuestionMediaType.Text)
             {
                 return (atom.Text, null);
@@ -101,7 +137,7 @@ namespace MyGame.Api.Extensions
             var mediaPath = Path.Combine(storagePath, packageId.ToString(), folder, atom.Text);
             if (!File.Exists(mediaPath)) return (null, null);
 
-            return ($"package/assets/{packageId}/{folder}/{atom.Text}", null);
+            return ($"package/assets/{packageId}/{folder}/{atom.Text}", 20);
         }
     }
 }

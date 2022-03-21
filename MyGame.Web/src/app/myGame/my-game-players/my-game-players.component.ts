@@ -1,5 +1,7 @@
 import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { AuthenticationService } from 'src/app/authentication/authentication.service';
 import { MyGameState, MyGameStateParticipant } from '../models/my-game-state';
+import { MyGameService } from '../my-game.service';
 
 @Component({
   selector: 'app-my-game-players',
@@ -12,9 +14,19 @@ export class MyGamePlayersComponent implements OnInit, OnChanges {
 
   players: MyGameStateParticipant[] = [];
 
-  constructor() { }
+  userId!: string;
+
+  constructor(
+    private authenticationService: AuthenticationService,
+    private myGameService: MyGameService
+  ) { }
+
+  get canAddPlayers(): boolean {
+    return this.userId == this.state.showman.id;
+  }
 
   ngOnInit(): void {
+    this.userId = this.authenticationService.getUserId();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -30,5 +42,9 @@ export class MyGamePlayersComponent implements OnInit, OnChanges {
       };
       this.players[i] = player;
     }
+  }
+
+  addPlayer() {
+    this.myGameService.addPlayer(this.state.id).subscribe(() => {});
   }
 }

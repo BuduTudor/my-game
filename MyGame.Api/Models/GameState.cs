@@ -21,6 +21,7 @@
         public Guid? UserAnsweringQuestion { get; set; }
         public bool ShowmanDeciding { get; set; }
         public bool DisplayingCorrectAnswer { get; set; }
+        public bool DisplayingSponsoredMessage { get; set; }
         public Guid? UserMakingABet { get; set; }
         public int? BetPrice { get; set; }
         public Guid? UserRemovingTheme { get; set; }

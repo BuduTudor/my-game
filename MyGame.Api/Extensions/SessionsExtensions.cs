@@ -56,7 +56,7 @@ namespace MyGame.Api.Extensions
                         {
                             Id = x.Id,
                             IsComplete = x.IsComplete,
-                            Price = x.Price
+                            Price = x.DisplayPrice
                         }).ToList()
                     }).ToList()
                 },
@@ -80,13 +80,23 @@ namespace MyGame.Api.Extensions
                     ? new GameStateQuestionContent
                     {
                         Id = session.CurrentQuestion.Id,
-                        QuestionContent = session.CurrentQuestion.QuestionContent,
-                        AnswerContent = session.CurrentQuestion.AnswerContent,
-                        AnswerMediaType = session.CurrentQuestion.AnswerMediaType?.ToString(),
-                        QuestionMediaType = session.CurrentQuestion.QuestionMediaType?.ToString(),
+
+                        QuestionParts = session.CurrentQuestion.QuestionParts.Select(x => new GameStateQuestionMediaPart
+                        {
+                            Content = x.Content,
+                            MediaType = x.MediaType.ToString()
+                        }).ToList(),
+                        AnswerMedia = session.CurrentQuestion.AnswerMedia != null
+                        ? new GameStateQuestionMediaPart
+                        {
+                            Content = session.CurrentQuestion.AnswerMedia.Content,
+                            MediaType = session.CurrentQuestion.AnswerMedia.MediaType.ToString()
+                        } : null,
                         Answer = session.CurrentQuestion.Answer,
                         Price = session.CurrentQuestion.Price,
-                        ThemeName = session.CurrentQuestion.ThemeName,
+                        ThemeName = session.CurrentQuestion.SecretQuestionTheme ?? session.CurrentQuestion.ThemeName,
+                        IsSpecial = session.CurrentQuestion.IsSponsored || session.CurrentQuestion.IsAuction || session.CurrentQuestion.IsSecretQuestion,
+                        Comments = session.CurrentQuestion.Comments
                     } : null,
                 Timer = session.Timer != null
                     ? new GameStateTimer
@@ -100,6 +110,7 @@ namespace MyGame.Api.Extensions
                 UserAnsweringQuestion = session.UserAnsweringQuestion,
                 ShowmanDeciding = session.ShowmanDeciding,
                 DisplayingCorrectAnswer = session.DisplayingCorrectAnswer,
+                DisplayingSponsoredMessage = session.DisplayingSponsoredMessage,
                 UserMakingABet = session.UserMakingABet,
                 BetPrice = session.CurrentQuestion?.NextBetPrice ?? session.CurrentQuestion?.Price,
                 UserRemovingTheme = session.UserRemovingTheme,
@@ -134,18 +145,17 @@ namespace MyGame.Api.Extensions
             return new GameSessionCurrentQuestion
             {
                 Id = question.Id,
-                QuestionContent = question.QuestionContent,
-                QuestionMediaType = question.QuestionMediaType,
-                QuestionContentLength = question.QuestionContentLength,
-                AnswerContent = question.AnswerContent,
-                AnswerMediaType = question.AnswerMediaType,
-                AnswerContentLength = question.AnswerContentLength,
+                QuestionParts = question.QuestionParts.ToList(),
+                AnswerMedia = question.AnswerMedia,
                 SelectedBy = userId,
                 Price = question.Price,
                 Answer = question.Answer,
                 ThemeName = theme.Name,
-                IsSecretQuesiton = question.IsSecretQuestion,
-                IsAuction = question.IsAuction
+                IsSecretQuestion = question.IsSecretQuestion,
+                SecretQuestionTheme = question.SecretQuestionTheme,
+                Comments = question.Comments ?? theme.Comments,
+                IsAuction = question.IsAuction,
+                IsSponsored = question.IsSponsored
             };
         }
     }

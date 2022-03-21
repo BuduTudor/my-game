@@ -35,6 +35,7 @@ namespace MyGame.Api.Operations
             session.UserRemovingTheme = null;
             session.UserAwaitingFinaleDecision = null;
             session.BettingOnFinalRound = false;
+            session.DisplayingSponsoredMessage = false;
             session.Rounds.ForEach(x =>
             {
                 x.Themes.ForEach(y =>

@@ -56,7 +56,7 @@ namespace MyGame.Api.Operations
             if (session.UserAwaitingFinaleDecision == null)
             {
                 session.DisplayingCorrectAnswer = true;
-                session.Timer = new GameSessionTimer(10);
+                session.Timer = new GameSessionTimer(10 + (session.CurrentQuestion?.AnswerMedia?.Length ?? 0));
             }
 
             session.RequiresSave = true;
@@ -74,7 +74,7 @@ namespace MyGame.Api.Operations
             session.MarkCurrentQuestionAsComplete();
 
             session.UserSelectingQuestion = session.LastQuestionSelectedBy;
-            session.Timer = new GameSessionTimer(3);
+            session.Timer = new GameSessionTimer(5 + (session.CurrentQuestion?.AnswerMedia?.Length ?? 0));
             session.DisplayingCorrectAnswer = true;
             session.RequiresSave = true;
 
@@ -93,19 +93,19 @@ namespace MyGame.Api.Operations
             if (!Value) session.WrongAnswers.Add(session.UserAnsweringQuestion.Value);
 
             var player = session.Players.First(x => x.Id == session.UserAnsweringQuestion.Value);
-            player.CurrentScore += Value ? session.CurrentQuestion.Price : (session.Rules.NoPenaltyForWrongAnswer ? 0 : -session.CurrentQuestion.Price);
+            player.CurrentScore += Value ? session.CurrentQuestion.Price : (session.Rules.NoPenaltyForWrongAnswer || session.CurrentQuestion.IsSponsored ? 0 : -session.CurrentQuestion.Price);
 
             session.ShowmanDeciding = false;
             session.Timer = session.PreviousTimer;
             session.Timer?.Unpause();
             session.PreviousTimer = null;
 
-            if (Value || session.CurrentQuestion.IsSecretQuesiton || session.CurrentQuestion.IsAuction || session.WrongAnswers.Count == session.Players.Count)
+            if (Value || session.CurrentQuestion.IsSecretQuestion || session.CurrentQuestion.IsAuction || session.WrongAnswers.Count == session.Players.Count || session.CurrentQuestion.IsSponsored)
             {
                 session.MarkCurrentQuestionAsComplete();
                 session.UserSelectingQuestion = Value ? session.UserAnsweringQuestion : session.LastQuestionSelectedBy;
                 session.WrongAnswers.Clear();
-                session.Timer = new GameSessionTimer(3);
+                session.Timer = new GameSessionTimer(5 + (session.CurrentQuestion?.AnswerMedia?.Length ?? 0));
                 session.DisplayingCorrectAnswer = true;
             }
 

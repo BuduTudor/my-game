@@ -1,6 +1,6 @@
 <div class="question-grid">
   <div class="question-info">
-    {{state.currentQuestion.themeName}} ({{state.currentQuestion.price}})
+    {{state.currentQuestion.themeName}} ({{state.currentQuestion.price}}) {{state.currentQuestion.comments}}
   </div>
   <div class="question-content">
     <div *ngIf="!!state.userSelectingPlayer || state.userMakingABet; else elseBlock">
@@ -8,31 +8,31 @@
     </div>
     <ng-template #elseBlock>
       <div *ngIf="isText" class="question-text">
-        {{state.currentQuestion.questionContent}}
+        {{currentQuestionPart?.content}}
       </div>
       <div *ngIf="isImage">
-        <img *ngIf="!!state.currentQuestion.questionContent" [src]="assetUrl"/>
-        <div *ngIf="!state.currentQuestion.questionContent">
+        <img *ngIf="!!currentQuestionPart?.content" [src]="assetUrl"/>
+        <div *ngIf="!currentQuestionPart?.content">
           Image Not Found
         </div>
       </div>
       <div *ngIf="isAudio">
-        <div *ngIf="!!state.currentQuestion.questionContent">
+        <div *ngIf="!!currentQuestionPart?.content">
           <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" fill="currentColor" class="bi bi-music-note" viewBox="0 0 16 16">
             <path d="M9 13c0 1.105-1.12 2-2.5 2S4 14.105 4 13s1.12-2 2.5-2 2.5.895 2.5 2z"/>
             <path fill-rule="evenodd" d="M9 3v10H8V3h1z"/>
             <path d="M8 2.82a1 1 0 0 1 .804-.98l3-.6A1 1 0 0 1 13 2.22V4L8 5V2.82z"/>
           </svg>
         </div>
-        <div *ngIf="!state.currentQuestion.questionContent">
+        <div *ngIf="!currentQuestionPart?.content">
           No Audio Found
         </div>
       </div>
       <div *ngIf="isVideo">
-        <video *ngIf="state.currentQuestion.questionContent" [src]="assetUrl" id="videoPlayer">
+        <video *ngIf="currentQuestionPart?.content" [src]="assetUrl" id="videoPlayer">
           <source [src]="assetUrl" type="video/mp4" />
         </video>
-        <div *ngIf="!state.currentQuestion.questionContent">
+        <div *ngIf="!currentQuestionPart?.content">
           No Video Found
         </div>
       </div>

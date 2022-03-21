@@ -220,6 +220,16 @@ namespace MyGame.Api.Controllers
             return Ok();
         }
 
+        [HttpPut("{sessionId}/players/add")]
+        public async Task<IActionResult> AddPlayer(Guid sessionId)
+        {
+            var userId = User.GetId();
+            if (userId == null) return Unauthorized();
+
+            await _gameCoordinator.ExecuteOperationAsync(sessionId, new AddPlayerOperation(userId.Value));
+            return Ok();
+        }
+
         [HttpDelete("{sessionId}")]
         public async Task<IActionResult> Delete(Guid sessionId)
         {

@@ -6,15 +6,14 @@
         public Guid SelectedBy { get; set; }
         public int Price { get; set; }
         public int NextBetPrice { get; set; }
-        public string? QuestionContent { get; set; }
-        public QuestionMediaType? QuestionMediaType { get; set; }
-        public int? QuestionContentLength { get; set; }
+        public List<GameSessionMediaPart> QuestionParts { get; set; } = new List<GameSessionMediaPart>();
         public string? Answer { get; set; }
-        public string? AnswerContent { get; set; }
-        public QuestionMediaType? AnswerMediaType { get; set; }
-        public int? AnswerContentLength { get; set; }
+        public GameSessionMediaPart? AnswerMedia { get; set; }
         public string? ThemeName { get; set; }
-        public bool IsSecretQuesiton { get; set; }
+        public bool IsSecretQuestion { get; set; }
+        public string? SecretQuestionTheme { get; set; }
         public bool IsAuction { get; set; }
+        public bool IsSponsored { get; set; }
+        public string? Comments { get; set; }
     }
 }

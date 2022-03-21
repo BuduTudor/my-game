@@ -45,10 +45,11 @@ namespace MyGame.Api.Services
 
             var serializer = new XmlSerializer(typeof(Package));
 
-            var xmlReader = new XmlTextReader(Path.Combine(folderPath, "content.xml"))
+            using var xmlReader = new XmlTextReader(Path.Combine(folderPath, "content.xml"))
             {
                 Namespaces = false
             };
+
             var package = (Package)serializer.Deserialize(xmlReader);
 
             foreach (var round in package.Rounds.Round)
@@ -58,7 +59,6 @@ namespace MyGame.Api.Services
                     foreach (var question in theme.Questions.Question)
                     {
                         if (question.Scenario == null) continue;
-                        question.Scenario.Atom = question.Scenario.Atom.Where(x => !string.IsNullOrWhiteSpace(x.Text)).ToList();
 
                         foreach (var atom in question.Scenario.Atom)
                         {

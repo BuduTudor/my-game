@@ -5,3 +5,26 @@
   width: 100%;
   height: 100%;
 }
+
+.my-game-main-grid-players-container {
+  display: flex;
+  height: 100%;
+}
+
+.add-player-box {
+  display: grid;
+  grid-template-rows: 25px 160px 80px;
+  width: 100px;
+}
+
+.add-player-sign-box {
+  grid-row: 2 / 3;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+
+  &:hover {
+    color: white;
+  }
+}

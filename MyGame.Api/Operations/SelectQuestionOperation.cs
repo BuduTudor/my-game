@@ -29,6 +29,8 @@ namespace MyGame.Api.Operations
             session.UserSelectingQuestion = null;
             session.LastQuestionSelectedBy = UserId;
 
+            var extraTime = session.CurrentQuestion.QuestionParts.Select(x => x.Length ?? 0).Sum();
+
             if (question.IsSecretQuestion && session.Players.Where(x => x.Id != UserId && !x.IsDisconnected).Count() >= 1)
             {
                 session.Timer = new GameSessionTimer(session.Rules.TimeToGiveSecretQuestionAway);
@@ -42,9 +44,15 @@ namespace MyGame.Api.Operations
                 var player = session.Players.First(x => x.Id == UserId);
                 player.MustMakeABet = true;
             }
+            else if (question.IsSponsored)
+            {
+                session.DisplayingSponsoredMessage = true;
+                session.Timer = new GameSessionTimer(3);
+                session.UserAnsweringQuestion = UserId;
+            }
             else
             {
-                session.Timer = new GameSessionTimer(session.Rules.TimeToAnswerQuestion);
+                session.Timer = new GameSessionTimer(session.Rules.TimeToAnswerQuestion + extraTime);
             }
 
             session.RequiresSave = true;
@@ -57,7 +65,9 @@ namespace MyGame.Api.Operations
                 state.UserSelectingPlayer,
                 state.UserMakingABet,
                 state.Players,
-                state.BetPrice
+                state.BetPrice,
+                state.UserAnsweringQuestion,
+                state.DisplayingSponsoredMessage
             });
         }
     }

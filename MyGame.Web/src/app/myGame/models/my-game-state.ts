@@ -18,6 +18,7 @@ export interface MyGameState {
   userAnsweringQuestion: string;
   showmanDeciding: boolean;
   displayingCorrectAnswer: boolean;
+  displayingSponsoredMessage: boolean;
   userMakingABet: string;
   userWhoSelectedTheBet: boolean;
   betPrice: number;
@@ -62,14 +63,18 @@ export interface MyGameStateRoundThemeQuestion {
 
 export interface MyGameStateCurrentQuestion {
   id: string;
-  questionContent: string;
-  questionMediaType: string;
-  answerContent: string;
-  answerMediaType: string;
-  content: string;
+  questionParts: MyGameStateQuestionMediaPart[];
+  answerMedia: MyGameStateQuestionMediaPart;
   answer: string;
   price: number;
+  isSpecial: boolean;
   themeName: string;
+  comments: string;
+}
+
+export interface MyGameStateQuestionMediaPart {
+  content: string;
+  mediaType: string;
 }
 
 export interface MyGameStateTimer {

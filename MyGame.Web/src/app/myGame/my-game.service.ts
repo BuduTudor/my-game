@@ -109,4 +109,8 @@ export class MyGameService {
   changePlayerScore(sessionId: string, command: MyGameChangePlayerScoreCommand) {
     return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/players/score`, command);
   }
+
+  addPlayer(sessionId: string) {
+    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/players/add`, {});
+  }
 }

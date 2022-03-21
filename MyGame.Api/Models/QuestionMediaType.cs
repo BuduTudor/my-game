@@ -5,6 +5,7 @@
         Text,
         Image,
         Video,
-        Audio
+        Audio,
+        Marker
     }
 }

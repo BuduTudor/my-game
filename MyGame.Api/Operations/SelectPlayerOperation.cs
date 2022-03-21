@@ -25,7 +25,7 @@ namespace MyGame.Api.Operations
             if (targetPlayer == null || targetPlayer.IsDisconnected) return;
 
             session.UserSelectingPlayer = null;
-            if (session.CurrentQuestion?.IsSecretQuesiton ?? false)
+            if (session.CurrentQuestion?.IsSecretQuestion ?? false)
             {
                 session.Timer = new GameSessionTimer(session.Rules.TimeToAnswerQuestion);
                 session.UserAnsweringQuestion = PlayerId;

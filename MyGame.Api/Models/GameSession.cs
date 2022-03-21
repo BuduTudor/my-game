@@ -27,6 +27,7 @@
         public Guid? UserAnsweringQuestion { get; set; }
         public bool ShowmanDeciding { get; set; }
         public bool DisplayingCorrectAnswer { get; set; }
+        public bool DisplayingSponsoredMessage { get; set; }
         public Guid? UserMakingABet { get; set; }
         public Guid? UserRemovingTheme { get; set; }
         public bool BettingOnFinalRound { get; set; }
@@ -54,10 +55,14 @@
         {
             if (CurrentQuestion == null) return;
 
-            var (_, question) = FindQuestion(CurrentQuestion.Id);
+            var (theme, question) = FindQuestion(CurrentQuestion.Id);
             if (question != null)
             {
                 question.IsComplete = true;
+            }
+            if (theme != null && theme.Questions.All(x => x.IsComplete))
+            {
+                theme.IsRemoved = true;
             }
         }
 

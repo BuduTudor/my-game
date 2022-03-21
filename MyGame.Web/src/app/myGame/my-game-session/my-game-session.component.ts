@@ -41,20 +41,20 @@ export class MyGameSessionComponent implements OnInit {
     return this.state.isStarted &&
       !this.state.presentingRound &&
       !this.state.displayingCorrectAnswer &&
+      !this.state.displayingSponsoredMessage &&
       this.state.userMakingABet == null &&
       (
         this.state.currentQuestion == null ||
         this.state.userMakingABet != null ||
         this.state.userRemovingTheme != null ||
-        (this.state.userSelectingPlayer != null && this.state.userSelectingPlayer == this.state.showman.id)||
-        this.state.userSelectingQuestion != null
+        (this.state.userSelectingPlayer != null && this.state.userSelectingPlayer == this.state.showman.id)
       );
   }
 
-  get roundPresentationCanBeDisplayed(): boolean {
+  get messageCanBeDisplayed(): boolean {
     return this.state.isStarted &&
       !this.state.isPaused &&
-      this.state.presentingRound;
+      (this.state.presentingRound || this.state.displayingSponsoredMessage);
   }
 
   get questionCanBeDisplayed(): boolean {
@@ -62,6 +62,7 @@ export class MyGameSessionComponent implements OnInit {
       this.state.currentQuestion != null &&
       !this.state.displayingCorrectAnswer &&
       !this.state.bettingOnFinalRound &&
+      !this.state.displayingSponsoredMessage &&
       this.state.userAwaitingFinaleDecision == null;
   }
 
