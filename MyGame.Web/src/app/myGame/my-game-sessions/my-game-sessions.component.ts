@@ -1,5 +1,4 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Observable } from 'rxjs';
 import * as signalR from '@microsoft/signalr';
 import { environment } from 'src/environments/environment';
 import { MyGameSessionListInfo } from '../models/my-game-session-list-info';
@@ -14,7 +13,10 @@ import { AuthenticationService } from 'src/app/authentication/authentication.ser
 export class MyGameSessionsComponent implements OnInit, OnDestroy {
   private hubConnection!: signalR.HubConnection;
 
-  sessions$!: Observable<MyGameSessionListInfo[]>;
+  totalSessions: number = 0;
+  page: number = 1;
+  pageSize: number = 10;
+  sessions: MyGameSessionListInfo[] = [];
 
   constructor(
     private myGameService: MyGameService,
@@ -22,7 +24,7 @@ export class MyGameSessionsComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
-    this.sessions$ = this.myGameService.getSessions();
+    this.loadSessions();
     this.createHubConnection();
   }
 
@@ -30,13 +32,27 @@ export class MyGameSessionsComponent implements OnInit, OnDestroy {
     this.hubConnection.stop();
   }
 
+  pageChanged(event: any): void {
+    this.page = event.page;
+    this.loadSessions();
+  }
+
   private createHubConnection() {
     this.hubConnection = new signalR.HubConnectionBuilder()
       .withUrl(`${environment.baseUrl}session`, { accessTokenFactory: () => this.authenticationService.getJwtToken() })
       .build();
     this.hubConnection.on('SessionCreated', () => {
-      this.sessions$ = this.myGameService.getSessions();
+      this.loadSessions();
     });
     return this.hubConnection.start().then(() => console.log('Connection started'));
+  }
+
+  private loadSessions() {
+    this.myGameService
+      .getSessions(this.page, this.pageSize)
+      .subscribe(result => {
+        this.sessions = result.items;
+        this.totalSessions = result.totalItems;
+      });
   }
 }

@@ -2,12 +2,12 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { HashLocationStrategy, LocationStrategy } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
-import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { FormsModule } from '@angular/forms';
 import { ModalModule } from 'ngx-bootstrap/modal';
-
+import { PaginationModule } from 'ngx-bootstrap/pagination';
+import { CollapseModule } from 'ngx-bootstrap/collapse';
 import { AuthenticationModule } from './authentication/authentication.module';
 
 import { HomeComponent } from './home/home/home.component';
@@ -35,9 +35,10 @@ import { ConfirmationModalComponent } from './shared/modals/confirmation-modal/c
     AppRoutingModule,
     AuthenticationModule,
     BrowserAnimationsModule,
-    BsDropdownModule.forRoot(),
     TabsModule.forRoot(),
     ModalModule.forRoot(),
+    PaginationModule.forRoot(),
+    CollapseModule.forRoot(),
     HttpClientModule,
     FormsModule,
     MyGameModule

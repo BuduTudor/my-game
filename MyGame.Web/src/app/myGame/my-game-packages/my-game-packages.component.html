@@ -1,3 +1,5 @@
+<h2>Add a new package</h2>
+
 <form name="fileUpload" [formGroup]="packageForm">
   <div class="form-group" *ngIf="uploadError">
     <div class="alert alert-danger">
@@ -25,6 +27,8 @@
   </fieldset>
 </form>
 
+<h2>Packages</h2>
+
 <table class="table">
   <thead>
     <tr>
@@ -35,7 +39,7 @@
     </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let pack of packages$ | async">
+    <tr *ngFor="let pack of packages">
       <td>{{pack.name}}</td>
       <td>{{pack.uploadedOn | date:'dd/MM/yyyy'}}</td>
       <td class="action-cell">
@@ -45,3 +49,5 @@
     </tr>
   </tbody>
 </table>
+<pagination [totalItems]="totalPackages" [itemsPerPage]="pageSize" (pageChanged)="pageChanged($event)">
+</pagination>

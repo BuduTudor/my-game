@@ -37,15 +37,24 @@ namespace MyGame.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetSessions()
+        public async Task<IActionResult> GetSessions([FromQuery] int pageSize = 10, [FromQuery] int page = 1)
         {
             var userId = User.GetId();
             if (userId == null) return Unauthorized();
 
-            var sessions = await _myGameContext.Sessions.AsNoTracking().OrderByDescending(x => x.CreatedOn).ToListAsync();
-            return Ok(sessions.Select(x => x.ToSessionListInfo(userId.Value)));
-        }
+            var baseQuery = _myGameContext.Sessions.AsNoTracking().OrderByDescending(x => x.CreatedOn);
+            var totalItemsCount = await baseQuery.CountAsync();
 
+            var lastPossiblePage = totalItemsCount / pageSize;
+            var currentPage = Math.Min(Math.Max(1, page), lastPossiblePage);
+
+            var items = await baseQuery.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+
+            Response.Headers.Add("Access-Control-Expose-Headers", "X-Pagination");
+            Response.Headers.Add("X-Pagination", totalItemsCount.ToString());
+
+            return Ok(items.Select(x => x.ToSessionListInfo(userId.Value)));
+        }
 
         [HttpGet("{sessionId}/join")]
         public async Task<IActionResult> CanJoin(Guid sessionId)

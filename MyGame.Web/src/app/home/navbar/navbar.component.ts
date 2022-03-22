@@ -10,6 +10,7 @@ import { ProfileService } from 'src/app/authentication/profile.service';
 })
 export class NavbarComponent implements OnInit {
   profile!: Profile | null;
+  isCollapsed = true;
 
   constructor(
     private authenticationService: AuthenticationService,

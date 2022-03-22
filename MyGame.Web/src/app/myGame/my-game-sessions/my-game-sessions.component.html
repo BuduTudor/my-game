@@ -1,3 +1,4 @@
+<h2>Sessions</h2>
 <table class="table">
   <thead>
     <tr>
@@ -9,7 +10,7 @@
     </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let session of sessions$ | async">
+    <tr *ngFor="let session of sessions">
       <td>{{session.name}}</td>
       <td>{{session.createdOn | date:'dd/MM/yyyy HH:mm'}}</td>
       <td>{{session.finishedOn ? (session.finishedOn | date:'dd/MM/yyyy HH:mm') : 'In Progress'}}</td>
@@ -19,3 +20,5 @@
     </tr>
   </tbody>
 </table>
+<pagination [totalItems]="totalSessions" [itemsPerPage]="pageSize" (pageChanged)="pageChanged($event)">
+</pagination>

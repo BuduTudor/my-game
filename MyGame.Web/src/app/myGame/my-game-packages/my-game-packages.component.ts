@@ -1,7 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Observable } from 'rxjs';
 import { MyGamePackageListInfo } from '../models/my-game-package-list-info';
 import { MyGameService } from '../my-game.service';
 
@@ -13,7 +12,11 @@ import { MyGameService } from '../my-game.service';
 export class MyGamePackagesComponent implements OnInit {
   packageForm!: FormGroup;
   uploadError!: string;
-  packages$!: Observable<MyGamePackageListInfo[]>;
+  packages: MyGamePackageListInfo[] = [];
+
+  totalPackages: number = 0;
+  page: number = 1;
+  pageSize: number = 10;
 
   constructor(
     private myGameService: MyGameService,
@@ -21,7 +24,7 @@ export class MyGamePackagesComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.packages$ = this.myGameService.getPackages();
+    this.loadPackages();
     this.createForm();
   }
 
@@ -38,7 +41,7 @@ export class MyGamePackagesComponent implements OnInit {
     this.myGameService
       .uploadPackage({ packageName, file })
       .subscribe(() => {
-        this.packages$ = this.myGameService.getPackages();
+        this.loadPackages();
       }, (err: HttpErrorResponse) => {
         if (err.status === 409) {
           this.uploadError = err.error.pacckageChecksumConflict
@@ -52,8 +55,13 @@ export class MyGamePackagesComponent implements OnInit {
 
   remove(packageId: string) {
     this.myGameService.removePackage(packageId).subscribe(() => {
-      this.packages$ = this.myGameService.getPackages();
+      this.loadPackages();
     });
+  }
+
+  pageChanged(event: any): void {
+    this.page = event.page;
+    this.loadPackages();
   }
 
   private createForm() {
@@ -61,5 +69,14 @@ export class MyGamePackagesComponent implements OnInit {
       packageName: ['', Validators.required],
       file: ['', Validators.required]
     });
+  }
+
+  private loadPackages() {
+    this.myGameService
+      .getPackages(this.page, this.pageSize)
+      .subscribe(result => {
+        this.packages = result.items;
+        this.totalPackages = result.totalItems;
+      });
   }
 }

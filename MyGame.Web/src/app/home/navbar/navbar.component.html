@@ -1,21 +1,24 @@
-<header class="p-3 mb-3 border-bottom">
-  <div class="container">
-    <div class="d-flex flex-wrap align-items-center justify-content-between">
-      <ul class="nav col-12 col-lg-auto me-lg-auto mb-2 justify-content-center mb-md-0">
-        <li><a [routerLink]="['/']" class="nav-link px-2 link-secondary">Home</a></li>
-        <li><a [routerLink]="['/packages']" class="nav-link px-2 link-secondary">Packages</a></li>
-      </ul>
-
-      <div class="dropdown text-end" dropdown *ngIf="isLoggedIn">
-        <a class="d-block link-dark text-decoration-none dropdown-toggle" aria-expanded="false" dropdownToggle>
-          <img [src]="profile?.avatar ? profile?.avatar : 'https://github.com/mdo.png'" alt="mdo" class="rounded-circle" width="32" height="32">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary p-3 mb-3">
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation" (click)="isCollapsed = !isCollapsed">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="navbarText" [collapse]="isCollapsed">
+    <ul class="navbar-nav mr-auto">
+      <li><a [routerLink]="['/']" class="nav-link px-2">Home</a></li>
+      <li><a [routerLink]="['/packages']" class="nav-link px-2">Packages</a></li>
+    </ul>
+    <ul class="navbar-nav" *ngIf="isLoggedIn">
+      <li class="d-flex align-items-center">
+        <a class="d-block link-dark text-decoration-none" aria-expanded="false">
+        <img [src]="profile?.avatar ? profile?.avatar : 'https://github.com/mdo.png'" alt="mdo" class="rounded-circle" width="32" height="32">
         </a>
-        <ul class="dropdown-menu text-small" *dropdownMenu>
-          <li><a class="dropdown-item" [routerLink]="['/profile']">Profile</a></li>
-          <li><hr class="dropdown-divider"></li>
-          <li><a class="dropdown-item" (click)="signOut()">Sign out</a></li>
-        </ul>
-      </div>
-    </div>
+      </li>
+      <li>
+        <a class="nav-link" [routerLink]="['/profile']">Profile</a>
+      </li>
+      <li>
+        <a class="nav-link" (click)="signOut()" style="cursor: pointer">Sign out</a>
+      </li>
+    </ul>
   </div>
-</header>
+</nav>

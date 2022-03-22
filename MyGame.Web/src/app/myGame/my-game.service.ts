@@ -12,6 +12,8 @@ import { MyGameBetCommand } from './models/my-game-bet-command';
 import { MyGameFinaleAnswerCommand } from './models/my-game-finale-answer-command';
 import { MyGameChangePlayerScoreCommand } from './models/my-game-change-player-score-command';
 import { MyGameFinaleBetCommand } from './models/my-game-finale-bet-command';
+import { map, tap } from 'rxjs/operators';
+import { MyGamePagination } from './models/my-game-pagination';
 
 @Injectable({
   providedIn: 'root'
@@ -22,8 +24,20 @@ export class MyGameService {
     private httpClient: HttpClient
   ) { }
 
-  getPackages(): Observable<MyGamePackageListInfo[]> {
-    return this.httpClient.get<MyGamePackageListInfo[]>(`${environment.apiUrl}packages`);
+  getPackages(page: number = 1, pageSize: number = 10): Observable<MyGamePagination<MyGamePackageListInfo>> {
+    return this.httpClient.get<MyGamePackageListInfo[]>(`${environment.apiUrl}packages?page=${page}&pageSize=${pageSize}`, { observe: 'response' })
+      .pipe(
+        map(x => {
+          const paginationValue = x.headers.get('x-pagination') || '0';
+          const result = x.body || [];
+          const totalItemsCount = !isNaN(parseInt(paginationValue[0])) ? parseInt(paginationValue[0]) : result.length;
+
+          return <MyGamePagination<MyGamePackageListInfo>>{
+            items: result,
+            totalItems: totalItemsCount
+          };
+        })
+      );
   }
 
   uploadPackage(packageUpload: MyGamePackageUpload) {
@@ -38,8 +52,20 @@ export class MyGameService {
     return this.httpClient.delete(`${environment.apiUrl}packages/${packageId}`);
   }
 
-  getSessions(): Observable<MyGameSessionListInfo[]> {
-    return this.httpClient.get<MyGameSessionListInfo[]>(`${environment.apiUrl}sessions`);
+  getSessions(page: number = 1, pageSize: number = 10): Observable<MyGamePagination<MyGameSessionListInfo>> {
+    return this.httpClient.get<MyGameSessionListInfo[]>(`${environment.apiUrl}sessions?page=${page}&pageSize=${pageSize}`, { observe: 'response' })
+      .pipe(
+        map(x => {
+          const paginationValue = x.headers.get('x-pagination') || '0';
+          const result = x.body || [];
+          const totalItemsCount = !isNaN(parseInt(paginationValue[0])) ? parseInt(paginationValue[0]) : result.length;
+
+          return <MyGamePagination<MyGameSessionListInfo>>{
+            items: result,
+            totalItems: totalItemsCount
+          };
+        })
+      );
   }
 
   createSession(command: MyGameCreateSessionCommand): Observable<string> {

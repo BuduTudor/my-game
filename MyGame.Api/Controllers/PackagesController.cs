@@ -77,10 +77,20 @@ namespace MyGame.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetPackages()
+        public async Task<IActionResult> GetPackages([FromQuery] int pageSize = 10, [FromQuery] int page = 1)
         {
-            var packages = await _myGameContext.Packages.AsNoTracking().OrderByDescending(x => x.UploadedOn).ToListAsync();
-            return Ok(packages.Select(x => x.ToPackageListInfo()).ToList());
+            var baseQuery = _myGameContext.Packages.AsNoTracking().OrderByDescending(x => x.UploadedOn);
+            var totalItemsCount = await baseQuery.CountAsync();
+
+            var lastPossiblePage = totalItemsCount / pageSize;
+            var currentPage = Math.Min(Math.Max(1, page), lastPossiblePage);
+
+            var items = await baseQuery.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+
+            Response.Headers.Add("Access-Control-Expose-Headers", "X-Pagination");
+            Response.Headers.Add("X-Pagination", totalItemsCount.ToString());
+
+            return Ok(items.Select(x => x.ToPackageListInfo()).ToList());
         }
 
         [HttpDelete("{packageId}")]
