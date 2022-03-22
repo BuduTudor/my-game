@@ -50,6 +50,7 @@ namespace MyGame.Api.Operations
             var betValue = playerWaitingDecision.FinalRoundBet != null ? playerWaitingDecision.FinalRoundBet.Value : playerWaitingDecision.CurrentScore;
             playerWaitingDecision.CurrentScore += Value ? betValue : -betValue;
             playerWaitingDecision.DecisionTakenInFinale = true;
+            playerWaitingDecision.BetHidden = false;
             session.UserAwaitingFinaleDecision = session.GetNextFinaleUser();
             session.Timer = new GameSessionTimer(session.Rules.TimeToAnswerQuestion);
 

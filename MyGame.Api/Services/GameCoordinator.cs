@@ -84,6 +84,7 @@ namespace MyGame.Api.Services
 
             await _myGameContext.Sessions.AddAsync(sessionEntity);
             await _myGameContext.SaveChangesAsync();
+            await _sessionHub.Clients.All.SendAsync("SessionCreated", session.Id);
 
             return session.Id;
         }

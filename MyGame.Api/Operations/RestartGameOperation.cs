@@ -53,6 +53,7 @@ namespace MyGame.Api.Operations
                 x.IsReady = false;
                 x.IsFullSend = false;
                 x.BetPrice = null;
+                x.BetHidden = false;
                 x.PassOnBet = false;
                 x.FinalRoundBet = null;
                 x.FinalRoundAnswer = null;

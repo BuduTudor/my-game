@@ -22,9 +22,10 @@ namespace MyGame.Api.Operations
             if (!round.IsFinal) return;
 
             var player = session.Players.FirstOrDefault(x => x.Id == Command.UserId);
-            if (player == null || player.FinalRoundBet != null) return;
+            if (player == null || player.FinalRoundBet != null || player.CurrentScore <= 0) return;
 
             player.FinalRoundBet = Command.BetPrice < 1 ? 1 : Command.BetPrice > player.CurrentScore ? player.CurrentScore : Command.BetPrice;
+            player.BetHidden = true;
             session.RequiresSave = true;
 
             await coordinator.SendPartialUpdateAsync(session.Id, (state) => new

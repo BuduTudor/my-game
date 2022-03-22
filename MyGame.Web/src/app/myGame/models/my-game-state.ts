@@ -36,6 +36,7 @@ export interface MyGameStateParticipant {
   isDisconnected: boolean;
   isReady: boolean;
   betPrice?: number;
+  betHidden: boolean;
   isFullSend: boolean;
   mustMakeABet: boolean;
   answer?: string;

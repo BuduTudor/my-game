@@ -138,7 +138,7 @@ namespace MyGame.Api.Extensions
                 var path = Path.Combine(storagePath, packageId.ToString(), folder, atom.Text);
                 if (!File.Exists(path)) return (null, null);
 
-                return ($"package/assets/{packageId}/{folder}/{atom.Text}", 2);
+                return ($"package/assets/{packageId}/{folder}/{atom.Text}", 3);
             }
 
             var mediaPath = Path.Combine(storagePath, packageId.ToString(), folder, atom.Text);

@@ -1,5 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
+import { BsModalService } from 'ngx-bootstrap/modal';
 import { AuthenticationService } from 'src/app/authentication/authentication.service';
+import { ConfirmationModalComponent } from 'src/app/shared/modals/confirmation-modal/confirmation-modal.component';
 import { MyGameState } from '../models/my-game-state';
 import { MyGameService } from '../my-game.service';
 
@@ -16,7 +18,8 @@ export class MyGameSidebarComponent implements OnInit {
 
   constructor(
     private myGameService: MyGameService,
-    private authenticationService: AuthenticationService
+    private authenticationService: AuthenticationService,
+    private modalService: BsModalService
   ) { }
 
   ngOnInit(): void {
@@ -32,11 +35,29 @@ export class MyGameSidebarComponent implements OnInit {
   }
 
   restart() {
-    this.myGameService.restartSession(this.state.id).subscribe(() => {});
+    const modal = this.modalService.show(ConfirmationModalComponent, {
+      class: 'modal-dialog-centered',
+        backdrop: true,
+        ignoreBackdropClick: true
+    });
+    modal.onHide?.subscribe((value: boolean) => {
+      if (typeof(value) === 'boolean' && value) {
+        this.myGameService.restartSession(this.state.id).subscribe(() => {});
+      }
+    });
   }
 
   nextRound() {
-    this.myGameService.nextRound(this.state.id).subscribe(() => {});
+    const modal = this.modalService.show(ConfirmationModalComponent, {
+      class: 'modal-dialog-centered',
+        backdrop: true,
+        ignoreBackdropClick: true
+    });
+    modal.onHide?.subscribe((value: boolean) => {
+      if (typeof(value) === 'boolean' && value) {
+        this.myGameService.nextRound(this.state.id).subscribe(() => {});
+      }
+    });
   }
 
   skipQuestion() {

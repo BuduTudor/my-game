@@ -22,7 +22,7 @@ export class MyGamePlayersComponent implements OnInit, OnChanges {
   ) { }
 
   get canAddPlayers(): boolean {
-    return this.userId == this.state.showman.id;
+    return this.userId == this.state.showman.id && this.state.maximumNumberOfPlayers < 8;
   }
 
   ngOnInit(): void {

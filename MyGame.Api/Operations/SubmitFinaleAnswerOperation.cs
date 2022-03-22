@@ -22,7 +22,7 @@ namespace MyGame.Api.Operations
             if (!round.IsFinal) return;
 
             var player = session.Players.FirstOrDefault(x => x.Id == Command.UserId);
-            if (player == null || !string.IsNullOrEmpty(player.FinalRoundAnswer)) return;
+            if (player == null || !string.IsNullOrEmpty(player.FinalRoundAnswer) || player.CurrentScore <= 0) return;
 
             player.FinalRoundAnswer = Command.Answer;
             session.RequiresSave = true;

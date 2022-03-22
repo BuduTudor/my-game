@@ -71,6 +71,7 @@ namespace MyGame.Api.Extensions
                     CurrentScore = x.CurrentScore,
                     IsFullSend = x.IsFullSend,
                     BetPrice = !round.IsFinal ? x.BetPrice : x.FinalRoundBet,
+                    BetHidden = x.BetHidden,
                     MustMakeABet = x.MustMakeABet,
                     Answer = x.FinalRoundAnswer
                 }).ToList(),

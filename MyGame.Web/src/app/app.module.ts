@@ -20,13 +20,15 @@ import { AppComponent } from './app.component';
 import { LayoutComponent } from './home/layout/layout.component';
 
 import { MyGameModule } from './myGame/my-game.module';
+import { ConfirmationModalComponent } from './shared/modals/confirmation-modal/confirmation-modal.component';
 
 @NgModule({
   declarations: [
     AppComponent,
     HomeComponent,
     NavbarComponent,
-    LayoutComponent
+    LayoutComponent,
+    ConfirmationModalComponent
   ],
   imports: [
     BrowserModule,

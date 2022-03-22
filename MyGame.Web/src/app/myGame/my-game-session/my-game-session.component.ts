@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MyGameService } from '../my-game.service';
 import * as signalR from '@microsoft/signalr';
@@ -17,7 +17,7 @@ import { MyGameFinalRoundBetComponent } from '../my-game-final-round-bet/my-game
   templateUrl: './my-game-session.component.html',
   styleUrls: ['./my-game-session.component.scss']
 })
-export class MyGameSessionComponent implements OnInit {
+export class MyGameSessionComponent implements OnInit, OnDestroy {
   private sessionId!: string;
   private hubConnection!: signalR.HubConnection;
   state!: MyGameState;
@@ -182,7 +182,7 @@ export class MyGameSessionComponent implements OnInit {
     if (!!this.finalRoundBetModal) return;
 
     const player = this.state.players.find(x => x.id == this.userId);
-    if (!player || !!player.betPrice) return;
+    if (!player || !!player.betPrice || player.currentScore <= 0) return;
 
     this.finalRoundBetModal = this.modalService.show(MyGameFinalRoundBetComponent, {
       initialState: {
@@ -209,7 +209,7 @@ export class MyGameSessionComponent implements OnInit {
     if (!!this.finalRoundAnswerModal) return;
 
     const player = this.state.players.find(x => x.id == this.userId);
-    if (!player || !!player.answer) return;
+    if (!player || !!player.answer || player.currentScore <= 0) return;
 
     this.finalRoundAnswerModal = this.modalService.show(MyGameFinalRoundAnswerComponent, {
       initialState: {

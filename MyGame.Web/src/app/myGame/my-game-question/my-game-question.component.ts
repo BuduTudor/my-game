@@ -73,9 +73,9 @@ export class MyGameQuestionComponent implements OnInit, OnChanges, OnDestroy {
     this.subscription?.unsubscribe();
     if (this.currentQuestionPart == null) return;
 
-    let interval = 2000;
+    let interval = 3000;
     if (this.currentQuestionPart.mediaType === 'Text') {
-      interval = ((this.currentQuestionPart.content || '').length / 20) * 1000 + 1000;
+      interval = ((this.currentQuestionPart.content || '').length / 20) * 1000 + 2000;
     }
 
     this.subscription = of(true)
@@ -98,7 +98,7 @@ export class MyGameQuestionComponent implements OnInit, OnChanges, OnDestroy {
         }
 
         this.currentQuestionPart = this.state.currentQuestion.questionParts[index];
-        console.log(this.currentQuestionPart);
+
         this.updateMediaState();
         this.initializeSubscription();
       });

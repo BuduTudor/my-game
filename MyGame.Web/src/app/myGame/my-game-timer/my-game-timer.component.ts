@@ -39,7 +39,8 @@ export class MyGameTimerComponent implements OnInit, OnChanges {
     if (currentTimer === null ||
       currentTimer.timeRemaining <= 0 ||
       this.state.presentingRound ||
-      this.state.displayingCorrectAnswer
+      this.state.displayingCorrectAnswer ||
+      this.state.displayingSponsoredMessage
     ) {
       this.widthStyle = '0%';
       return;

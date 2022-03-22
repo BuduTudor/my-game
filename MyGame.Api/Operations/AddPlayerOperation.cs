@@ -17,6 +17,8 @@ namespace MyGame.Api.Operations
         {
             if (UserId != session.Showman.Id) return;
 
+            if (session.MaximumNumberOfPlayers >= 8) return;
+
             ++session.MaximumNumberOfPlayers;
             session.RequiresSave = true;
 

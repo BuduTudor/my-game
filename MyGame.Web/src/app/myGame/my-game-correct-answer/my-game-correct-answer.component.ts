@@ -72,9 +72,9 @@ export class MyGameCorrectAnswerComponent implements OnInit, OnChanges, OnDestro
     this.subscription?.unsubscribe();
     if (this.currentAnswerPart == null) return;
 
-    let interval = 2000;
+    let interval = 3000;
     if (this.currentAnswerPart.mediaType === 'Text') {
-      interval = ((this.currentAnswerPart.content || '').length / 20) * 1000 + 1000;
+      interval = ((this.currentAnswerPart.content || '').length / 20) * 1000 + 2000;
     }
 
     this.subscription = of(true)
