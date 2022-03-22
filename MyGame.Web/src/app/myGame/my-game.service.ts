@@ -7,12 +7,11 @@ import { MyGamePackageListInfo } from './models/my-game-package-list-info';
 import { MyGamePackageUpload } from './models/my-game-package-upload';
 import { MyGameSessionListInfo } from './models/my-game-session-list-info';
 import { MyGameCreateSessionCommand } from './models/my-game-create-session-command';
-import { MyGameState } from './models/my-game-state';
 import { MyGameBetCommand } from './models/my-game-bet-command';
 import { MyGameFinaleAnswerCommand } from './models/my-game-finale-answer-command';
 import { MyGameChangePlayerScoreCommand } from './models/my-game-change-player-score-command';
 import { MyGameFinaleBetCommand } from './models/my-game-finale-bet-command';
-import { map, tap } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { MyGamePagination } from './models/my-game-pagination';
 
 @Injectable({
@@ -45,7 +44,10 @@ export class MyGameService {
     formData.append("file", packageUpload.file);
     formData.append("name", packageUpload.packageName);
 
-    return this.httpClient.post(`${environment.apiUrl}packages`, formData);
+    return this.httpClient.post(`${environment.apiUrl}packages`, formData, {
+      reportProgress: true,
+      observe: 'events'
+    });
   }
 
   removePackage(packageId: string) {

@@ -8,6 +8,7 @@ import { FormsModule } from '@angular/forms';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { PaginationModule } from 'ngx-bootstrap/pagination';
 import { CollapseModule } from 'ngx-bootstrap/collapse';
+import { ProgressbarModule } from 'ngx-bootstrap/progressbar';
 import { AuthenticationModule } from './authentication/authentication.module';
 
 import { HomeComponent } from './home/home/home.component';
@@ -39,6 +40,7 @@ import { ConfirmationModalComponent } from './shared/modals/confirmation-modal/c
     ModalModule.forRoot(),
     PaginationModule.forRoot(),
     CollapseModule.forRoot(),
+    ProgressbarModule.forRoot(),
     HttpClientModule,
     FormsModule,
     MyGameModule

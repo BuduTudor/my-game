@@ -1,4 +1,4 @@
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpEvent, HttpEventType } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MyGamePackageListInfo } from '../models/my-game-package-list-info';
@@ -14,6 +14,8 @@ export class MyGamePackagesComponent implements OnInit {
   uploadError!: string;
   packages: MyGamePackageListInfo[] = [];
 
+  loadedPercentage: number = 0;
+  uploadInProgress: boolean = false;
   totalPackages: number = 0;
   page: number = 1;
   pageSize: number = 10;
@@ -38,10 +40,22 @@ export class MyGamePackagesComponent implements OnInit {
     this.uploadError = '';
     const { packageName, file } = this.packageForm.value;
 
+    this.loadedPercentage = 0;
+    this.uploadInProgress = true;
     this.myGameService
       .uploadPackage({ packageName, file })
-      .subscribe(() => {
-        this.loadPackages();
+      .subscribe((event: HttpEvent<any>) => {
+        switch (event.type)
+        {
+          case HttpEventType.UploadProgress:
+            var eventTotal = event.total ? event.total : 0;
+            this.loadedPercentage = Math.round(event.loaded / eventTotal * 100);
+            break;
+          case HttpEventType.Response:
+            this.uploadInProgress = true;
+            this.loadPackages();
+            break;
+        }
       }, (err: HttpErrorResponse) => {
         if (err.status === 409) {
           this.uploadError = err.error.pacckageChecksumConflict
@@ -50,6 +64,7 @@ export class MyGamePackagesComponent implements OnInit {
         } else {
           this.uploadError = 'Something happened';
         }
+        this.uploadInProgress = false;
       });
   }
 
