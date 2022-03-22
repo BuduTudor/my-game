@@ -23,7 +23,7 @@ namespace MyGame.Api.Operations
 
             session.IsStarted = true;
             session.PresentingRound = true;
-            session.Timer = new GameSessionTimer(3);
+            session.Timer = new GameSessionTimer(8);
             session.RequiresSave = true;
 
             await coordinator.SendPartialUpdateAsync(session.Id, (state) => new

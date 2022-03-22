@@ -1,5 +1,10 @@
-<div class="my-game-message" *ngIf="state.presentingRound">
+<div class="my-game-message" *ngIf="state.presentingRound && !displayingThemes">
   {{state.round.name}}
+</div>
+<div class="my-game-themes-presentation-container" *ngIf="state.presentingRound && displayingThemes">
+  <div class="my-game-themes-presentation-item" *ngFor="let theme of state.round.themes">
+    {{theme.name}}
+  </div>
 </div>
 <div class="my-game-message" *ngIf="state.displayingSponsoredMessage">
   Question Without Risk

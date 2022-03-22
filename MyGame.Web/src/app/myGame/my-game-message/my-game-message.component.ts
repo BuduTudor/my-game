@@ -1,4 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
+import { of } from 'rxjs';
+import { delay } from 'rxjs/operators';
 import { MyGameState } from '../models/my-game-state';
 
 @Component({
@@ -9,9 +11,19 @@ import { MyGameState } from '../models/my-game-state';
 export class MyGameMessageComponent implements OnInit {
   @Input() state!: MyGameState;
 
+  displayingThemes: boolean = false;
+
   constructor() { }
 
   ngOnInit(): void {
+    if (this.state.presentingRound) {
+      of(true)
+        .pipe(
+          delay(2000)
+        )
+        .subscribe(() => {
+          this.displayingThemes = true;
+        })
+    }
   }
-
 }

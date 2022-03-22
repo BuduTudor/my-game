@@ -28,7 +28,7 @@ namespace MyGame.Api.Operations
             session.UserSelectingQuestion = null;
 
             session.PreviousTimer = null;
-            session.Timer = new GameSessionTimer(3);
+            session.Timer = new GameSessionTimer(8);
             session.PresentingRound = true;
             session.CurrentRound = session.CurrentRound + 1;
 

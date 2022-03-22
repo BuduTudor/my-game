@@ -89,7 +89,7 @@ export class MyGameCorrectAnswerComponent implements OnInit, OnChanges, OnDestro
 
         let index = this.state.currentQuestion.answerParts.indexOf(this.currentAnswerPart);
         index++;
-        while (!this.state.currentQuestion.answerParts[index].content && index < this.state.currentQuestion.answerParts.length) {
+        while (index < this.state.currentQuestion.answerParts.length && !this.state.currentQuestion.answerParts[index].content) {
           index++;
         }
         if (index >= this.state.currentQuestion.answerParts.length) {

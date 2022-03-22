@@ -8,7 +8,9 @@
     </div>
     <ng-template #elseBlock>
       <div *ngIf="isText" class="question-text">
-        {{currentQuestionPart?.content}}
+        <div *ngFor="let line of textLines">
+          {{line}}
+        </div>
       </div>
       <div *ngIf="isImage">
         <img *ngIf="!!currentQuestionPart?.content" [src]="assetUrl"/>

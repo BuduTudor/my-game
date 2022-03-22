@@ -45,20 +45,24 @@ export class MyGameQuestionComponent implements OnInit, OnChanges, OnDestroy {
     this.updateMediaState(userAnswering);
   }
 
+  get textLines(): string[] {
+    return (this.currentQuestionPart?.content || '').split(/\r?\n/);
+  }
+
   get isText(): boolean {
-    return this.currentQuestionPart != null && this.currentQuestionPart.mediaType == 'Text';
+    return this.currentQuestionPart?.mediaType == 'Text';
   }
 
   get isImage(): boolean {
-    return this.currentQuestionPart != null && this.currentQuestionPart.mediaType == 'Image';
+    return this.currentQuestionPart?.mediaType == 'Image';
   }
 
   get isVideo(): boolean {
-    return this.currentQuestionPart != null && this.currentQuestionPart.mediaType == 'Video';
+    return this.currentQuestionPart?.mediaType == 'Video';
   }
 
   get isAudio(): boolean {
-    return this.currentQuestionPart != null && this.currentQuestionPart.mediaType == 'Audio';
+    return this.currentQuestionPart?.mediaType == 'Audio';
   }
 
   get assetUrl(): string {
@@ -90,7 +94,7 @@ export class MyGameQuestionComponent implements OnInit, OnChanges, OnDestroy {
 
         let index = this.state.currentQuestion.questionParts.indexOf(this.currentQuestionPart);
         index++;
-        while (!this.state.currentQuestion.questionParts[index]?.content && index < this.state.currentQuestion.questionParts.length) {
+        while (index < this.state.currentQuestion.questionParts.length && !this.state.currentQuestion.questionParts[index]?.content) {
           index++;
         }
         if (index >= this.state.currentQuestion.questionParts.length) {
