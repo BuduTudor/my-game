@@ -1,4 +1,4 @@
-FROM node:16-alpine3.11 as builder
+FROM node:16.14.2-alpine3.14 as builder
 
 WORKDIR /usr/src/app
 
