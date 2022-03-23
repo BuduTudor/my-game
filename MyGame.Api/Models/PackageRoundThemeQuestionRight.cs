@@ -7,6 +7,6 @@ namespace MyGame.Api.Models
 	{
 
 		[XmlElement(ElementName = "answer")]
-		public string Answer { get; set; }
+		public List<string> Answer { get; set; }
 	}
 }

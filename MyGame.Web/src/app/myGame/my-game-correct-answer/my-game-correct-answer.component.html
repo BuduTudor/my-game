@@ -2,7 +2,7 @@
   <div class="text-answer" *ngIf="currentAnswerPart == null">
     {{state.currentQuestion.answer}}
   </div>
-  <div *ngIf="currentAnswerPart != null">
+  <ng-container *ngIf="currentAnswerPart != null">
     <div class="text-answer text-answer--with-media">
       {{state.currentQuestion.answer}}
     </div>
@@ -24,5 +24,5 @@
         <path d="M8 2.82a1 1 0 0 1 .804-.98l3-.6A1 1 0 0 1 13 2.22V4L8 5V2.82z"/>
       </svg>
     </div>
-  </div>
+  </ng-container>
 </div>

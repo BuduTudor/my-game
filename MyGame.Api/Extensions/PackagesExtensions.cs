@@ -38,7 +38,7 @@ namespace MyGame.Api.Extensions
             var result = new GameSessionQuestion
             {
                 Id = Guid.NewGuid(),
-                Answer = question.Right.Answer,
+                Answer = string.Join(", ", question.Right.Answer.Select(x => x.Trim())),
                 Price = int.TryParse(question.Type?.Param?.FirstOrDefault(x => x.Name == "cost")?.Value, out var priceOverride)
                     ? priceOverride
                     : question.Price,

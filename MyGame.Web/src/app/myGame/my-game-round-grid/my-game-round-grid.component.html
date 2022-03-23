@@ -1,6 +1,6 @@
 <div class="my-game-round-grid">
   <div class="my-game-round-theme" *ngFor="let theme of state.round.themes; trackBy: trackById">
-    <div class="my-game-round-cell"
+    <div class="my-game-round-cell my-game-theme-cell"
       [ngClass]="{ 'my-game-round-active-cell': state.round.isFinal && !theme.isRemoved && canRemoveTheme }"
       (click)="canRemoveTheme ? removeTheme(theme.id) : null">
       {{!theme.isRemoved ? theme.name : '&nbsp;'}}
