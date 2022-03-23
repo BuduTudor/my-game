@@ -33,7 +33,7 @@ namespace MyGame.Api.Controllers
         }
 
         [HttpPost]
-        [DisableRequestSizeLimit]
+        [DisableRequestSizeLimit, RequestFormLimits(MultipartBodyLengthLimit = int.MaxValue, ValueLengthLimit = int.MaxValue)]
         public async Task<IActionResult> ImportPackage()
         {
             var filePath = Path.GetTempFileName();

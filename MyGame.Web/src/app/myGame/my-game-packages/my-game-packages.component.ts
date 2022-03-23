@@ -50,10 +50,9 @@ export class MyGamePackagesComponent implements OnInit {
           case HttpEventType.UploadProgress:
             var eventTotal = event.total ? event.total : 0;
             this.loadedPercentage = Math.round(event.loaded / eventTotal * 100);
-            this.uploadInProgress = false;
             break;
           case HttpEventType.Response:
-            this.uploadInProgress = true;
+            this.uploadInProgress = false;
             this.loadPackages();
             break;
         }
