@@ -17,6 +17,7 @@ export class MyGameBetComponent implements OnInit {
   mustMakeABet!: boolean;
   isPaused!: boolean;
   pauseObservable!: Observable<boolean>;
+  isRangeInput: boolean = true;
 
   constructor(
     public bsModalRef: BsModalRef,

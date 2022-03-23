@@ -15,6 +15,7 @@ export class MyGameFinalRoundBetComponent implements OnInit {
   maxValue!: number;
   isPaused!: boolean;
   pauseObservable!: Observable<boolean>;
+  isRangeInput: boolean = true;
 
   constructor(
     public bsModalRef: BsModalRef,

@@ -16,7 +16,7 @@ export class MyGameMessageComponent implements OnInit {
   constructor() { }
 
   ngOnInit(): void {
-    if (this.state.presentingRound) {
+    if (this.state.presentingRound && !this.state.round.isFinal) {
       of(true)
         .pipe(
           delay(2000)

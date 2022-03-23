@@ -3,7 +3,23 @@
 </div>
 <div class="modal-body">
   <form [formGroup]="betForm">
-    <fieldset>
+    <fieldset class="mb-3">
+      <button type="button" class="btn btn-primary" (click)="isRangeInput = !isRangeInput">
+        Change Input Type
+      </button>
+    </fieldset>
+    <fieldset *ngIf="!isRangeInput">
+      <label for="betAmount">Min Value: {{1}}, Max Value: {{maxValue}}</label>
+      <input
+        type="number"
+        class="form-control"
+        id="betAmount"
+        name="betAmount"
+        [min]="1"
+        [max]="maxValue"
+        formControlName="betAmount" />
+    </fieldset>
+    <fieldset *ngIf="isRangeInput">
       <label for="betAmount">Amount ({{betForm.value.betAmount}})</label>
       <input
         type="range"

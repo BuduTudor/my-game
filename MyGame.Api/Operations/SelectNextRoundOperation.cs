@@ -36,7 +36,20 @@ namespace MyGame.Api.Operations
             if (round.IsFinal)
             {
                 var players = session.Players.Where(x => x.CurrentScore > 0 && !x.IsDisconnected).OrderBy(x => x.CurrentScore).ToList();
-                session.UserRemovingTheme = players.Any() ? players[0].Id : session.Showman.Id;
+                if (!players.Any())
+                {
+                    players.Where(x => !x.IsDisconnected).ToList().ForEach(x => x.CurrentScore = 1);
+                }
+                players = session.Players.Where(x => x.CurrentScore > 0 && !x.IsDisconnected).OrderBy(x => x.CurrentScore).ToList();
+                if (players.Any())
+                {
+                    session.UserRemovingTheme = players.Any() ? players[0].Id : session.Showman.Id;
+                    session.Timer = new GameSessionTimer(3);
+                }
+                else
+                {
+                    session.FinishedOn = DateTime.UtcNow;
+                }
             }
             else
             {
