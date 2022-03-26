@@ -34,6 +34,6 @@
     </div>
   </ng-template>
   <div class="player-box-question-price" *ngIf="canDisplayQuestionPrice">
-    {{player.betHidden ? '######' : (player.isFullSend ? 'Full Send' : player.betPrice)}}
+    {{player.betHidden ? '######' : (player.passOnBet ? 'Pass' : (player.isFullSend ? 'Full Send' : player.betPrice))}}
   </div>
 </div>

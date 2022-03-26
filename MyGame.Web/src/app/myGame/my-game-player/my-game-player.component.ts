@@ -60,7 +60,7 @@ export class MyGamePlayerComponent implements OnInit {
   }
 
   get canDisplayQuestionPrice(): boolean {
-    return this.player.betPrice != null;
+    return this.player.betPrice != null || this.player.passOnBet;
   }
 
   get canDisplayPlayerScoreOrReadiness(): boolean {

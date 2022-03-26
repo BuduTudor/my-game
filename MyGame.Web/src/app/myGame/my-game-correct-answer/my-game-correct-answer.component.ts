@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
-import { of, Subscription, timer } from 'rxjs';
+import { of, Subject, Subscription, timer } from 'rxjs';
 import { delay } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 import { MyGameState, MyGameStateQuestionMediaPart } from '../models/my-game-state';
@@ -14,6 +14,8 @@ export class MyGameCorrectAnswerComponent implements OnInit, OnChanges, OnDestro
 
   private audio?: HTMLAudioElement | null;
   private video?: HTMLVideoElement | null;
+  private videoSubject: Subject<boolean> = new Subject<boolean>();
+  private audioSubject: Subject<boolean> = new Subject<boolean>();
   private subscription?: Subscription;
   currentAnswerPart?: MyGameStateQuestionMediaPart;
 
@@ -35,7 +37,7 @@ export class MyGameCorrectAnswerComponent implements OnInit, OnChanges, OnDestro
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (!this.isSameQuestion(changes.state.previousValue?.currentQuestion.answerParts || [], changes.state.currentValue.currentQuestion.answerParts)) {
+    if (this.currentAnswerPart == null || !this.isSameQuestion(changes.state.previousValue?.currentQuestion.answerParts || [], changes.state.currentValue.currentQuestion.answerParts)) {
       this.currentAnswerPart = this.state.currentQuestion.answerParts[0];
     }
 
@@ -72,15 +74,11 @@ export class MyGameCorrectAnswerComponent implements OnInit, OnChanges, OnDestro
     this.subscription?.unsubscribe();
     if (this.currentAnswerPart == null) return;
 
-    let interval = 3000;
-    if (this.currentAnswerPart.mediaType === 'Text') {
-      interval = ((this.currentAnswerPart.content || '').length / 20) * 1000 + 2000;
-    }
+    const observable = this.getObservable();
+    if (observable == null) return;
 
-    this.subscription = of(true)
-      .pipe(
-        delay(interval)
-      ).subscribe(x => {
+    this.subscription = observable
+    .subscribe(x => {
         this.subscription?.unsubscribe();
 
         if (this.currentAnswerPart == null) {
@@ -88,10 +86,10 @@ export class MyGameCorrectAnswerComponent implements OnInit, OnChanges, OnDestro
         }
 
         let index = this.state.currentQuestion.answerParts.indexOf(this.currentAnswerPart);
-        index++;
-        while (index < this.state.currentQuestion.answerParts.length && !this.state.currentQuestion.answerParts[index].content) {
-          index++;
-        }
+        do {
+          ++index;
+        } while (index < this.state.currentQuestion.answerParts.length && !this.state.currentQuestion.answerParts[index].content);
+
         if (index >= this.state.currentQuestion.answerParts.length) {
           return;
         }
@@ -100,6 +98,37 @@ export class MyGameCorrectAnswerComponent implements OnInit, OnChanges, OnDestro
         this.updateMediaState();
         this.initializeSubscription();
       })
+  }
+
+  private getObservable() {
+    if (this.currentAnswerPart == null) return null;
+
+    if (this.currentAnswerPart.mediaType === 'Text') {
+      return of(true)
+        .pipe(
+          delay(((this.currentAnswerPart.content || '').length / 20) * 1000 + 2000)
+        )
+    }
+
+    if (this.currentAnswerPart.mediaType === 'Image') {
+      return of(true)
+        .pipe(
+          delay(3000)
+        )
+    }
+
+    if (this.currentAnswerPart.mediaType === 'Video') {
+      return this.videoSubject.asObservable();
+    }
+
+    if (this.currentAnswerPart.mediaType === 'Audio') {
+      return this.audioSubject.asObservable();
+    }
+
+    return of(true)
+      .pipe(
+        delay(2000)
+      );
   }
 
   private updateMediaState() {
@@ -113,8 +142,13 @@ export class MyGameCorrectAnswerComponent implements OnInit, OnChanges, OnDestro
       } else {
         if (this.audio == null) {
           this.audio = new Audio(this.assetUrl);
+          this.audio.onended = (_) => {
+            this.audioSubject.next(true);
+          }
         }
-        this.audio.play();
+        if (!this.audio.ended) {
+          this.audio.play();
+        }
       }
     }
 
@@ -128,8 +162,11 @@ export class MyGameCorrectAnswerComponent implements OnInit, OnChanges, OnDestro
           setTimeout(() => {
             this.video = document.getElementById('videoPlayer') as HTMLVideoElement;
             this.video?.play();
+            this.video.onended = (_) =>{
+              this.videoSubject.next(true);
+            }
           }, 0);
-        } else {
+        } else if (!this.video.ended) {
           this.video.play();
         }
       }

@@ -53,7 +53,6 @@ export class MyGameSessionComponent implements OnInit, OnDestroy {
 
   get messageCanBeDisplayed(): boolean {
     return this.state.isStarted &&
-      !this.state.isPaused &&
       (this.state.presentingRound || this.state.displayingSponsoredMessage);
   }
 
@@ -156,6 +155,7 @@ export class MyGameSessionComponent implements OnInit, OnDestroy {
           minValue: this.state.betPrice,
           maxValue: player.currentScore < this.state.betPrice ? this.state.betPrice : player.currentScore,
           mustMakeABet: player?.mustMakeABet || false,
+          mustFullSend: player?.mustFullSend || false,
           pauseObservable: this.pauseSubject
         },
         class: 'modal-dialog-centered',

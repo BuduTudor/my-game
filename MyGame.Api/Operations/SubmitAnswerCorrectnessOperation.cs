@@ -29,6 +29,7 @@ namespace MyGame.Api.Operations
             {
                 x.BetPrice = null;
                 x.IsFullSend = false;
+                x.MustFullSend = false;
                 x.MustMakeABet = false;
                 x.PassOnBet = false;
             });

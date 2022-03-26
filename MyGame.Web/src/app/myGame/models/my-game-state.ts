@@ -38,6 +38,8 @@ export interface MyGameStateParticipant {
   betPrice?: number;
   betHidden: boolean;
   isFullSend: boolean;
+  mustFullSend: boolean;
+  passOnBet: boolean;
   mustMakeABet: boolean;
   answer?: string;
 }

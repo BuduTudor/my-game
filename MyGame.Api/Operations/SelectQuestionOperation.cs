@@ -23,11 +23,12 @@ namespace MyGame.Api.Operations
             if (session.UserSelectingQuestion != UserId) return;
 
             var (theme, question) = session.FindQuestion(QuestionId);
-            if (question == null || theme == null) return;
+            if (question == null || theme == null || question.IsComplete) return;
 
             session.CurrentQuestion = question.ToCurrentQuestion(theme, UserId);
             session.UserSelectingQuestion = null;
             session.LastQuestionSelectedBy = UserId;
+            session.WrongAnswers.Clear();
 
             var extraTime = session.CurrentQuestion.QuestionParts.Select(x => x.Length ?? 0).Sum();
 

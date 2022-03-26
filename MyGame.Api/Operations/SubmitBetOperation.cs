@@ -21,25 +21,24 @@ namespace MyGame.Api.Operations
             if (session.UserMakingABet == null || session.UserMakingABet != Command.UserId) return;
 
             var player = session.Players.First(x => x.Id == Command.UserId);
-            if (player.MustMakeABet && Command.IsPass) return;
-
             if (Command.IsFullSend)
             {
                 if (player.CurrentScore < session.CurrentQuestion.Price && !player.MustMakeABet) return;
 
-                player.BetPrice = player.CurrentScore;
+                player.BetPrice = Math.Max(session.CurrentQuestion.NextBetPrice, player.CurrentScore);
                 player.IsFullSend = true;
-                session.CurrentQuestion.Price = player.MustMakeABet && player.CurrentScore < session.CurrentQuestion.NextBetPrice
-                    ? session.CurrentQuestion.NextBetPrice
-                    : player.CurrentScore;
+                session.CurrentQuestion.Price = player.BetPrice.Value;
+                session.Players.ForEach(x => x.MustFullSend = true);
             }
             else if (Command.IsPass)
             {
+                if (player.MustMakeABet) return;
+
                 player.PassOnBet = true;
             }
             else
             {
-                if ((Command.Amount < session.CurrentQuestion.Price || Command.Amount > player.CurrentScore) && !player.MustMakeABet) return;
+                if (player.MustFullSend || Command.Amount < session.CurrentQuestion.Price || (Command.Amount > player.CurrentScore && !player.MustMakeABet)) return;
 
                 player.BetPrice = Command.Amount;
                 session.CurrentQuestion.Price = Command.Amount;
@@ -48,28 +47,47 @@ namespace MyGame.Api.Operations
             player.MustMakeABet = false;
             session.CurrentQuestion.NextBetPrice = session.CurrentQuestion.Price + 100;
 
-            var usersWhoCanMakeABet = session.Players.Where(x => !x.IsDisconnected && x.CurrentScore >= session.CurrentQuestion.NextBetPrice && !x.PassOnBet).Select(x => x.Id).ToList();
-            if (usersWhoCanMakeABet.Count == 0 || (usersWhoCanMakeABet.Count == 1 && (Command.IsPass || usersWhoCanMakeABet[0] == Command.UserId)))
+            var usersWhoCanMakeABet = session
+                .Players
+                .Where(x => !x.IsDisconnected)
+                .Where(x => !x.IsFullSend)
+                .Where(x => !x.PassOnBet)
+                .Where(x => x.CurrentScore >= session.CurrentQuestion.NextBetPrice)
+                .ToList();
+            if (!usersWhoCanMakeABet.Any() || !usersWhoCanMakeABet.Any(x => x.Id != Command.UserId))
             {
-                var maxBet = session.Players.Where(x => x.BetPrice != null && !x.IsDisconnected).Max(x => x.BetPrice);
-                var userMakingABet = session.Players.First(x => x.BetPrice == maxBet);
+                var maxBet = session.Players.Where(x => !x.IsDisconnected && x.BetPrice != null).Max(x => x.BetPrice);
+                var playerWithTheBiggestBet = session.Players.First(x => x.BetPrice == maxBet);
 
                 session.UserMakingABet = null;
                 session.Players.ForEach(x =>
                 {
-                    if (x.Id != userMakingABet.Id)
+                    if (x.Id != playerWithTheBiggestBet.Id)
                     {
                         x.BetPrice = null;
                         x.IsFullSend = false;
                         x.MustMakeABet = false;
+                        x.MustFullSend = false;
+                        x.PassOnBet = false;
                     }
                 });
-                session.UserAnsweringQuestion = userMakingABet.Id;
+                session.UserAnsweringQuestion = playerWithTheBiggestBet.Id;
             }
             else
             {
-                var index = usersWhoCanMakeABet.IndexOf(session.UserMakingABet.Value);
-                session.UserMakingABet = usersWhoCanMakeABet[(index + 1) % usersWhoCanMakeABet.Count];
+                var playerIndex = session.Players.IndexOf(player);
+                var indexMapping = usersWhoCanMakeABet.Select(x => session.Players.IndexOf(x)).ToList();
+                var nextPlayerIndex = 0;
+                for (var i = 0; i < indexMapping.Count; ++i)
+                {
+                    if (indexMapping[i] > playerIndex)
+                    {
+                        nextPlayerIndex = i;
+                        break;
+                    }
+                }
+
+                session.UserMakingABet = usersWhoCanMakeABet[nextPlayerIndex].Id;
             }
 
             session.Timer = session.UserMakingABet == null

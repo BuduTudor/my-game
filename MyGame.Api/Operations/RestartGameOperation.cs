@@ -52,6 +52,7 @@ namespace MyGame.Api.Operations
                 x.CurrentScore = 0;
                 x.IsReady = false;
                 x.IsFullSend = false;
+                x.MustFullSend = false;
                 x.BetPrice = null;
                 x.BetHidden = false;
                 x.PassOnBet = false;

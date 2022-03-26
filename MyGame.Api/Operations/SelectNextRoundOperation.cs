@@ -20,6 +20,15 @@ namespace MyGame.Api.Operations
             var currentRound = session.Rounds[session.CurrentRound - 1];
             if (currentRound.IsFinal) return;
 
+            session.Players.ForEach(x =>
+            {
+                x.BetPrice = null;
+                x.IsFullSend = false;
+                x.MustFullSend = false;
+                x.MustMakeABet = false;
+                x.PassOnBet = false;
+            });
+
             session.CurrentQuestion = null;
             session.UserAnsweringQuestion = null;
             session.UserMakingABet = null;

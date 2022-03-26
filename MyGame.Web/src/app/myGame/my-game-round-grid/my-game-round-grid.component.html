@@ -9,7 +9,7 @@
       <div class="my-game-round-cell my-game-round-cell-question"
         [ngClass]="{ 'my-game-round-active-cell': question.id && !question.isComplete && canSelectQuestions }"
         *ngFor="let question of theme.questions; trackBy: trackById"
-        (click)="canSelectQuestions ? selectQuestion(question.id) : null">
+        (click)="canSelectQuestions && !question.isComplete ? selectQuestion(question.id) : null">
         <span *ngIf="!question.isComplete">{{question.price}}</span>
       </div>
     </ng-container>

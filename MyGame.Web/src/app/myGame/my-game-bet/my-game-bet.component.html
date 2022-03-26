@@ -1,7 +1,7 @@
 <div class="modal-header">
   <h4 class="modal-title pull-left">Make a Bet</h4>
 </div>
-<div class="modal-body">
+<div class="modal-body" *ngIf="!mustFullSend">
   <form [formGroup]="betForm">
     <fieldset class="mb-3">
       <button type="button" class="btn btn-primary" (click)="isRangeInput = !isRangeInput">
@@ -34,6 +34,6 @@
 </div>
 <div class="modal-footer">
   <button type="button" class="btn btn-primary" (click)="fullSend()" [disabled]="betForm.invalid || isPaused">Full Send</button>
-  <button type="button" class="btn btn-primary" (click)="submitBet()" [disabled]="betForm.invalid || isPaused">Bet</button>
+  <button type="button" class="btn btn-primary" (click)="submitBet()" *ngIf="!mustFullSend" [disabled]="betForm.invalid || isPaused">Bet</button>
   <button type="button" class="btn btn-primary" (click)="passOnBet()" [disabled]="mustMakeABet || isPaused">Pass</button>
 </div>

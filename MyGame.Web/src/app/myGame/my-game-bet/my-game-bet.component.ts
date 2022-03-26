@@ -15,6 +15,7 @@ export class MyGameBetComponent implements OnInit {
   minValue!: number;
   maxValue!: number;
   mustMakeABet!: boolean;
+  mustFullSend!: boolean;
   isPaused!: boolean;
   pauseObservable!: Observable<boolean>;
   isRangeInput: boolean = true;

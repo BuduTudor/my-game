@@ -13,6 +13,7 @@
         public bool IsSecretQuestion { get; set; }
         public string? SecretQuestionTheme { get; set; }
         public bool IsAuction { get; set; }
+        public bool MustFullSend { get; set; }
         public bool IsSponsored { get; set; }
         public string? Comments { get; set; }
     }

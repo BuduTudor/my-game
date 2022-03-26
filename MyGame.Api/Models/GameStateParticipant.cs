@@ -10,6 +10,8 @@
         public int? BetPrice { get; set; }
         public bool BetHidden { get; set; }
         public bool IsFullSend { get; set; }
+        public bool PassOnBet { get; set; }
+        public bool MustFullSend { get; set; }
         public bool MustMakeABet { get; set; }
         public string? Answer { get; set; } = string.Empty;
     }

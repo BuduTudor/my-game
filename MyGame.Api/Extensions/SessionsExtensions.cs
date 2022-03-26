@@ -70,6 +70,8 @@ namespace MyGame.Api.Extensions
                     IsReady = x.IsReady,
                     CurrentScore = x.CurrentScore,
                     IsFullSend = x.IsFullSend,
+                    PassOnBet = x.PassOnBet,
+                    MustFullSend = x.MustFullSend,
                     BetPrice = !round.IsFinal ? x.BetPrice : x.FinalRoundBet,
                     BetHidden = x.BetHidden,
                     MustMakeABet = x.MustMakeABet,
