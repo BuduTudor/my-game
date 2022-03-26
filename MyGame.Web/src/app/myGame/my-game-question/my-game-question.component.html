@@ -3,7 +3,7 @@
     {{state.currentQuestion.themeName}} ({{state.currentQuestion.price}}) {{state.currentQuestion.comments}}
   </div>
   <div class="question-content">
-    <div *ngIf="!!state.userSelectingPlayer || state.userMakingABet; else elseBlock">
+    <div class="question-content-message" *ngIf="!!state.userSelectingPlayer || state.userMakingABet; else elseBlock">
       {{!!state.userSelectingPlayer ? 'Cat in a box' : 'Betting Time'}}
     </div>
     <ng-template #elseBlock>
