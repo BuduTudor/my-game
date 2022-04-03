@@ -32,6 +32,7 @@
         public Guid? UserRemovingTheme { get; set; }
         public bool BettingOnFinalRound { get; set; }
         public bool AnsweringFinalRound { get; set; }
+        public bool DisplayingSelectedQuestion { get; set; }
         public Guid? UserAwaitingFinaleDecision { get; set; }
         public bool IsFinalRound => Rounds[CurrentRound - 1].IsFinal;
 

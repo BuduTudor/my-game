@@ -6,7 +6,7 @@ import { environment } from 'src/environments/environment';
 import { AuthenticationService } from 'src/app/authentication/authentication.service';
 import { MyGameState } from '../models/my-game-state';
 import { MyGameParticipantAvatar } from '../models/my-game-participant-avatar';
-import { Subscription, fromEvent, BehaviorSubject } from 'rxjs';
+import { Subscription, fromEvent, BehaviorSubject, Subject } from 'rxjs';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { MyGameBetComponent } from '../my-game-bet/my-game-bet.component';
 import { MyGameFinalRoundAnswerComponent } from '../my-game-final-round-answer/my-game-final-round-answer.component';
@@ -28,6 +28,7 @@ export class MyGameSessionComponent implements OnInit, OnDestroy {
   finalRoundBetModal?: BsModalRef | null;
   finalRoundAnswerModal?: BsModalRef | null;
   pauseSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
+  selectedQuestionSubject: Subject<string> = new Subject<string>();
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -141,6 +142,9 @@ export class MyGameSessionComponent implements OnInit, OnDestroy {
       this.handleFinalRoundBetModal();
       this.handleFinalRoundAnswerModal();
     });
+    this.hubConnection.on('QuestionSelected', value => {
+      this.selectedQuestionSubject.next(value);
+    })
     await this.hubConnection.send('JoinSession', this.sessionId);
   }
 

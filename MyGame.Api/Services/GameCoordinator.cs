@@ -28,6 +28,7 @@ namespace MyGame.Api.Services
             new DisplaySponsoredQuestionAction(),
             new UserSelectingPlayerAction(),
             new SelectNextQuestionAction(),
+            new SendCurrentQuestionAction(),
             new NextQuestionTransitionAction(),
             new RemoveRandomFinaleThemeAction(),
             new StartCollectingFinaleAnswersAction(),
@@ -167,6 +168,11 @@ namespace MyGame.Api.Services
             await SendMessageToSession(sessionId, "Avatars", avatars);
         }
 
+        public async Task SendMessageToSession(Guid sessionId, string methodName, object value)
+        {
+            await _sessionHub.Clients.Groups(sessionId.ToString()).SendAsync(methodName, value);
+        }
+
         public async Task ExecuteGameLogicAsync()
         {
             var availableSessions = _gameSessions.Values.Where(x => x != null).ToList();
@@ -230,11 +236,6 @@ namespace MyGame.Api.Services
             entity.FinishedOn = session.FinishedOn;
             entity.SessionJson = JsonConvert.SerializeObject(session);
             await _myGameContext.SaveChangesAsync();
-        }
-
-        private async Task SendMessageToSession(Guid sessionId, string methodName, object value)
-        {
-            await _sessionHub.Clients.Groups(sessionId.ToString()).SendAsync(methodName, value);
         }
     }
 }

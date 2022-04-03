@@ -2,7 +2,7 @@
   <app-my-game-sidebar [state]="state" [avatars]="avatars"></app-my-game-sidebar>
   <div class="my-game-main-grid-view">
     <div class="my-game-main-grid-view-content" *ngIf="!state.isFinished">
-      <app-my-game-round-grid *ngIf="questionGridCanBeDisplayed" [state]="state">
+      <app-my-game-round-grid *ngIf="questionGridCanBeDisplayed" [state]="state" [selectedQuestionObservable]="selectedQuestionSubject">
       </app-my-game-round-grid>
       <app-my-game-message *ngIf="messageCanBeDisplayed" [state]="state">
       </app-my-game-message>

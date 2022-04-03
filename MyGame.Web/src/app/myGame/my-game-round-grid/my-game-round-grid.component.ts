@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Observable, Subscription } from 'rxjs';
 import { AuthenticationService } from 'src/app/authentication/authentication.service';
 import { MyGameState, MyGameStateRoundTheme, MyGameStateRoundThemeQuestion } from '../models/my-game-state';
 import { MyGameService } from '../my-game.service';
@@ -8,10 +9,15 @@ import { MyGameService } from '../my-game.service';
   templateUrl: './my-game-round-grid.component.html',
   styleUrls: ['./my-game-round-grid.component.scss']
 })
-export class MyGameRoundGridComponent implements OnInit {
+export class MyGameRoundGridComponent implements OnInit, OnDestroy {
   @Input() state!: MyGameState;
+  @Input() selectedQuestionObservable!: Observable<string>;
+
+  selectedQuestion: string = '';
 
   userId: string = '';
+
+  private subscription: Subscription | null = null;
 
   constructor(
     private authenticationService: AuthenticationService,
@@ -20,6 +26,13 @@ export class MyGameRoundGridComponent implements OnInit {
 
   ngOnInit(): void {
     this.userId = this.authenticationService.getUserId();
+    this.subscription = this.selectedQuestionObservable.subscribe(x => {
+      this.selectedQuestion = x;
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.subscription?.unsubscribe();
   }
 
   trackById(index: number, item: MyGameStateRoundThemeQuestion | MyGameStateRoundTheme) {

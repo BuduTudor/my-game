@@ -29,47 +29,10 @@ namespace MyGame.Api.Operations
             session.UserSelectingQuestion = null;
             session.LastQuestionSelectedBy = UserId;
             session.WrongAnswers.Clear();
+            session.Timer = new GameSessionTimer(2);
+            session.DisplayingSelectedQuestion = true;
 
-            var extraTime = session.CurrentQuestion.QuestionParts.Select(x => x.Length ?? 0).Sum();
-
-            if (question.IsSecretQuestion && session.Players.Where(x => x.Id != UserId && !x.IsDisconnected).Count() >= 1)
-            {
-                session.Timer = new GameSessionTimer(session.Rules.TimeToGiveSecretQuestionAway);
-                session.UserSelectingPlayer = UserId;
-            }
-            else if (question.IsAuction)
-            {
-                session.Timer = new GameSessionTimer(session.Rules.TimeToMakeABet);
-                session.UserMakingABet = UserId;
-                session.CurrentQuestion.NextBetPrice = session.CurrentQuestion.Price;
-                var player = session.Players.First(x => x.Id == UserId);
-                player.MustMakeABet = true;
-            }
-            else if (question.IsSponsored)
-            {
-                session.DisplayingSponsoredMessage = true;
-                session.Timer = new GameSessionTimer(3);
-                session.UserAnsweringQuestion = UserId;
-            }
-            else
-            {
-                session.Timer = new GameSessionTimer(session.Rules.TimeToAnswerQuestion + extraTime);
-            }
-
-            session.RequiresSave = true;
-
-            await coordinator.SendPartialUpdateAsync(session.Id, (state) => new
-            {
-                state.Timer,
-                state.CurrentQuestion,
-                state.UserSelectingQuestion,
-                state.UserSelectingPlayer,
-                state.UserMakingABet,
-                state.Players,
-                state.BetPrice,
-                state.UserAnsweringQuestion,
-                state.DisplayingSponsoredMessage
-            });
+            await coordinator.SendMessageToSession(session.Id, "QuestionSelected", QuestionId);
         }
     }
 }

@@ -39,3 +39,17 @@
 .my-game-round-active-cell:hover {
   background: linear-gradient(#69A1F6, #20308E);
 }
+
+.my-game-selected-cell {
+  animation-name: selectedQuestion;
+  animation-duration: 1000ms;
+  animation-iteration-count: 2;
+  animation-direction: alternate-reverse;
+  background: #69A1F6;
+  animation-timing-function: ease-in-out;
+}
+
+@keyframes selectedQuestion {
+  0% { background: #20308E; }
+  100% { background: #69A1F6; }
+}

@@ -54,7 +54,7 @@ namespace MyGame.Api.Operations
                 .Where(x => !x.PassOnBet)
                 .Where(x => x.CurrentScore >= session.CurrentQuestion.NextBetPrice)
                 .ToList();
-            if (!usersWhoCanMakeABet.Any() || !usersWhoCanMakeABet.Any(x => x.Id != Command.UserId))
+            if (!usersWhoCanMakeABet.Any() || (usersWhoCanMakeABet.Count == 1 && session.Players.Where(x => x.Id != usersWhoCanMakeABet[0].Id).All(x => x.PassOnBet || x.BetPrice < usersWhoCanMakeABet[0].BetPrice)))
             {
                 var maxBet = session.Players.Where(x => !x.IsDisconnected && x.BetPrice != null).Max(x => x.BetPrice);
                 var playerWithTheBiggestBet = session.Players.First(x => x.BetPrice == maxBet);

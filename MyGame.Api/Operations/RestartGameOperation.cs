@@ -49,7 +49,7 @@ namespace MyGame.Api.Operations
             });
             session.Players.ForEach(x =>
             {
-                x.CurrentScore = 0;
+                x.CurrentScore = 4000;
                 x.IsReady = false;
                 x.IsFullSend = false;
                 x.MustFullSend = false;
