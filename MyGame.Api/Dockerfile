@@ -19,6 +19,8 @@ RUN dotnet publish "MyGame.Api.csproj" -c Release -o /app/publish
 
 FROM base AS final
 
+COPY ./ffprobe /usr/bin
+
 WORKDIR /app
 COPY --from=publish /app/publish .
 

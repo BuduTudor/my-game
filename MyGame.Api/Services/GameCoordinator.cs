@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using MyGame.Api.Actions;
 using MyGame.Api.Commands;
 using MyGame.Api.DataAccess;
@@ -9,7 +8,6 @@ using MyGame.Api.Extensions;
 using MyGame.Api.Hubs;
 using MyGame.Api.Models;
 using MyGame.Api.Operations;
-using MyGame.Api.Options;
 using Newtonsoft.Json;
 using System.Collections.Concurrent;
 
@@ -19,8 +17,8 @@ namespace MyGame.Api.Services
     {
         private readonly MyGameContext _myGameContext;
         private readonly IHubContext<SessionHub> _sessionHub;
+        private readonly IGameRoundCreator _gameRoundCreator;
         private readonly ILogger<GameCoordinator> _logger;
-        private readonly StorageOptions _storageOptions;
         private static readonly ConcurrentDictionary<Guid, GameSession> _gameSessions = new ConcurrentDictionary<Guid, GameSession>();
         private readonly List<IGameAction> _actions = new List<IGameAction>
         {
@@ -40,12 +38,12 @@ namespace MyGame.Api.Services
             new SubmitAnswerCorrectnessAction()
         };
 
-        public GameCoordinator(MyGameContext myGameContext, IHubContext<SessionHub> sessionHub, ILogger<GameCoordinator> logger, IOptions<StorageOptions> storageOptions = null)
+        public GameCoordinator(MyGameContext myGameContext, IHubContext<SessionHub> sessionHub, IGameRoundCreator gameRoundCreator, ILogger<GameCoordinator> logger)
         {
             _myGameContext = myGameContext;
             _sessionHub = sessionHub;
+            _gameRoundCreator = gameRoundCreator;
             _logger = logger;
-            _storageOptions = storageOptions?.Value ?? new StorageOptions();
         }
 
         public async Task<Guid> CreateGameAsync(CreateGameSessionCommand command)
@@ -71,7 +69,7 @@ namespace MyGame.Api.Services
                     IsDisconnected = false,
                     IsReady = false
                 },
-                Rounds = package.Package.Rounds.Round.Select((x, i) => x.ToGameSessionRound(i, _storageOptions.Path, package.Id)).ToList(),
+                Rounds = package.Package.Rounds.Round.Select((x, i) => _gameRoundCreator.Create(x, i, package.Id)).ToList(),
                 CurrentQuestion = null,
                 Rules = showman.ToGameSessionRules()
             };

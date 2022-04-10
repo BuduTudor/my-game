@@ -91,6 +91,7 @@ builder.Host.ConfigureContainer<ContainerBuilder>(builder =>
     builder.RegisterType<AuthenticationService>().As<IAuthenticationService>();
     builder.RegisterType<PackageImporter>().As<IPackageImporter>();
     builder.RegisterType<GameCoordinator>().As<IGameCoordinator>();
+    builder.RegisterType<GameRoundCreator>().As<IGameRoundCreator>();
 });
 
 var app = builder.Build();
