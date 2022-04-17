@@ -1,14 +1,15 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Ionic.Zip;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using MyGame.Api.DataAccess;
 using MyGame.Api.Entities;
 using MyGame.Api.Exceptions;
-using MyGame.Api.Extensions;
 using MyGame.Api.Models;
 using MyGame.Api.Options;
 using Newtonsoft.Json;
-using System.IO.Compression;
 using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Serialization;
 
@@ -18,11 +19,13 @@ namespace MyGame.Api.Services
     {
         private readonly SHA256 _sha256 = SHA256.Create();
         private readonly MyGameContext _myGameContext;
+        private readonly ILogger<PackageImporter> _logger;
         private readonly StorageOptions _storageOptions;
 
-        public PackageImporter(MyGameContext myGameContext, IOptions<StorageOptions> options = null)
+        public PackageImporter(MyGameContext myGameContext, ILogger<PackageImporter> logger, IOptions<StorageOptions> options = null)
         {
             _myGameContext = myGameContext;
+            _logger = logger;
             _storageOptions = options?.Value ?? new StorageOptions();
         }
 
@@ -41,32 +44,48 @@ namespace MyGame.Api.Services
             var id = Guid.NewGuid();
             var folderPath = Path.Combine(_storageOptions.Path, id.ToString());
 
-            ZipFile.ExtractToDirectory(archivePath, folderPath);
+            using var zipFile = ZipFile.Read(archivePath);
+            var files = zipFile.ToList();
+
+            var contentFile = files.First(x => x.FileName == "content.xml");
+            contentFile.Extract(folderPath);
+
+            var contentXmlPath = Path.Combine(folderPath, "content.xml");
+            var content = new StringBuilder(File.ReadAllText(contentXmlPath));
+
+            var regex = new Regex(@"(Images|Video|Audio)/(.*)");
+
+            foreach (var zip in files)
+            {
+                try
+                {
+                    if (!zip.FileName.StartsWith("Images") && !zip.FileName.StartsWith("Video") && !zip.FileName.StartsWith("Audio")) continue;
+
+                    var matches = regex.Match(zip.FileName);
+                    var prefix = matches.Groups[1].Value;
+                    var fileName = matches.Groups[2].Value;
+                    var newFileName = $"{Guid.NewGuid()}{Path.GetExtension(fileName)}";
+
+                    content.Replace($"@{Uri.UnescapeDataString(fileName)}", newFileName);
+                    zip.FileName = $"{prefix}/{newFileName}";
+                    zip.Extract(folderPath);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Could not process file {0}", zip.FileName);
+                }
+            }
+
+            File.WriteAllText(contentXmlPath, content.ToString());
 
             var serializer = new XmlSerializer(typeof(Package));
 
-            using var xmlReader = new XmlTextReader(Path.Combine(folderPath, "content.xml"))
+            using var xmlReader = new XmlTextReader(contentXmlPath)
             {
                 Namespaces = false
             };
 
             var package = (Package)serializer.Deserialize(xmlReader);
-
-            foreach (var round in package.Rounds.Round)
-            {
-                foreach (var theme in round.Themes.Theme)
-                {
-                    foreach (var question in theme.Questions.Question)
-                    {
-                        if (question.Scenario == null) continue;
-
-                        foreach (var atom in question.Scenario.Atom)
-                        {
-                            MoveFile(atom, folderPath);
-                        }
-                    }
-                }
-            }
 
             var entity = new PackageEntity
             {
@@ -87,42 +106,13 @@ namespace MyGame.Api.Services
         {
             using var stream = File.OpenRead(path);
 
-            var hash = new System.Text.StringBuilder();
+            var hash = new StringBuilder();
             foreach (byte hashByte in _sha256.ComputeHash(stream))
             {
                 hash.Append(hashByte.ToString("x2"));
             }
 
             return hash.ToString();
-        }
-
-        private void MoveFile(PackageRoundThemeQuestionAtom? atom, string folderPath)
-        {
-            if (atom == null) return;
-
-            var mediaType = atom.ToMediaType();
-            if (mediaType == QuestionMediaType.Text || mediaType == QuestionMediaType.Marker || mediaType == QuestionMediaType.Say) return;
-
-            var folder = mediaType.ToFolder();
-
-            var previousName = Uri.EscapeUriString(atom.Text.Substring(1));
-            var newName = $"{Guid.NewGuid()}{Path.GetExtension(previousName)}";
-            MoveFile(folderPath, folder, previousName, newName);
-            atom.Text = newName;
-        }
-
-        private void MoveFile(string storagePath, string folder, string previousFileName, string currentFileName)
-        {
-            try
-            {
-                File.Move(
-                    Path.Combine(storagePath, folder, previousFileName),
-                    Path.Combine(storagePath, folder, currentFileName));
-            }
-            catch (Exception)
-            {
-                return;
-            }
         }
     }
 }

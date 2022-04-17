@@ -3,7 +3,6 @@ export interface MyGameState {
   showman: MyGameStateParticipant;
   round: MyGameStateRound;
   players: MyGameStateParticipant[];
-  wrongAnswers: string[];
   maximumNumberOfPlayers: number;
   currentRound: number;
   totalRounds: number;

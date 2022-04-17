@@ -78,6 +78,7 @@ namespace MyGame.Api.Operations
             session.UserSelectingQuestion = session.LastQuestionSelectedBy;
             session.Timer = new GameSessionTimer(5 + (session.CurrentQuestion?.AnswerParts.Select(x => x.Length).Sum() ?? 0));
             session.DisplayingCorrectAnswer = true;
+            session.WrongAnswers.Clear();
             session.RequiresSave = true;
 
             await coordinator.SendPartialUpdateAsync(session.Id, (state) => new
@@ -122,8 +123,7 @@ namespace MyGame.Api.Operations
                 state.UserSelectingQuestion,
                 state.UserAnsweringQuestion,
                 state.Round,
-                state.DisplayingCorrectAnswer,
-                state.WrongAnswers
+                state.DisplayingCorrectAnswer
             });
         }
     }

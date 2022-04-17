@@ -22,6 +22,7 @@ namespace MyGame.Api.Operations
                 session.PausedAt != null ||
                 session.UserAnsweringQuestion != null ||
                 session.UserMakingABet != null ||
+                session.IsFinalRound ||
                 session.WrongAnswers.Any(x => x == UserId)) return;
 
             lock (_mutex)

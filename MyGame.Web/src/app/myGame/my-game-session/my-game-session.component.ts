@@ -90,8 +90,7 @@ export class MyGameSessionComponent implements OnInit, OnDestroy {
       this.state.userAnsweringQuestion == null &&
       this.state.userMakingABet == null &&
       !this.state.isPaused &&
-      !this.state.displayingCorrectAnswer &&
-      !this.state.wrongAnswers.some(x => x === this.userId)
+      !this.state.displayingCorrectAnswer
     ) {
       this.myGameService.answerQuestion(this.sessionId).subscribe(() => {});
     }

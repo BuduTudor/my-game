@@ -35,7 +35,7 @@ namespace MyGame.Api.Operations
             if (availableThemes.Count == 1)
             {
                 session.UserRemovingTheme = null;
-                session.CurrentQuestion = theme.Questions[0].ToCurrentQuestion(theme, UserId);
+                session.CurrentQuestion = availableThemes[0].Questions[0].ToCurrentQuestion(availableThemes[0], UserId);
                 session.Timer = new GameSessionTimer(session.Rules.TimeToMakeABet);
                 session.BettingOnFinalRound = true;
             }

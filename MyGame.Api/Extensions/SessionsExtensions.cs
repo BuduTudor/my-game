@@ -77,7 +77,6 @@ namespace MyGame.Api.Extensions
                     MustMakeABet = x.MustMakeABet,
                     Answer = x.FinalRoundAnswer
                 }).ToList(),
-                WrongAnswers = session.WrongAnswers.ToList(),
                 MaximumNumberOfPlayers = session.MaximumNumberOfPlayers,
                 CurrentQuestion = session.CurrentQuestion != null
                     ? new GameStateQuestionContent

@@ -64,7 +64,7 @@ namespace MyGame.Api.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError("Could not import a new package", ex);
+                _logger.LogError(ex, "Could not import a new package");
                 return StatusCode(StatusCodes.Status500InternalServerError);
             }
             finally
