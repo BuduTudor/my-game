@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MyGameCreateSessionCommand } from '../models/my-game-create-session-command';
 import { MyGameService } from '../my-game.service';
@@ -11,12 +11,12 @@ import { MyGameService } from '../my-game.service';
 })
 export class MyGameSessionCreateComponent implements OnInit {
   private packageId!: string;
-  sessionForm!: FormGroup;
+  sessionForm!: UntypedFormGroup;
   processingInProgress: boolean = false;
 
   constructor(
     private activatedRoute: ActivatedRoute,
-    private formBuilder: FormBuilder,
+    private formBuilder: UntypedFormBuilder,
     private myGameService: MyGameService,
     private router: Router
   ) { }

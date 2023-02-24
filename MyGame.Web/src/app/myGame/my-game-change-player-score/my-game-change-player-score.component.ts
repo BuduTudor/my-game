@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { MyGameService } from '../my-game.service';
 
@@ -9,7 +9,7 @@ import { MyGameService } from '../my-game.service';
   styleUrls: ['./my-game-change-player-score.component.scss']
 })
 export class MyGameChangePlayerScoreComponent implements OnInit {
-  scoreForm!: FormGroup;
+  scoreForm!: UntypedFormGroup;
   sessionId!: string;
   playerName!: string;
   playerScore!: number;
@@ -17,7 +17,7 @@ export class MyGameChangePlayerScoreComponent implements OnInit {
 
   constructor(
     public bsModalRef: BsModalRef,
-    private formBuilder: FormBuilder,
+    private formBuilder: UntypedFormBuilder,
     private myGameService: MyGameService
   ) { }
 

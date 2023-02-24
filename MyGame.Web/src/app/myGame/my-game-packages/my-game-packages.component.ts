@@ -1,6 +1,6 @@
 import { HttpErrorResponse, HttpEvent, HttpEventType } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { MyGamePackageListInfo } from '../models/my-game-package-list-info';
 import { MyGameService } from '../my-game.service';
 
@@ -10,7 +10,7 @@ import { MyGameService } from '../my-game.service';
   styleUrls: ['./my-game-packages.component.scss']
 })
 export class MyGamePackagesComponent implements OnInit {
-  packageForm!: FormGroup;
+  packageForm!: UntypedFormGroup;
   uploadError!: string;
   packages: MyGamePackageListInfo[] = [];
 
@@ -22,7 +22,7 @@ export class MyGamePackagesComponent implements OnInit {
 
   constructor(
     private myGameService: MyGameService,
-    private formBuilder: FormBuilder
+    private formBuilder: UntypedFormBuilder
   ) { }
 
   ngOnInit(): void {

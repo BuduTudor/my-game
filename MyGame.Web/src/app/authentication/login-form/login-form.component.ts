@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { AuthenticationService } from '../authentication.service';
 
 @Component({
@@ -10,10 +10,10 @@ import { AuthenticationService } from '../authentication.service';
 export class LoginFormComponent implements OnInit {
   isLoggingIn: boolean = false;
   loginError: string = '';
-  loginForm: FormGroup;
+  loginForm: UntypedFormGroup;
 
   constructor(
-    private formBuilder: FormBuilder,
+    private formBuilder: UntypedFormBuilder,
     private authenticationService: AuthenticationService
   ) {
     this.loginForm = this.formBuilder.group({

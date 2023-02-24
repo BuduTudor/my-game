@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { Profile } from '../models/profile';
 import { ProfileService } from '../profile.service';
@@ -11,12 +11,12 @@ import { ProfileService } from '../profile.service';
 })
 export class ProfileComponent implements OnInit {
   profile!: Profile | null;
-  profileForm!: FormGroup;
+  profileForm!: UntypedFormGroup;
   sizeTooLarge: boolean = false;
 
   constructor(
     private activatedRoute: ActivatedRoute,
-    private formBuilder: FormBuilder,
+    private formBuilder: UntypedFormBuilder,
     private profileService: ProfileService
   ) { }
 

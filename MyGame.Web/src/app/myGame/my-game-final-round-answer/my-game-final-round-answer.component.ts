@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Observable } from 'rxjs';
 import { MyGameService } from '../my-game.service';
@@ -10,14 +10,14 @@ import { MyGameService } from '../my-game.service';
   styleUrls: ['./my-game-final-round-answer.component.scss']
 })
 export class MyGameFinalRoundAnswerComponent implements OnInit {
-  answerForm!: FormGroup;
+  answerForm!: UntypedFormGroup;
   sessionId!: string;
   isPaused!: boolean;
   pauseObservable!: Observable<boolean>;
 
   constructor(
     public bsModalRef: BsModalRef,
-    private formBuilder: FormBuilder,
+    private formBuilder: UntypedFormBuilder,
     private myGameService: MyGameService
   ) {}
 
