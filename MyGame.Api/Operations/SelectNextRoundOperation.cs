@@ -1,4 +1,5 @@
 ﻿using MyGame.Api.DataAccess;
+using MyGame.Api.Extensions;
 using MyGame.Api.Models;
 using MyGame.Api.Services;
 
@@ -42,7 +43,8 @@ namespace MyGame.Api.Operations
             session.CurrentRound = session.CurrentRound + 1;
 
             var round = session.Rounds[session.CurrentRound - 1];
-            if (round.IsFinal)
+            var availableThemes = round.Themes.Where(x => !x.IsRemoved).ToList();
+            if (round.IsFinal && availableThemes.Count > 1)
             {
                 var players = session.Players.Where(x => x.CurrentScore > 0 && !x.IsDisconnected).OrderBy(x => x.CurrentScore).ToList();
                 if (!players.Any())
@@ -59,6 +61,13 @@ namespace MyGame.Api.Operations
                 {
                     session.FinishedOn = DateTime.UtcNow;
                 }
+            }
+            else if (round.IsFinal && availableThemes.Count == 1)
+            {
+                session.UserRemovingTheme = null;
+                session.CurrentQuestion = availableThemes[0].Questions[0].ToCurrentQuestion(availableThemes[0], UserId);
+                session.Timer = new GameSessionTimer(session.Rules.TimeToMakeABet);
+                session.BettingOnFinalRound = true;
             }
             else
             {

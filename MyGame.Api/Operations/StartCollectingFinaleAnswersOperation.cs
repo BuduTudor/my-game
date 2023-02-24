@@ -11,7 +11,8 @@ namespace MyGame.Api.Operations
             session.BettingOnFinalRound = false;
             session.AnsweringFinalRound = true;
             session.UserRemovingTheme = null;
-            session.Timer = new GameSessionTimer(session.Rules.TimeToThinkOnFinalQuestion);
+            var extraTime = session.CurrentQuestion.QuestionParts.Select(x => x.Length ?? 0).Sum();
+            session.Timer = new GameSessionTimer(session.Rules.TimeToThinkOnFinalQuestion + extraTime);
             session.RequiresSave = true;
 
             await coordinator.SendPartialUpdateAsync(session.Id, (state) => new

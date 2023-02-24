@@ -20,6 +20,7 @@ builder.Services.AddControllers()
     .AddFluentValidation();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddResponseCompression();
 builder.Services.AddSwaggerGen();
 builder.Services.AddCors(options =>
 {
@@ -32,10 +33,11 @@ builder.Services.AddCors(options =>
                 .SetIsOriginAllowed(origin => true)
                 .AllowCredentials());
 });
+
 builder.Services.AddSignalR();
 
-
 var connectionString = builder.Configuration.GetConnectionString("Database");
+
 builder.Services.AddDbContext<MyGameContext>(options => options.UseNpgsql(connectionString));
 
 var storageOptionsSection = builder.Configuration.GetSection("StorageOptions");
@@ -125,9 +127,14 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseResponseCompression();
+
 app.UseRouting();
 app.UseCors("Any");
 
+app.UseDefaultFiles();
+
+app.UseStaticFiles();
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(storageOptions.Path),
