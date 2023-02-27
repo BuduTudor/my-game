@@ -7,19 +7,22 @@ namespace MyGame.Api.Extensions
     {
         public static SessionListInfo ToSessionListInfo(this SessionEntity session, Guid userId)
         {
-            var gameSession = session.Session;
-
             return new SessionListInfo
             {
                 Id = session.Id,
+                Name = session.Name,
                 CreatedOn = session.CreatedOn,
                 FinishedOn = session.FinishedOn,
-                Name = session.Name,
+                MaximumNumberOfPlayers = session.MaximumNumberOfPlayers,
+                CurrentRound = session.CurrentRound,
+                TotalRounds = session.TotalRounds,
+                Showman = session.Showman.DisplayName,
+                Players = session.Players.Select(x => x.DisplayName).ToList(),
                 CanJoin = session.FinishedOn == null &&
                     (
-                        gameSession.Showman.Id == userId ||
-                        gameSession.Players.Count < gameSession.MaximumNumberOfPlayers ||
-                        gameSession.Players.Any(x => x.Id == userId)
+                        session.ShowmanId == userId ||
+                        session.Players.Count < session.MaximumNumberOfPlayers ||
+                        session.Players.Any(x => x.Id == userId)
                     )
             };
         }

@@ -42,7 +42,12 @@ namespace MyGame.Api.Controllers
             var userId = User.GetId();
             if (userId == null) return Unauthorized();
 
-            var baseQuery = _myGameContext.Sessions.AsNoTracking().OrderByDescending(x => x.CreatedOn);
+            var baseQuery = _myGameContext
+                .Sessions
+                .AsNoTracking()
+                .Include(x => x.Players)
+                .Include(x => x.Showman)
+                .OrderByDescending(x => x.CreatedOn);
             var totalItemsCount = await baseQuery.CountAsync();
 
             var lastPossiblePage = totalItemsCount / pageSize;

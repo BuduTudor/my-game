@@ -1,0 +1,79 @@
+import { HttpErrorResponse, HttpEvent, HttpEventType } from '@angular/common/http';
+import { Component, OnInit } from '@angular/core';
+import { NonNullableFormBuilder, FormGroup, Validators, FormControl } from '@angular/forms';
+import { Router } from '@angular/router';
+import { MyGameService } from '../my-game.service';
+
+@Component({
+  selector: 'app-my-game-package-upload',
+  templateUrl: './my-game-package-upload.component.html',
+  styleUrls: ['./my-game-package-upload.component.scss']
+})
+export class MyGamePackageUploadComponent implements OnInit {
+  packageForm!: FormGroup<{
+    packageName: FormControl<string>,
+    file: FormControl<any>
+  }>;
+  uploadError!: string;
+
+  constructor(
+    private myGameService: MyGameService,
+    private formBuilder: NonNullableFormBuilder,
+    private router: Router
+  ) {}
+
+  loadedPercentage: number = 0;
+  uploadInProgress: boolean = false;
+
+  ngOnInit(): void {
+    this.createForm();
+  }
+
+  onFileChange(event: any) {
+    this.packageForm.get('file')?.setValue(event.target.files[0]);
+  }
+
+  handleSubmit() {
+    if (this.packageForm.invalid) return;
+
+    this.uploadError = '';
+    const { packageName, file } = this.packageForm.value;
+
+    this.loadedPercentage = 0;
+    this.uploadInProgress = true;
+    this.myGameService
+      .uploadPackage({ packageName: packageName!, file })
+      .subscribe({
+        next: (event: HttpEvent<any>) => {
+          switch (event.type)
+          {
+            case HttpEventType.UploadProgress:
+              var eventTotal = event.total ? event.total : 0;
+              this.loadedPercentage = Math.round(event.loaded / eventTotal * 100);
+              break;
+            case HttpEventType.Response:
+              this.uploadInProgress = false;
+              this.router.navigate(['/packages/', event.body]);
+              break;
+          }
+        },
+        error: (err: HttpErrorResponse) => {
+          if (err.status === 409) {
+            this.uploadError = err.error.pacckageChecksumConflict
+              ? `A package with the same content was already uploaded (${err.error.packageName})`
+              : (err.error.packageNameConflict ? `A package with the same name already exists` : 'Something happened')
+          } else {
+            this.uploadError = 'Something happened';
+          }
+          this.uploadInProgress = false;
+        }
+      });
+  }
+
+  private createForm() {
+    this.packageForm = this.formBuilder.group({
+      packageName: ['', Validators.required],
+      file: ['', Validators.required]
+    });
+  }
+}

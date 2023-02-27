@@ -1,10 +1,11 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary p-3 mb-3">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark p-3 mb-3">
   <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation" (click)="isCollapsed = !isCollapsed">
     <span class="navbar-toggler-icon"></span>
   </button>
-  <div class="collapse navbar-collapse" id="navbarText" [collapse]="isCollapsed">
-    <ul class="navbar-nav mr-auto">
-      <li><a [routerLink]="['/']" class="nav-link px-2">Home</a></li>
+  <div class="collapse navbar-collapse justify-content-between" id="navbarText" [collapse]="isCollapsed">
+    <a [routerLink]="['/']" class="navbar-brand">SI Game</a>
+    <ul class="navbar-nav">
+      <li><a [routerLink]="['/']" class="nav-link px-2">Active Games</a></li>
       <li><a [routerLink]="['/packages']" class="nav-link px-2">Packages</a></li>
     </ul>
     <ul class="navbar-nav" *ngIf="isLoggedIn">

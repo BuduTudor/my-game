@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using MyGame.Api.DataAccess;
 using MyGame.Api.Exceptions;
 using MyGame.Api.Extensions;
+using MyGame.Api.Models;
 using MyGame.Api.Options;
 using MyGame.Api.Services;
 
@@ -36,6 +37,9 @@ namespace MyGame.Api.Controllers
         [DisableRequestSizeLimit, RequestFormLimits(MultipartBodyLengthLimit = int.MaxValue, ValueLengthLimit = int.MaxValue)]
         public async Task<IActionResult> ImportPackage()
         {
+            var userId = User.GetId();
+            if (userId == null) return Unauthorized();
+
             var filePath = Path.GetTempFileName();
 
             try
@@ -50,7 +54,7 @@ namespace MyGame.Api.Controllers
                     await form.Files[0].CopyToAsync(stream);
                 }
 
-                var package = await _packageImporter.Import(filePath, form["name"]);
+                var package = await _packageImporter.Import(filePath, form["name"], userId.Value);
 
                 return Ok(package.Id);
             }
@@ -79,7 +83,11 @@ namespace MyGame.Api.Controllers
         [HttpGet]
         public async Task<IActionResult> GetPackages([FromQuery] int pageSize = 10, [FromQuery] int page = 1)
         {
-            var baseQuery = _myGameContext.Packages.AsNoTracking().OrderByDescending(x => x.UploadedOn);
+            var baseQuery = _myGameContext
+                .Packages
+                .AsNoTracking()
+                .Include(x => x.UploadedByUser)
+                .OrderByDescending(x => x.UploadedOn);
             var totalItemsCount = await baseQuery.CountAsync();
 
             var lastPossiblePage = totalItemsCount / pageSize;
@@ -91,6 +99,20 @@ namespace MyGame.Api.Controllers
             Response.Headers.Add("X-Pagination", totalItemsCount.ToString());
 
             return Ok(items.Select(x => x.ToPackageListInfo()).ToList());
+        }
+
+        [HttpGet("{packageId}")]
+        public async Task<ActionResult<PackageDetailsInfo>> GetPackageByIdAsync([FromRoute] Guid packageId, CancellationToken cancellationToken)
+        {
+            var package = await _myGameContext.Packages
+                .Include(x => x.UploadedByUser)
+                .FirstOrDefaultAsync(x => x.Id == packageId, cancellationToken);
+            if (package == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(package.ToPackageDetailsInfo());
         }
 
         [HttpDelete("{packageId}")]

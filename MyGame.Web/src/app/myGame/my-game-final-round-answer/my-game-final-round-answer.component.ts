@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { NonNullableFormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Observable } from 'rxjs';
 import { MyGameService } from '../my-game.service';
@@ -10,14 +10,16 @@ import { MyGameService } from '../my-game.service';
   styleUrls: ['./my-game-final-round-answer.component.scss']
 })
 export class MyGameFinalRoundAnswerComponent implements OnInit {
-  answerForm!: UntypedFormGroup;
+  answerForm!: FormGroup<{
+    answer: FormControl<string>
+  }>;
   sessionId!: string;
   isPaused!: boolean;
   pauseObservable!: Observable<boolean>;
 
   constructor(
     public bsModalRef: BsModalRef,
-    private formBuilder: UntypedFormBuilder,
+    private formBuilder: NonNullableFormBuilder,
     private myGameService: MyGameService
   ) {}
 
@@ -32,7 +34,7 @@ export class MyGameFinalRoundAnswerComponent implements OnInit {
 
   submitAnswer() {
     this.myGameService.submitFinaleAnswer(this.sessionId, {
-      answer: this.answerForm.value.answer
+      answer: this.answerForm.value.answer!
     }).subscribe(() => {
       this.bsModalRef.hide();
     });

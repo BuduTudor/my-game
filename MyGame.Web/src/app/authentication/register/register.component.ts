@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { AbstractControl, UntypedFormBuilder, UntypedFormGroup, ValidationErrors, Validators } from '@angular/forms';
+import { AbstractControl, NonNullableFormBuilder, FormGroup, ValidationErrors, Validators, FormControl } from '@angular/forms';
 import { AuthenticationService } from '../authentication.service';
 
 @Component({
@@ -8,10 +8,14 @@ import { AuthenticationService } from '../authentication.service';
   styleUrls: ['./register.component.scss']
 })
 export class RegisterComponent implements OnInit {
-  registerForm: UntypedFormGroup;
+  registerForm: FormGroup<{
+    username: FormControl<string>,
+    password: FormControl<string>,
+    confirmPassword: FormControl<string>,
+  }>;
 
   constructor(
-    private formBuilder: UntypedFormBuilder,
+    private formBuilder: NonNullableFormBuilder,
     private authenticationService: AuthenticationService
   ) {
     this.registerForm = this.formBuilder.group({
@@ -26,9 +30,9 @@ export class RegisterComponent implements OnInit {
 
   handleSubmit() {
     this.authenticationService.register({
-      username: this.registerForm.value.username,
-      password: this.registerForm.value.password,
-      passwordConfirmation: this.registerForm.value.confirmPassword
+      username: this.registerForm.value.username!,
+      password: this.registerForm.value.password!,
+      passwordConfirmation: this.registerForm.value.confirmPassword!
     }).subscribe(x => {
     })
   }

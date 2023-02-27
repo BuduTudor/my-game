@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { NonNullableFormBuilder, FormGroup, Validators, FormControl } from '@angular/forms';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Observable } from 'rxjs';
 import { MyGameService } from '../my-game.service';
@@ -10,7 +10,9 @@ import { MyGameService } from '../my-game.service';
   styleUrls: ['./my-game-bet.component.scss']
 })
 export class MyGameBetComponent implements OnInit {
-  betForm!: UntypedFormGroup;
+  betForm!: FormGroup<{
+    betAmount: FormControl<number>
+  }>;
   sessionId!: string;
   minValue!: number;
   maxValue!: number;
@@ -22,7 +24,7 @@ export class MyGameBetComponent implements OnInit {
 
   constructor(
     public bsModalRef: BsModalRef,
-    private formBuilder: UntypedFormBuilder,
+    private formBuilder: NonNullableFormBuilder,
     private myGameService: MyGameService
   ) {}
 
@@ -48,7 +50,7 @@ export class MyGameBetComponent implements OnInit {
   submitBet(): void {
     this.myGameService.submitBet(this.sessionId, {
       isFullSend: false,
-      amount: this.betForm.value.betAmount,
+      amount: this.betForm.value.betAmount!,
       isPass: false
     }).subscribe(() => {
       this.bsModalRef.hide();

@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
+import { NonNullableFormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { MyGameService } from '../my-game.service';
 
@@ -9,7 +9,9 @@ import { MyGameService } from '../my-game.service';
   styleUrls: ['./my-game-change-player-score.component.scss']
 })
 export class MyGameChangePlayerScoreComponent implements OnInit {
-  scoreForm!: UntypedFormGroup;
+  scoreForm!: FormGroup<{
+    score: FormControl<number>
+  }>;
   sessionId!: string;
   playerName!: string;
   playerScore!: number;
@@ -17,7 +19,7 @@ export class MyGameChangePlayerScoreComponent implements OnInit {
 
   constructor(
     public bsModalRef: BsModalRef,
-    private formBuilder: UntypedFormBuilder,
+    private formBuilder: NonNullableFormBuilder,
     private myGameService: MyGameService
   ) { }
 
@@ -30,7 +32,7 @@ export class MyGameChangePlayerScoreComponent implements OnInit {
   changeScore() {
     this.myGameService.changePlayerScore(this.sessionId, {
       playerId: this.playerId,
-      score: this.scoreForm.get('score')?.value || this.playerScore
+      score: this.scoreForm.value.score || this.playerScore
     }).subscribe(() => {
       this.bsModalRef.hide();
     });

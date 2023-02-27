@@ -13,6 +13,7 @@ import { MyGameChangePlayerScoreCommand } from './models/my-game-change-player-s
 import { MyGameFinaleBetCommand } from './models/my-game-finale-bet-command';
 import { map } from 'rxjs/operators';
 import { MyGamePagination } from './models/my-game-pagination';
+import { MyGamePackageDetailsInfo } from './models/my-game-package-details-info';
 
 @Injectable({
   providedIn: 'root'
@@ -37,6 +38,10 @@ export class MyGameService {
           };
         })
       );
+  }
+
+  getPackage(packageId: string): Observable<MyGamePackageDetailsInfo> {
+    return this.httpClient.get<MyGamePackageDetailsInfo>(`${environment.apiUrl}packages/${packageId}`);
   }
 
   uploadPackage(packageUpload: MyGamePackageUpload) {

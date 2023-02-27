@@ -29,7 +29,7 @@ namespace MyGame.Api.Services
             _storageOptions = options?.Value ?? new StorageOptions();
         }
 
-        public async Task<PackageEntity> Import(string archivePath, string packageName)
+        public async Task<PackageEntity> Import(string archivePath, string packageName, Guid userId)
         {
             var existingPackageByName = await _myGameContext.Packages.FirstOrDefaultAsync(x => x.Name == packageName);
             if (existingPackageByName != null) throw new PackageNameAlreadyExistsException();
@@ -72,7 +72,7 @@ namespace MyGame.Api.Services
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Could not process file {0}", zip.FileName);
+                    _logger.LogError(ex, "Could not process file {fileName}", zip.FileName);
                 }
             }
 
@@ -91,6 +91,7 @@ namespace MyGame.Api.Services
             {
                 Id = id,
                 Name = packageName,
+                UploadedByUserId = userId,
                 UploadedOn = DateTime.UtcNow,
                 Checksum = checksum,
                 PackageJson = JsonConvert.SerializeObject(package)

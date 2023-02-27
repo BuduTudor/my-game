@@ -78,7 +78,16 @@ namespace MyGame.Api.Services
                 Id = session.Id,
                 Name = session.Name,
                 CreatedOn = session.CreatedOn,
-                SessionJson = JsonConvert.SerializeObject(session)
+                MaximumNumberOfPlayers = command.MaximumNumberOfPlayers,
+                CurrentRound = 1,
+                TotalRounds = package.Package.Rounds.Round.Count,
+                ShowmanId = command.ShowmanId,
+                PackageId = command.PackageId,
+                State = new SessionStateEntity
+                {
+                    SessionId = session.Id,
+                    StateJson = JsonConvert.SerializeObject(session)
+                }
             };
 
             await _myGameContext.Sessions.AddAsync(sessionEntity);
@@ -217,10 +226,14 @@ namespace MyGame.Api.Services
         {
             if (!_gameSessions.ContainsKey(sessionId))
             {
-                var session = await _myGameContext.Sessions.FindAsync(sessionId);
+                var session = await _myGameContext
+                    .Sessions
+                    .Include(x => x.State)
+                    .FirstOrDefaultAsync(x => x.Id == sessionId);
+
                 if (session == null) return null;
 
-                _gameSessions.TryAdd(sessionId, session.Session);
+                _gameSessions.TryAdd(sessionId, session.State.State);
             }
 
             return _gameSessions[sessionId];
@@ -228,11 +241,25 @@ namespace MyGame.Api.Services
 
         private async Task SaveSessionAsync(GameSession session)
         {
-            var entity = await _myGameContext.Sessions.FindAsync(session.Id);
+            var entity = await _myGameContext
+                .Sessions
+                .Include(x => x.State)
+                .Include(x => x.Players)
+                .FirstOrDefaultAsync(x => x.Id == session.Id);
             if (entity == null) return;
 
             entity.FinishedOn = session.FinishedOn;
-            entity.SessionJson = JsonConvert.SerializeObject(session);
+            entity.State.StateJson = JsonConvert.SerializeObject(session);
+            foreach (var player in session.Players)
+            {
+                if (!entity.Players.Any(x => x.Id == player.Id))
+                {
+                    var user = await _myGameContext.Users.FindAsync(player.Id);
+                    if (user == null) continue;
+                    entity.Players.Add(user);
+                }
+            }
+            entity.CurrentRound = session.CurrentRound;
             await _myGameContext.SaveChangesAsync();
         }
     }

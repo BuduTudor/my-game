@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { NonNullableFormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { Profile } from '../models/profile';
 import { ProfileService } from '../profile.service';
@@ -11,12 +11,22 @@ import { ProfileService } from '../profile.service';
 })
 export class ProfileComponent implements OnInit {
   profile!: Profile | null;
-  profileForm!: UntypedFormGroup;
+  profileForm!: FormGroup<{
+    nickName: FormControl<string>,
+    avatar: FormControl<string>,
+    timeToChooseQuestionByPlayers: FormControl<number>,
+    timeToAnswerQuestion: FormControl<number>,
+    timeToGiveSecretQuestionAway: FormControl<number>,
+    timeToMakeABet: FormControl<number>,
+    timeToSelectFinalTheme: FormControl<number>,
+    timeToThinkOnFinalQuestion: FormControl<number>,
+    noPenaltyForWrongAnswer: FormControl<boolean>,
+  }>;
   sizeTooLarge: boolean = false;
 
   constructor(
     private activatedRoute: ActivatedRoute,
-    private formBuilder: UntypedFormBuilder,
+    private formBuilder: NonNullableFormBuilder,
     private profileService: ProfileService
   ) { }
 
@@ -28,10 +38,12 @@ export class ProfileComponent implements OnInit {
   }
 
   handleSubmit(): void {
+    const profile = this.getFormValue();
+
     this.profileService
-      .updateProfile(this.profileForm.value)
+      .updateProfile(profile)
       .subscribe(() => {
-        this.profile = this.profileForm.value;
+        this.profile = profile;
         this.createForm();
       });
   }
@@ -47,7 +59,7 @@ export class ProfileComponent implements OnInit {
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = () => {
-      this.profileForm.get('avatar')?.setValue(reader.result);
+      this.profileForm.get('avatar')?.setValue(reader.result?.toString() || '');
       this.profileForm.markAsDirty();
     };
   }
@@ -55,8 +67,30 @@ export class ProfileComponent implements OnInit {
   private createForm() {
     if (this.profile == null) return;
     this.profileForm = this.formBuilder.group({
-      ...this.profile,
-      nickName: [this.profile.nickName, Validators.required]
+      nickName: [this.profile.nickName, Validators.required],
+      avatar: [this.profile.avatar],
+      timeToChooseQuestionByPlayers: [this.profile.timeToChooseQuestionByPlayers],
+      timeToAnswerQuestion: [this.profile.timeToAnswerQuestion],
+      timeToGiveSecretQuestionAway: [this.profile.timeToGiveSecretQuestionAway],
+      timeToMakeABet: [this.profile.timeToMakeABet],
+      timeToSelectFinalTheme: [this.profile.timeToSelectFinalTheme],
+      timeToThinkOnFinalQuestion: [this.profile.timeToThinkOnFinalQuestion],
+      noPenaltyForWrongAnswer: [this.profile.noPenaltyForWrongAnswer],
     });
+  }
+
+  private getFormValue(): Profile {
+    return {
+      id: this.profile?.id || '',
+      nickName: this.profileForm.value.nickName!,
+      avatar: this.profileForm.value.avatar!,
+      timeToChooseQuestionByPlayers: this.profileForm.value.timeToChooseQuestionByPlayers!,
+      timeToAnswerQuestion: this.profileForm.value.timeToAnswerQuestion!,
+      timeToGiveSecretQuestionAway: this.profileForm.value.timeToGiveSecretQuestionAway!,
+      timeToMakeABet: this.profileForm.value.timeToMakeABet!,
+      timeToSelectFinalTheme: this.profileForm.value.timeToSelectFinalTheme!,
+      timeToThinkOnFinalQuestion: this.profileForm.value.timeToThinkOnFinalQuestion!,
+      noPenaltyForWrongAnswer: this.profileForm.value.noPenaltyForWrongAnswer!
+    };
   }
 }

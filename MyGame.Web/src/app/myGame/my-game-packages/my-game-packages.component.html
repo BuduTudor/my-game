@@ -1,57 +1,40 @@
-<h2>Add a new package</h2>
-
-<form name="fileUpload" [formGroup]="packageForm">
-  <div class="form-group" *ngIf="uploadError">
-    <div class="alert alert-danger">
-      {{uploadError}}
+<div class="container-fluid">
+  <div class="row">
+    <div class="col">
+      <a class="btn btn-primary" [routerLink]="['/packages/add']">Upload Package</a>
+    </div>
+    <div class="col">
+      <pagination [totalItems]="totalPackages" [itemsPerPage]="pageSize" (pageChanged)="pageChanged($event)" class="justify-content-end">
+      </pagination>
     </div>
   </div>
+</div>
 
-  <fieldset class="form-group">
-    <label for="packageName">Package Name</label>
-    <input class="form-control"
-      type="text"
-      formControlName="packageName"
-      [class.is-invalid]="packageForm.get('packageName')?.invalid && packageForm.get('packageName')?.touched"/>
-  </fieldset>
-
-  <fieldset class="form-group">
-    <label for="pacakge">Package</label>
-    <input id="package" name="package" class="form-control-file" type="file" (change)="onFileChange($event)" accept=".siq" />
-  </fieldset>
-
-  <fieldset class="form-group">
-    <button class="btn btn-primary" type="button" (click)="handleSubmit()" [disabled]="packageForm.invalid || uploadInProgress">
-      Upload
-    </button>
-  </fieldset>
-</form>
-
-<progressbar [max]="100" [value]="loadedPercentage" *ngIf="uploadInProgress">
-  <span class="text-nowrap">{{loadedPercentage}}</span>
-</progressbar>
-
-<h2>Packages</h2>
-
-<table class="table">
-  <thead>
-    <tr>
-      <th>Name</th>
-      <th>Uploaded On</th>
-      <th class="action-cell">
-      </th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr *ngFor="let pack of packages">
-      <td>{{pack.name}}</td>
-      <td>{{pack.uploadedOn | date:'dd/MM/yyyy'}}</td>
-      <td class="action-cell">
-        <a class="btn btn-primary" [routerLink]="['/sessions/create', pack.id]">Create Session</a>
-        <button *ngIf="false" type="button" class="btn btn-danger" (click)="remove(pack.id)">Delete</button>
-      </td>
-    </tr>
-  </tbody>
-</table>
-<pagination [totalItems]="totalPackages" [itemsPerPage]="pageSize" (pageChanged)="pageChanged($event)">
-</pagination>
+<div class="container-fluid" *ngFor="let package of packages">
+  <div class="card p-3 mb-2">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-5">
+          <div>
+            <b>Name: </b> <a [routerLink]="['/packages/', package.id]">{{package.name}}</a>
+          </div>
+          <div>
+            <b>Uploaded on: </b> {{package.uploadedOn | date:'dd/MM/yyyy'}}
+          </div>
+          <div>
+            <b>Uploaded by: </b> {{package.uploadedBy}}
+          </div>
+        </div>
+        <div class="col-5">
+          <b>Rounds: </b>
+          <div *ngFor="let round of package.rounds">
+            {{round}}
+          </div>
+        </div>
+        <div class="col-2 text-right">
+          <a class="btn btn-primary" [routerLink]="['/sessions/create/', package.id]">New Game</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -4,6 +4,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { PaginationModule } from 'ngx-bootstrap/pagination';
 import { ProgressbarModule } from 'ngx-bootstrap/progressbar';
+import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { MyGamePackagesComponent } from './my-game-packages/my-game-packages.component';
 import { MyGameSessionsComponent } from './my-game-sessions/my-game-sessions.component';
 import { MyGameService } from './my-game.service';
@@ -23,6 +24,8 @@ import { MyGameSidebarComponent } from './my-game-sidebar/my-game-sidebar.compon
 import { MyGamePlayersComponent } from './my-game-players/my-game-players.component';
 import { MyGameChangePlayerScoreComponent } from './my-game-change-player-score/my-game-change-player-score.component';
 import { MyGameFinalRoundBetComponent } from './my-game-final-round-bet/my-game-final-round-bet.component';
+import { MyGamePackageComponent } from './my-game-package/my-game-package.component';
+import { MyGamePackageUploadComponent } from './my-game-package-upload/my-game-package-upload.component';
 
 @NgModule({
   declarations: [
@@ -43,7 +46,9 @@ import { MyGameFinalRoundBetComponent } from './my-game-final-round-bet/my-game-
     MyGameSidebarComponent,
     MyGamePlayersComponent,
     MyGameChangePlayerScoreComponent,
-    MyGameFinalRoundBetComponent
+    MyGameFinalRoundBetComponent,
+    MyGamePackageComponent,
+    MyGamePackageUploadComponent
   ],
   providers: [
     MyGameService,
@@ -53,7 +58,8 @@ import { MyGameFinalRoundBetComponent } from './my-game-final-round-bet/my-game-
     ReactiveFormsModule,
     RouterModule,
     PaginationModule,
-    ProgressbarModule
+    ProgressbarModule,
+    AccordionModule
   ],
 })
 export class MyGameModule { }

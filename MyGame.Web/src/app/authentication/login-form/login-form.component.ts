@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
+import { FormGroup, NonNullableFormBuilder, Validators, FormControl } from '@angular/forms';
 import { AuthenticationService } from '../authentication.service';
 
 @Component({
@@ -10,10 +10,13 @@ import { AuthenticationService } from '../authentication.service';
 export class LoginFormComponent implements OnInit {
   isLoggingIn: boolean = false;
   loginError: string = '';
-  loginForm: UntypedFormGroup;
+  loginForm: FormGroup<{
+    username: FormControl<string>,
+    password: FormControl<string>
+  }>;
 
   constructor(
-    private formBuilder: UntypedFormBuilder,
+    private formBuilder: NonNullableFormBuilder,
     private authenticationService: AuthenticationService
   ) {
     this.loginForm = this.formBuilder.group({
@@ -29,7 +32,7 @@ export class LoginFormComponent implements OnInit {
     this.isLoggingIn = true;
     this.loginError = '';
     try {
-      this.authenticationService.login(this.loginForm.get('username')?.value, this.loginForm.get('password')?.value)
+      this.authenticationService.login(this.loginForm.value.username!, this.loginForm.value.password!)
         .subscribe(x => {
           if (!x.isSuccessful) {
             this.loginError = 'Incorrect Username or Password';
