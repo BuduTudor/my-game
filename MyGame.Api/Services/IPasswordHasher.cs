@@ -1,8 +1,7 @@
-﻿namespace MyGame.Api.Services
+﻿namespace MyGame.Api.Services;
+
+public interface IPasswordHasher
 {
-    public interface IPasswordHasher
-    {
-        string HashPassword(string password);
-        bool ArePasswordsEqual(string hashedPassword, string providedPassword);
-    }
+    string HashPassword(string password);
+    bool ArePasswordsEqual(string hashedPassword, string providedPassword);
 }

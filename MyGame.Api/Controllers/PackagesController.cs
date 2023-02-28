@@ -9,128 +9,129 @@ using MyGame.Api.Models;
 using MyGame.Api.Options;
 using MyGame.Api.Services;
 
-namespace MyGame.Api.Controllers
+namespace MyGame.Api.Controllers;
+
+[Route("api/packages")]
+[ApiController]
+[Authorize]
+public class PackagesController : ControllerBase
 {
-    [Route("api/packages")]
-    [ApiController]
-    [Authorize]
-    public class PackagesController : ControllerBase
+    private readonly ILogger<PackagesController> _logger;
+    private readonly IPackageImporter _packageImporter;
+    private readonly MyGameContext _myGameContext;
+    private readonly StorageOptions _storageOptions;
+
+    public PackagesController(
+        ILogger<PackagesController> logger,
+        IPackageImporter packageImporter,
+        MyGameContext myGameContext,
+        IOptions<StorageOptions>? storageOptions = null)
     {
-        private readonly ILogger<PackagesController> _logger;
-        private readonly IPackageImporter _packageImporter;
-        private readonly MyGameContext _myGameContext;
-        private readonly StorageOptions _storageOptions;
+        _logger = logger;
+        _packageImporter = packageImporter;
+        _myGameContext = myGameContext;
+        _storageOptions = storageOptions?.Value ?? new StorageOptions();
+    }
 
-        public PackagesController(
-            ILogger<PackagesController> logger,
-            IPackageImporter packageImporter,
-            MyGameContext myGameContext,
-            IOptions<StorageOptions> storageOptions = null)
+    [HttpPost]
+    [DisableRequestSizeLimit, RequestFormLimits(MultipartBodyLengthLimit = int.MaxValue, ValueLengthLimit = int.MaxValue)]
+    public async Task<IActionResult> ImportPackage(CancellationToken cancellationToken)
+    {
+        var userId = User.GetId();
+        if (userId == null) return Unauthorized();
+
+        var filePath = Path.GetTempFileName();
+
+        try
         {
-            _logger = logger;
-            _packageImporter = packageImporter;
-            _myGameContext = myGameContext;
-            _storageOptions = storageOptions?.Value ?? new StorageOptions();
+            var form = await Request.ReadFormAsync();
+            if (!form.Files.Any()) return BadRequest();
+
+            var packageName = form["name"].ToString();
+
+            if (string.IsNullOrWhiteSpace(packageName)) return BadRequest();
+
+            using (var stream = System.IO.File.Create(filePath))
+            {
+                await form.Files[0].CopyToAsync(stream, cancellationToken);
+            }
+
+            var package = await _packageImporter.ImportAsync(filePath, packageName, userId.Value, cancellationToken);
+
+            return Ok(package.Id);
         }
-
-        [HttpPost]
-        [DisableRequestSizeLimit, RequestFormLimits(MultipartBodyLengthLimit = int.MaxValue, ValueLengthLimit = int.MaxValue)]
-        public async Task<IActionResult> ImportPackage()
+        catch (PackageNameAlreadyExistsException)
         {
-            var userId = User.GetId();
-            if (userId == null) return Unauthorized();
-
-            var filePath = Path.GetTempFileName();
-
-            try
+            return StatusCode(StatusCodes.Status409Conflict, new { PackageNameConflict = true });
+        }
+        catch (PackageChecksumAlreadyExistsException ex)
+        {
+            return StatusCode(StatusCodes.Status409Conflict, new { PacckageChecksumConflict = true, PackageName = ex.Name });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Could not import a new package");
+            return StatusCode(StatusCodes.Status500InternalServerError);
+        }
+        finally
+        {
+            if (System.IO.File.Exists(filePath))
             {
-                var form = await Request.ReadFormAsync();
-                if (!form.Files.Any()) return BadRequest();
-
-                if (string.IsNullOrWhiteSpace(form["name"])) return BadRequest();
-
-                using (var stream = System.IO.File.Create(filePath))
-                {
-                    await form.Files[0].CopyToAsync(stream);
-                }
-
-                var package = await _packageImporter.Import(filePath, form["name"], userId.Value);
-
-                return Ok(package.Id);
-            }
-            catch (PackageNameAlreadyExistsException)
-            {
-                return StatusCode(StatusCodes.Status409Conflict, new { PackageNameConflict = true });
-            }
-            catch (PackageChecksumAlreadyExistsException ex)
-            {
-                return StatusCode(StatusCodes.Status409Conflict, new { PacckageChecksumConflict = true, PackageName = ex.Name });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Could not import a new package");
-                return StatusCode(StatusCodes.Status500InternalServerError);
-            }
-            finally
-            {
-                if (System.IO.File.Exists(filePath))
-                {
-                    System.IO.File.Delete(filePath);
-                }
+                System.IO.File.Delete(filePath);
             }
         }
+    }
 
-        [HttpGet]
-        public async Task<IActionResult> GetPackages([FromQuery] int pageSize = 10, [FromQuery] int page = 1)
+    [HttpGet]
+    public async Task<IActionResult> GetPackages(CancellationToken cancellationToken, [FromQuery] int pageSize = 10, [FromQuery] int page = 1)
+    {
+        var baseQuery = _myGameContext
+            .Packages
+            .AsNoTracking()
+            .Include(x => x.UploadedByUser)
+            .OrderByDescending(x => x.UploadedOn);
+        var totalItemsCount = await baseQuery.CountAsync(cancellationToken);
+
+        var lastPossiblePage = totalItemsCount / pageSize;
+        var currentPage = Math.Min(Math.Max(1, page), lastPossiblePage);
+
+        var items = await baseQuery.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+
+        Response.Headers.Add("Access-Control-Expose-Headers", "X-Pagination");
+        Response.Headers.Add("X-Pagination", totalItemsCount.ToString());
+
+        return Ok(items.Select(x => x.ToPackageListInfo()).ToList());
+    }
+
+    [HttpGet("{packageId}")]
+    public async Task<ActionResult<PackageDetailsInfo>> GetPackageByIdAsync([FromRoute] Guid packageId, CancellationToken cancellationToken)
+    {
+        var package = await _myGameContext.Packages
+            .Include(x => x.UploadedByUser)
+            .FirstOrDefaultAsync(x => x.Id == packageId, cancellationToken);
+        if (package == null)
         {
-            var baseQuery = _myGameContext
-                .Packages
-                .AsNoTracking()
-                .Include(x => x.UploadedByUser)
-                .OrderByDescending(x => x.UploadedOn);
-            var totalItemsCount = await baseQuery.CountAsync();
-
-            var lastPossiblePage = totalItemsCount / pageSize;
-            var currentPage = Math.Min(Math.Max(1, page), lastPossiblePage);
-
-            var items = await baseQuery.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
-
-            Response.Headers.Add("Access-Control-Expose-Headers", "X-Pagination");
-            Response.Headers.Add("X-Pagination", totalItemsCount.ToString());
-
-            return Ok(items.Select(x => x.ToPackageListInfo()).ToList());
+            return NotFound();
         }
 
-        [HttpGet("{packageId}")]
-        public async Task<ActionResult<PackageDetailsInfo>> GetPackageByIdAsync([FromRoute] Guid packageId, CancellationToken cancellationToken)
+        return Ok(package.ToPackageDetailsInfo());
+    }
+
+    [HttpDelete("{packageId}")]
+    public async Task<IActionResult> DeletePacakge(Guid packageId, CancellationToken cancellationToken)
+    {
+        var package = await _myGameContext.Packages.FirstOrDefaultAsync(x => x.Id == packageId, cancellationToken);
+        if (package != null)
         {
-            var package = await _myGameContext.Packages
-                .Include(x => x.UploadedByUser)
-                .FirstOrDefaultAsync(x => x.Id == packageId, cancellationToken);
-            if (package == null)
+            var path = Path.Combine(_storageOptions.Path, package.Id.ToString());
+            if (Directory.Exists(path))
             {
-                return NotFound();
+                Directory.Delete(path, true);
             }
 
-            return Ok(package.ToPackageDetailsInfo());
+            _myGameContext.Remove(package);
+            await _myGameContext.SaveChangesAsync(cancellationToken);
         }
-
-        [HttpDelete("{packageId}")]
-        public async Task<IActionResult> DeletePacakge(Guid packageId)
-        {
-            var package = await _myGameContext.Packages.FindAsync(packageId);
-            if (package != null)
-            {
-                var path = Path.Combine(_storageOptions.Path, package.Id.ToString());
-                if (Directory.Exists(path))
-                {
-                    Directory.Delete(path, true);
-                }
-
-                _myGameContext.Remove(package);
-                await _myGameContext.SaveChangesAsync();
-            }
-            return Ok();
-        }
+        return Ok();
     }
 }

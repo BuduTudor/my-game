@@ -1,12 +1,10 @@
 ﻿using System.Xml.Serialization;
 
-namespace MyGame.Api.Models
-{
-	[XmlRoot(ElementName = "right")]
-	public class PackageRoundThemeQuestionRight
-	{
+namespace MyGame.Api.Models;
 
-		[XmlElement(ElementName = "answer")]
-		public List<string> Answer { get; set; }
-	}
+[XmlRoot(ElementName = "right")]
+public class PackageRoundThemeQuestionRight
+{
+    [XmlElement(ElementName = "answer")]
+    public List<string> Answer { get; set; }
 }

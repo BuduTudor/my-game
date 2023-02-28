@@ -1,6 +1,5 @@
-﻿namespace MyGame.Api.Exceptions
+﻿namespace MyGame.Api.Exceptions;
+
+public class PackageNameAlreadyExistsException : Exception
 {
-    public class PackageNameAlreadyExistsException : Exception
-    {
-    }
 }

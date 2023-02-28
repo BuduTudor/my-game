@@ -2,10 +2,9 @@
 using MyGame.Api.Models;
 using MyGame.Api.Services;
 
-namespace MyGame.Api.Operations
+namespace MyGame.Api.Operations;
+
+public interface IGameSessionOperation
 {
-    public interface IGameSessionOperation
-    {
-        Task Execute(GameSession session, MyGameContext context, IGameCoordinator coordinator);
-    }
+    Task Execute(GameSession session, MyGameContext context, IGameCoordinator coordinator);
 }

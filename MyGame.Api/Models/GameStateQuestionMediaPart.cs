@@ -1,8 +1,7 @@
-﻿namespace MyGame.Api.Models
+﻿namespace MyGame.Api.Models;
+
+public class GameStateQuestionMediaPart
 {
-    public class GameStateQuestionMediaPart
-    {
-        public string? Content { get; set; }
-        public string MediaType { get; set; } = string.Empty;
-    }
+    public string? Content { get; set; }
+    public string MediaType { get; set; } = string.Empty;
 }

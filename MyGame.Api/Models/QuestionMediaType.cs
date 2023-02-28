@@ -1,12 +1,11 @@
-﻿namespace MyGame.Api.Models
+﻿namespace MyGame.Api.Models;
+
+public enum QuestionMediaType
 {
-    public enum QuestionMediaType
-    {
-        Text,
-        Image,
-        Video,
-        Audio,
-        Marker,
-        Say
-    }
+    Text,
+    Image,
+    Video,
+    Audio,
+    Marker,
+    Say
 }

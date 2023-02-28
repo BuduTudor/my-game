@@ -1,6 +1,5 @@
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
-using FluentScheduler;
 using FluentValidation.AspNetCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -16,8 +15,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers()
-    .AddFluentValidation();
+builder.Services.AddControllers();
+
+builder.Services.AddFluentValidationAutoValidation();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddResponseCompression();
@@ -34,6 +34,8 @@ builder.Services.AddCors(options =>
                 .AllowCredentials());
 });
 
+builder.Services.AddHostedService<GameLogicBackgroundService>();
+
 builder.Services.AddSignalR();
 
 var connectionString = builder.Configuration.GetConnectionString("Database");
@@ -42,12 +44,12 @@ builder.Services.AddDbContext<MyGameContext>(options => options.UseNpgsql(connec
 
 var storageOptionsSection = builder.Configuration.GetSection("StorageOptions");
 builder.Services.Configure<StorageOptions>(storageOptionsSection);
-var storageOptions = storageOptionsSection.Get<StorageOptions>();
+var storageOptions = storageOptionsSection.Get<StorageOptions>() ?? throw new ArgumentNullException(nameof(StorageOptions));
 
 var appSettingsSection = builder.Configuration.GetSection("AppSettings");
 builder.Services.Configure<AppSettings>(appSettingsSection);
+var appSettings = appSettingsSection.Get<AppSettings>() ?? throw new ArgumentNullException(nameof(AppSettings)); ;
 
-var appSettings = appSettingsSection.Get<AppSettings>();
 var key = Encoding.ASCII.GetBytes(appSettings.JwtSecret);
 builder.Services.AddAuthentication(x =>
 {
@@ -104,21 +106,6 @@ using (var scope = app.Services.CreateScope())
     dbContext.Database.EnsureCreated();
     dbContext.Database.Migrate();
 }
-
-JobManager.AddJob(async () =>
-{
-    using (var scope = app.Services.CreateScope())
-    {
-        try
-        {
-            var gameCoordinator = scope.ServiceProvider.GetRequiredService<IGameCoordinator>();
-            await gameCoordinator.ExecuteGameLogicAsync();
-        }
-        catch
-        {
-        }
-    }
-}, s => s.ToRunEvery(500).Milliseconds());
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

@@ -1,9 +1,8 @@
-﻿namespace MyGame.Api.Commands
+﻿namespace MyGame.Api.Commands;
+
+public class ChangePlayerScoreCommand
 {
-    public class ChangePlayerScoreCommand
-    {
-        public Guid UserId { get; set; }
-        public Guid PlayerId { get; set; }
-        public int Score { get; set; }
-    }
+    public Guid UserId { get; set; }
+    public Guid PlayerId { get; set; }
+    public int Score { get; set; }
 }

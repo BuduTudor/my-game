@@ -1,15 +1,14 @@
-﻿namespace MyGame.Api.Models
+﻿namespace MyGame.Api.Models;
+
+public class ProfileInfo
 {
-    public class ProfileInfo
-    {
-        public string? NickName { get; set; }
-        public string? Avatar { get; set; }
-        public int TimeToChooseQuestionByPlayers { get; set; } = 15;
-        public int TimeToAnswerQuestion { get; set; } = 30;
-        public int TimeToGiveSecretQuestionAway { get; set; } = 30;
-        public int TimeToMakeABet { get; set; }
-        public int TimeToSelectFinalTheme { get; set; } = 30;
-        public int TimeToThinkOnFinalQuestion { get; set; } = 30;
-        public bool NoPenaltyForWrongAnswer { get; set; } = false;
-    }
+    public string? NickName { get; set; }
+    public string? Avatar { get; set; }
+    public int TimeToChooseQuestionByPlayers { get; set; } = 15;
+    public int TimeToAnswerQuestion { get; set; } = 30;
+    public int TimeToGiveSecretQuestionAway { get; set; } = 30;
+    public int TimeToMakeABet { get; set; }
+    public int TimeToSelectFinalTheme { get; set; } = 30;
+    public int TimeToThinkOnFinalQuestion { get; set; } = 30;
+    public bool NoPenaltyForWrongAnswer { get; set; } = false;
 }

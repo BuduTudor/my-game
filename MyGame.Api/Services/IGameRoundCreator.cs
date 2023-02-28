@@ -1,9 +1,8 @@
 ﻿using MyGame.Api.Models;
 
-namespace MyGame.Api.Services
+namespace MyGame.Api.Services;
+
+public interface IGameRoundCreator
 {
-    public interface IGameRoundCreator
-    {
-        GameSessionRound Create(PackageRound round, int index, Guid packageId);
-    }
+    GameSessionRound Create(PackageRound round, int index, Guid packageId);
 }

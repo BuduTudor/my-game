@@ -1,7 +1,6 @@
-﻿namespace MyGame.Api.Services
+﻿namespace MyGame.Api.Services;
+
+public interface ISaltProvider
 {
-    public interface ISaltProvider
-    {
-        byte[] GenerateSalt(int saltSize);
-    }
+    byte[] GenerateSalt(int saltSize);
 }

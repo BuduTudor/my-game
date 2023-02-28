@@ -1,8 +1,7 @@
-﻿namespace MyGame.Api.Options
+﻿namespace MyGame.Api.Options;
+
+public class AppSettings
 {
-    public class AppSettings
-    {
-        public string JwtSecret { get; set; }
-        public int JwtExpiry { get; set; }
-    }
+    public string JwtSecret { get; set; } = string.Empty;
+    public int JwtExpiry { get; set; }
 }

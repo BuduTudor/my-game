@@ -1,8 +1,7 @@
-﻿namespace MyGame.Api.Models
+﻿namespace MyGame.Api.Models;
+
+public class GameStateTimer
 {
-    public class GameStateTimer
-    {
-        public double TimeRemaining { get; set; }
-        public double TotalTime { get; set; }
-    }
+    public double TimeRemaining { get; set; }
+    public double TotalTime { get; set; }
 }
