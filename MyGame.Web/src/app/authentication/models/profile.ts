@@ -1,5 +1,6 @@
 export interface Profile {
   id: string;
+  username: string;
   nickName: string;
   avatar: string;
   timeToChooseQuestionByPlayers: number;

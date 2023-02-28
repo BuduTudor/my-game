@@ -82,6 +82,7 @@ export class ProfileComponent implements OnInit {
   private getFormValue(): Profile {
     return {
       id: this.profile?.id || '',
+      username: '',
       nickName: this.profileForm.value.nickName!,
       avatar: this.profileForm.value.avatar!,
       timeToChooseQuestionByPlayers: this.profileForm.value.timeToChooseQuestionByPlayers!,

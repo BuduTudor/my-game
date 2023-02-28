@@ -1,9 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import * as signalR from '@microsoft/signalr';
-import { environment } from 'src/environments/environment';
+import { timer, Subscription } from 'rxjs';
 import { MyGameSessionListInfo } from '../models/my-game-session-list-info';
 import { MyGameService } from '../my-game.service';
-import { AuthenticationService } from 'src/app/authentication/authentication.service';
 
 @Component({
   selector: 'app-my-game-sessions',
@@ -11,7 +9,7 @@ import { AuthenticationService } from 'src/app/authentication/authentication.ser
   styleUrls: ['./my-game-sessions.component.scss']
 })
 export class MyGameSessionsComponent implements OnInit, OnDestroy {
-  private hubConnection!: signalR.HubConnection;
+  private intervalSubscription!: Subscription;
 
   totalSessions: number = 0;
   page: number = 1;
@@ -19,17 +17,15 @@ export class MyGameSessionsComponent implements OnInit, OnDestroy {
   sessions: MyGameSessionListInfo[] = [];
 
   constructor(
-    private myGameService: MyGameService,
-    private authenticationService: AuthenticationService
+    private myGameService: MyGameService
   ) { }
 
   ngOnInit(): void {
     this.loadSessions();
-    this.createHubConnection();
   }
 
   ngOnDestroy(): void {
-    this.hubConnection.stop();
+    this.intervalSubscription?.unsubscribe();
   }
 
   pageChanged(event: any): void {
@@ -37,22 +33,15 @@ export class MyGameSessionsComponent implements OnInit, OnDestroy {
     this.loadSessions();
   }
 
-  private createHubConnection() {
-    this.hubConnection = new signalR.HubConnectionBuilder()
-      .withUrl(`${environment.baseUrl}session`, { accessTokenFactory: () => this.authenticationService.getJwtToken() })
-      .build();
-    this.hubConnection.on('SessionCreated', () => {
-      this.loadSessions();
-    });
-    return this.hubConnection.start().then(() => console.log('Connection started'));
-  }
-
   private loadSessions() {
-    this.myGameService
-      .getSessions(this.page, this.pageSize)
-      .subscribe(result => {
-        this.sessions = result.items;
-        this.totalSessions = result.totalItems;
-      });
+    this.intervalSubscription = timer(0, 5000)
+      .subscribe(() => {
+        this.myGameService
+        .getSessions(this.page, this.pageSize)
+        .subscribe(result => {
+          this.sessions = result.items;
+          this.totalSessions = result.totalItems;
+        });
+      })
   }
 }

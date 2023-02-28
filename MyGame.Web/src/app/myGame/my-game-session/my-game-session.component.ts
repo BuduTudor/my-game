@@ -98,16 +98,19 @@ export class MyGameSessionComponent implements OnInit, OnDestroy {
 
   private joinSession() {
     this.myGameService.canJoin(this.sessionId)
-      .subscribe(async () => {
-        try {
-          await this.createHubConnection();
-          await this.startHubListeners();
-        } catch {
+      .subscribe({
+        next: async () => {
+          try {
+            await this.createHubConnection();
+            await this.startHubListeners();
+          } catch {
+            this.router.navigate(['/sessions']);
+          }
+        },
+        error: (_) => {
           this.router.navigate(['/sessions']);
         }
-      }, (_) => {
-        this.router.navigate(['/sessions']);
-      })
+      });
   }
 
   private createHubConnection() {

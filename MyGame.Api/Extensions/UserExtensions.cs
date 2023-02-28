@@ -9,6 +9,7 @@ public static class UserExtensions
     {
         return new ProfileInfo
         {
+            Username = user.Username,
             NickName = user.NickName,
             Avatar = user.Avatar,
             NoPenaltyForWrongAnswer = user.NoPenaltyForWrongAnswer,

@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormGroup, NonNullableFormBuilder, Validators, FormControl } from '@angular/forms';
 import { AuthenticationService } from '../authentication.service';
+import { ProfileService } from '../profile.service';
 
 @Component({
   selector: 'app-login-form',
@@ -17,7 +18,8 @@ export class LoginFormComponent implements OnInit {
 
   constructor(
     private formBuilder: NonNullableFormBuilder,
-    private authenticationService: AuthenticationService
+    private authenticationService: AuthenticationService,
+    private profileService: ProfileService
   ) {
     this.loginForm = this.formBuilder.group({
       username: ['', Validators.required],
@@ -36,6 +38,8 @@ export class LoginFormComponent implements OnInit {
         .subscribe(x => {
           if (!x.isSuccessful) {
             this.loginError = 'Incorrect Username or Password';
+          } else {
+            this.profileService.loadProfile();
           }
         });
       this.isLoggingIn = false;

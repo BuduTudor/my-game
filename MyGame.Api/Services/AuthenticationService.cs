@@ -48,7 +48,7 @@ public class AuthenticationService : IAuthenticationService
     public async Task<AuthenticationResult> RegisterAsync(CreateUserCommand command, CancellationToken cancellationToken)
     {
         var existingUser = await FindUserAsync(command.Username, cancellationToken);
-        if (existingUser == null)
+        if (existingUser != null)
         {
             return AuthenticationResult.Failed();
         }

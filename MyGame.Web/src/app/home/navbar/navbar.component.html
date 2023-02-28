@@ -15,7 +15,7 @@
         </a>
       </li>
       <li>
-        <a class="nav-link" [routerLink]="['/profile']">Profile</a>
+        <a class="nav-link" [routerLink]="['/profile']">{{profile?.nickName || profile?.username}}</a>
       </li>
       <li>
         <a class="nav-link" (click)="signOut()" style="cursor: pointer">Sign out</a>
