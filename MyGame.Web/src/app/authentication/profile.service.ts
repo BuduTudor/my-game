@@ -70,8 +70,7 @@ export class ProfileService {
 
   private setLanguage() {
     if (this.profile == null) {
-      const browserLanguage = 'ru-RU';//navigator.language;
-      this.language = this.languages.filter(x => browserLanguage.startsWith(x))[0] || 'en';
+      this.language = this.languages.filter(x => navigator.language.startsWith(x))[0] || 'en';
     } else {
       this.language = this.profile.language;
     }
