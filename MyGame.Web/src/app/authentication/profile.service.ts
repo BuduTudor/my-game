@@ -34,6 +34,7 @@ export class ProfileService {
             resolve(true);
           },
           error: () => {
+            this.setLanguage();
             resolve(true);
           }
         });
@@ -69,7 +70,8 @@ export class ProfileService {
 
   private setLanguage() {
     if (this.profile == null) {
-      this.language = this.languages.filter(x => navigator.language.startsWith(x))[0] || 'en';
+      const browserLanguage = 'ru-RU';//navigator.language;
+      this.language = this.languages.filter(x => browserLanguage.startsWith(x))[0] || 'en';
     } else {
       this.language = this.profile.language;
     }
