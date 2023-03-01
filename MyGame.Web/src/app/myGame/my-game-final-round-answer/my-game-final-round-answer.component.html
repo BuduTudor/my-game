@@ -1,10 +1,10 @@
 <div class="modal-header">
-  <h4 class="modal-title pull-left">Submit Your Answer</h4>
+  <h4 class="modal-title pull-left">{{ "Game.FinalRoundAnswer" | translate }}</h4>
 </div>
 <div class="modal-body">
   <form [formGroup]="answerForm">
     <fieldset>
-      <label for="answer">Answer</label>
+      <label for="answer"><b>{{ "Game.Answer" | translate }}</b></label>
       <textarea
         class="form-control"
         id="answer"
@@ -16,5 +16,5 @@
   </form>
 </div>
 <div class="modal-footer">
-  <button type="button" class="btn btn-primary" [disabled]="answerForm.invalid || isPaused" (click)="submitAnswer()">Submit Answer</button>
+  <button type="button" class="btn btn-primary" [disabled]="answerForm.invalid || isPaused" (click)="submitAnswer()">{{ "Game.SubmitAnswer" | translate }}</button>
 </div>

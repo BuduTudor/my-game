@@ -3,6 +3,7 @@ export interface Profile {
   username: string;
   nickName: string;
   avatar: string;
+  language: string;
   timeToChooseQuestionByPlayers: number;
   timeToAnswerQuestion: number;
   timeToGiveSecretQuestionAway: number;

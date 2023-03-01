@@ -5,6 +5,7 @@ import { RouterModule } from '@angular/router';
 import { PaginationModule } from 'ngx-bootstrap/pagination';
 import { ProgressbarModule } from 'ngx-bootstrap/progressbar';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
+import { TranslateModule } from '@ngx-translate/core';
 import { MyGamePackagesComponent } from './my-game-packages/my-game-packages.component';
 import { MyGameSessionsComponent } from './my-game-sessions/my-game-sessions.component';
 import { MyGameService } from './my-game.service';
@@ -59,7 +60,8 @@ import { MyGamePackageUploadComponent } from './my-game-package-upload/my-game-p
     RouterModule,
     PaginationModule,
     ProgressbarModule,
-    AccordionModule
+    AccordionModule,
+    TranslateModule
   ],
 })
 export class MyGameModule { }

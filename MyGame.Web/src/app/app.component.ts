@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
-import { AuthenticationService } from './authentication/authentication.service';
-import { ProfileService } from './authentication/profile.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-root',
@@ -9,13 +8,10 @@ import { ProfileService } from './authentication/profile.service';
 })
 export class AppComponent {
   constructor(
-    private profileService: ProfileService,
-    private authenticationService: AuthenticationService
+    private translationService: TranslateService
   ) {}
 
   ngOnInit() {
-    if (this.authenticationService.isLoggedIn()) {
-      this.profileService.loadProfile();
-    }
+    this.translationService.setDefaultLang('en');
   }
 }

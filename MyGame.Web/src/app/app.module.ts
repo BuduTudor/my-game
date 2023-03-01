@@ -1,7 +1,7 @@
-import { NgModule } from '@angular/core';
+import { NgModule, APP_INITIALIZER } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { HashLocationStrategy, LocationStrategy } from '@angular/common';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { FormsModule } from '@angular/forms';
@@ -10,6 +10,8 @@ import { PaginationModule } from 'ngx-bootstrap/pagination';
 import { CollapseModule } from 'ngx-bootstrap/collapse';
 import { ProgressbarModule } from 'ngx-bootstrap/progressbar';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
+import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
+import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { AuthenticationModule } from './authentication/authentication.module';
 
 import { HomeComponent } from './home/home/home.component';
@@ -23,6 +25,15 @@ import { LayoutComponent } from './home/layout/layout.component';
 
 import { MyGameModule } from './myGame/my-game.module';
 import { ConfirmationModalComponent } from './shared/modals/confirmation-modal/confirmation-modal.component';
+import { ProfileService } from './authentication/profile.service';
+
+export function HttpLoaderFactory(http: HttpClient) {
+  return new TranslateHttpLoader(http);
+}
+
+function loadProfileFactory(profileService: ProfileService) {
+  return () => profileService.loadProfile();
+}
 
 @NgModule({
   declarations: [
@@ -43,13 +54,27 @@ import { ConfirmationModalComponent } from './shared/modals/confirmation-modal/c
     CollapseModule.forRoot(),
     ProgressbarModule.forRoot(),
     AccordionModule.forRoot(),
+    TranslateModule.forRoot({
+      defaultLanguage: 'en',
+      loader: {
+          provide: TranslateLoader,
+          useFactory: HttpLoaderFactory,
+          deps: [HttpClient]
+      }
+  }),
     HttpClientModule,
     FormsModule,
     MyGameModule
   ],
   providers: [
     httpInterceptorProviders,
-    { provide : LocationStrategy , useClass: HashLocationStrategy }
+    { provide : LocationStrategy , useClass: HashLocationStrategy },
+    {
+      provide: APP_INITIALIZER,
+      useFactory: loadProfileFactory,
+      deps: [ProfileService],
+      multi: true
+    }
   ],
   bootstrap: [AppComponent]
 })

@@ -1,17 +1,17 @@
 <div class="my-game-question-answer-container">
   <ng-container *ngIf="state.showman.id === userId">
     <div class="my-game-question-answer-title">
-      Right Answer:
+      {{ "Game.RightAnswer" | translate }}:
     </div>
     <div class="my-game-question-answer">
       {{state.currentQuestion.answer}}
     </div>
     <div class="my-game-question-answer-controls" *ngIf="!!state.userAnsweringQuestion || !!state.userAwaitingFinaleDecision">
       <button type="button" class="btn btn-primary" [disabled]="state.isPaused" (click)="handleDecision(true)">
-        Correct
+        {{ "Game.Correct" | translate }}
       </button>
       <button type="button" class="btn btn-danger" [disabled]="state.isPaused" (click)="handleDecision(false)">
-        Wrong
+        {{ "Game.Wrong" | translate }}
       </button>
     </div>
   </ng-container>

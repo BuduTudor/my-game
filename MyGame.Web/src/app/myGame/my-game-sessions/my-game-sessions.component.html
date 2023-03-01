@@ -1,8 +1,19 @@
 <div class="container-fluid">
   <div class="row">
     <div class="col">
-      <pagination [totalItems]="totalSessions" [itemsPerPage]="pageSize" (pageChanged)="pageChanged($event)" class="justify-content-end">
+      <pagination [totalItems]="totalSessions"
+        [itemsPerPage]="pageSize"
+        [customPreviousTemplate]="previousTemplate"
+        [customNextTemplate]="nextTemplate"
+        (pageChanged)="pageChanged($event)"
+        class="justify-content-end">
       </pagination>
+      <ng-template #previousTemplate>
+        {{ "Portal.Previous" | translate }}
+      </ng-template>
+      <ng-template #nextTemplate>
+        {{ "Portal.Next" | translate }}
+      </ng-template>
     </div>
   </div>
 </div>
@@ -13,29 +24,35 @@
       <div class="row">
         <div class="col-6">
           <div>
-            <b>Game Name: </b>{{session.name}}
+            <b>{{ "Portal.GameName" | translate }}: </b>{{session.name}}
           </div>
           <div>
-            <b>Showman: </b> {{session.showman}}
+            <b>{{ "Portal.Showman" | translate }}: </b> {{session.showman}}
           </div>
           <div>
-            <b>Round: </b> {{session.currentRound}} / {{session.totalRounds}}
+            <b>{{ "Portal.Round" | translate }}: </b> {{session.currentRound}} / {{session.totalRounds}}
           </div>
           <div>
-            <b>Started at: </b> {{session.createdOn | date:'dd/MM/yyyy HH:mm'}}
+            <b>{{ "Portal.StartedAt" | translate }}: </b> {{session.createdOn | date:'dd/MM/yyyy HH:mm'}}
           </div>
           <div>
-            <b>Status: </b> {{session.finishedOn ? (session.finishedOn | date:'dd/MM/yyyy HH:mm') : 'In Progress'}}
+            <b>{{ "Portal.Status" | translate }}: </b>
+            <ng-container *ngIf="session.finishedOn; else inProgressBlock">
+              {{ "Portal.GameFinishedAt" | translate }} {{ session.finishedOn | date:'dd/MM/yyyy HH:mm' }}
+            </ng-container>
+            <ng-template #inProgressBlock>
+              {{ "Portal.GameInProgress" | translate }}
+            </ng-template>
           </div>
         </div>
         <div class="col">
-          <b>Players:</b>
+          <b>{{ "Portal.Players" | translate }}:</b>
           <div *ngFor="let player of session.players">
             {{player}}
           </div>
         </div>
-        <div class="col-1 text-right">
-          <a class="btn btn-primary" *ngIf="session.canJoin" [routerLink]="['/sessions', session.id]">Join</a>
+        <div class="col-2 text-right">
+          <a class="btn btn-primary" *ngIf="session.canJoin" [routerLink]="['/sessions', session.id]">{{ "Portal.Join" | translate }}</a>
         </div>
       </div>
     </div>

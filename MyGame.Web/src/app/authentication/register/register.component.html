@@ -4,7 +4,7 @@
       <div class="row">
         <form class="col" [formGroup]="registerForm" (ngSubmit)="handleSubmit()">
           <div class="form-group">
-            <label for="username"><b>Username</b></label>
+            <label for="username"><b>{{ "Portal.Username" | translate }}</b></label>
             <input
               id="username"
               name="username"
@@ -14,7 +14,7 @@
               formControlName="username" />
           </div>
           <div class="form-group">
-            <label for="password"><b>Password</b></label>
+            <label for="password"><b>{{ "Portal.Password" | translate }}</b></label>
             <input
               id="password"
               name="password"
@@ -23,11 +23,11 @@
               [class.is-invalid]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched"
               formControlName="password" />
             <div class="text-danger" *ngIf="registerForm.get('password')?.invalid && registerForm.get('password')?.touched && registerForm.get('password')?.errors?.minlength">
-              The password must be at least 8 characters
+              {{ "Portal.PasswordLengthError" | translate }}
             </div>
           </div>
           <div class="form-group">
-            <label for="confirmPassword"><b>Confirm Password</b></label>
+            <label for="confirmPassword"><b>{{ "Portal.ConfirmPassword" | translate }}</b></label>
             <input
               id="confirmPassword"
               name="confirmPassword"
@@ -36,12 +36,19 @@
               [class.is-invalid]="registerForm.get('confirmPassword')?.invalid && registerForm.get('confirmPassword')?.touched"
               formControlName="confirmPassword" />
             <div class="text-danger" *ngIf="registerForm.invalid && registerForm.get('confirmPassword')?.touched && registerForm.errors?.passwordsDontMatch">
-              The passwords do not match
+              {{ "Portal.PasswordsDoNotMatchError" | translate }}
             </div>
           </div>
           <div class="form-group">
+            <label for="language"><b>{{ "Portal.Language" | translate }}</b></label>
+            <select class="form-select form-control" id="language" name="language" formControlName="language">
+              <option value="en">{{ "Portal.English" | translate }}</option>
+              <option value="ru">{{ "Portal.Russian" | translate }}</option>
+            </select>
+          </div>
+          <div class="form-group">
             <button type="submit" class="btn btn-primary" [disabled]="registerForm.invalid">
-              Register
+              {{ "Portal.Register" | translate }}
             </button>
           </div>
         </form>

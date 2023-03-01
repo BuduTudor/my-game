@@ -12,6 +12,7 @@ public static class UserExtensions
             Username = user.Username,
             NickName = user.NickName,
             Avatar = user.Avatar,
+            Language = user.Language,
             NoPenaltyForWrongAnswer = user.NoPenaltyForWrongAnswer,
             TimeToAnswerQuestion = user.TimeToAnswerQuestion,
             TimeToChooseQuestionByPlayers = user.TimeToChooseQuestionByPlayers,
@@ -26,6 +27,7 @@ public static class UserExtensions
     {
         user.NickName = profileInfo.NickName;
         user.Avatar = profileInfo.Avatar;
+        user.Language = profileInfo.Language;
         user.NoPenaltyForWrongAnswer = profileInfo.NoPenaltyForWrongAnswer;
         user.TimeToAnswerQuestion = profileInfo.TimeToAnswerQuestion;
         user.TimeToChooseQuestionByPlayers = profileInfo.TimeToChooseQuestionByPlayers;

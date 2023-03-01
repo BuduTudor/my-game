@@ -31,5 +31,6 @@ export class NavbarComponent implements OnInit {
 
   signOut(): void {
     this.authenticationService.signOut();
+    this.profileService.resetProfile();
   }
 }

@@ -1,15 +1,15 @@
 <div class="modal-header">
-  <h4 class="modal-title pull-left">Submit Your Bet</h4>
+  <h4 class="modal-title pull-left">{{ "Game.FinalBet" | translate }}</h4>
 </div>
 <div class="modal-body">
   <form [formGroup]="betForm">
     <fieldset class="mb-3">
       <button type="button" class="btn btn-primary" (click)="isRangeInput = !isRangeInput">
-        Change Input Type
+        {{ "Game.ChangeInputType" | translate }}
       </button>
     </fieldset>
     <fieldset *ngIf="!isRangeInput">
-      <label for="betAmount">Min Value: {{1}}, Max Value: {{maxValue}}</label>
+      <label for="betAmount"><b>{{ "Game.MinimumBet" | translate }}:</b> 1, <b>{{ "Game.MaximumBet" | translate }}:</b> {{maxValue}}</label>
       <input
         type="number"
         class="form-control"
@@ -20,7 +20,7 @@
         formControlName="betAmount" />
     </fieldset>
     <fieldset *ngIf="isRangeInput">
-      <label for="betAmount">Amount ({{betForm.value.betAmount}})</label>
+      <label for="betAmount"><b>{{ "Game.Amount" | translate }}</b> ({{betForm.value.betAmount}})</label>
       <input
         type="range"
         class="form-control-range"
@@ -33,6 +33,6 @@
   </form>
 </div>
 <div class="modal-footer">
-  <button type="button" class="btn btn-primary" [disabled]="betForm.invalid || isPaused" (click)="fullSend()">Full Send</button>
-  <button type="button" class="btn btn-primary" [disabled]="betForm.invalid || isPaused" (click)="submitBet()">Submit Bet</button>
+  <button type="button" class="btn btn-primary" [disabled]="betForm.invalid || isPaused" (click)="fullSend()">{{ "Game.FullSend" | translate }}</button>
+  <button type="button" class="btn btn-primary" [disabled]="betForm.invalid || isPaused" (click)="submitBet()">{{ "Game.MakeBet" | translate }}</button>
 </div>

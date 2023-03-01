@@ -72,6 +72,12 @@ export class MyGamePlayerComponent implements OnInit {
     return !!this.player.id && this.state.isStarted && this.userId == this.state.showman.id;
   }
 
+  get betValue(): string {
+    return this.player.betHidden
+      ? '######'
+      : (this.player.passOnBet ? 'Game.Pass' : (this.player.isFullSend ? 'Game.FullSend' : this.player.betPrice?.toString())) || ''
+  }
+
   onReadyClick() {
     if (this.state.isPaused) return;
     this.myGameService

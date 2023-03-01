@@ -1,11 +1,22 @@
 <div class="container-fluid">
   <div class="row">
     <div class="col">
-      <a class="btn btn-primary" [routerLink]="['/packages/add']">Upload Package</a>
+      <a class="btn btn-primary" [routerLink]="['/packages/add']">{{ "Portal.UploadPackage" | translate }}</a>
     </div>
     <div class="col">
-      <pagination [totalItems]="totalPackages" [itemsPerPage]="pageSize" (pageChanged)="pageChanged($event)" class="justify-content-end">
+      <pagination [totalItems]="totalPackages"
+        [itemsPerPage]="pageSize"
+        [customPreviousTemplate]="previousTemplate"
+        [customNextTemplate]="nextTemplate"
+        (pageChanged)="pageChanged($event)"
+        class="justify-content-end">
       </pagination>
+      <ng-template #previousTemplate>
+        {{ "Portal.Previous" | translate }}
+      </ng-template>
+      <ng-template #nextTemplate>
+        {{ "Portal.Next" | translate }}
+      </ng-template>
     </div>
   </div>
 </div>
@@ -16,23 +27,23 @@
       <div class="row">
         <div class="col-5">
           <div>
-            <b>Name: </b> <a [routerLink]="['/packages/', package.id]">{{package.name}}</a>
+            <b>{{ "Portal.Name" | translate }}: </b> <a [routerLink]="['/packages/', package.id]">{{package.name}}</a>
           </div>
           <div>
-            <b>Uploaded on: </b> {{package.uploadedOn | date:'dd/MM/yyyy'}}
+            <b>{{ "Portal.UploadedOn" | translate }}: </b> {{package.uploadedOn | date:'dd/MM/yyyy'}}
           </div>
           <div>
-            <b>Uploaded by: </b> {{package.uploadedBy}}
+            <b>{{ "Portal.UploadedBy" | translate }}: </b> {{package.uploadedBy}}
           </div>
         </div>
         <div class="col-5">
-          <b>Rounds: </b>
+          <b>{{ "Portal.Rounds" | translate }}: </b>
           <div *ngFor="let round of package.rounds">
             {{round}}
           </div>
         </div>
         <div class="col-2 text-right">
-          <a class="btn btn-primary" [routerLink]="['/sessions/create/', package.id]">New Game</a>
+          <a class="btn btn-primary" [routerLink]="['/sessions/create/', package.id]">{{ "Portal.NewGame" | translate }}</a>
         </div>
       </div>
     </div>

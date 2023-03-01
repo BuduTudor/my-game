@@ -2,21 +2,21 @@
   <div class="row">
     <div class="form-group col" *ngIf="uploadError">
       <div class="alert alert-danger">
-        {{uploadError}}
+        {{ uploadError | translate: uploadErrorParams }}
       </div>
     </div>
   </div>
 
   <div class="row">
     <fieldset class="col-8 form-group">
-      <label for="packageName"><b>Package Name</b></label>
+      <label for="packageName"><b>{{ "Portal.PackageName" | translate }}</b></label>
       <input class="form-control"
         type="text"
         formControlName="packageName"
         [class.is-invalid]="packageForm.get('packageName')?.invalid && packageForm.get('packageName')?.touched"/>
     </fieldset>
     <fieldset class="col-4 form-group">
-      <label for="pacakge"><b>Package</b></label>
+      <label for="pacakge"><b>{{ "Portal.PackageFile" | translate }}</b></label>
       <input id="package" name="package" class="form-control-file" type="file" (change)="onFileChange($event)" accept=".siq" />
     </fieldset>
   </div>
@@ -24,7 +24,7 @@
   <div class="row">
     <fieldset class="col form-group">
       <button class="btn btn-primary" type="button" (click)="handleSubmit()" [disabled]="packageForm.invalid || uploadInProgress">
-        Upload
+        {{ "Portal.Upload" | translate }}
       </button>
     </fieldset>
   </div>

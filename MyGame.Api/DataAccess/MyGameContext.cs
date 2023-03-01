@@ -89,6 +89,9 @@ public class MyGameContext : DbContext
                 .IsRequired()
                 .HasMaxLength(1024);
             entity.Ignore(x => x.DisplayName);
+            entity.Property(x => x.Language)
+                .IsRequired()
+                .HasMaxLength(8);
         });
     }
 }

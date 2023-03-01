@@ -58,7 +58,8 @@ public class AuthenticationService : IAuthenticationService
         {
             Id = Guid.NewGuid(),
             Username = command.Username,
-            Password = password
+            Password = password,
+            Language = command.Language
         };
         _myGameContext.Users.Add(user);
         await _myGameContext.SaveChangesAsync(cancellationToken);

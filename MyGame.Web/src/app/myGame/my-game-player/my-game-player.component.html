@@ -1,10 +1,15 @@
 <div class="player-box" [ngClass]="{ 'player-box-showman': isShowman }">
   <div class="player-box-nick-name" [ngClass]="{ 'player-box-nick-name-selecting': isSelecting, 'player-box-nick-name-selectable': isSelectable || state.userAwaitingFinaleDecision === player.id }">
     <div *ngIf="!!player.id; else freeSlotBlock">
-      {{!player.isDisconnected ? player.nickName : 'Disconnected'}}
+      <ng-container *ngIf="player.isDisconnected; else connectedBlock">
+        {{ "Game.Disconnected" | translate }}
+      </ng-container>
+      <ng-template #connectedBlock>
+        {{ player.nickName }}
+      </ng-template>
     </div>
     <ng-template #freeSlotBlock>
-      Free Slot
+      {{ "Game.FreeSlot" | translate }}
     </ng-template>
   </div>
   <div class="player-box-avatar"
@@ -19,10 +24,20 @@
       class="btn btn-primary"
       *ngIf="canDisplayPlayerScoreOrReadiness && player.id == userId"
       (click)="onReadyClick()">
-      {{ player.isReady ? 'Ready' : 'Not Ready' }}
+      <ng-container *ngIf="player.isReady; else notReadyButton">
+        {{ "Game.Ready" | translate }}
+      </ng-container >
+      <ng-template #notReadyButton>
+        {{ "Game.NotReady" | translate }}
+      </ng-template>
     </button>
     <span *ngIf="canDisplayPlayerScoreOrReadiness && player.id != userId">
-      {{ player.isReady ? 'Ready' : 'Not Ready' }}
+      <ng-container *ngIf="player.isReady; else notReadySpan">
+        {{ "Game.Ready" | translate }}
+      </ng-container >
+      <ng-template #notReadySpan>
+        {{ "Game.NotReady" | translate }}
+      </ng-template>
     </span>
   </div>
   <ng-template #started>
@@ -34,6 +49,6 @@
     </div>
   </ng-template>
   <div class="player-box-question-price" *ngIf="canDisplayQuestionPrice">
-    {{player.betHidden ? '######' : (player.passOnBet ? 'Pass' : (player.isFullSend ? 'Full Send' : player.betPrice))}}
+    {{ betValue | translate }}
   </div>
 </div>

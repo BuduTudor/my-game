@@ -37,7 +37,7 @@ export class LoginFormComponent implements OnInit {
       this.authenticationService.login(this.loginForm.value.username!, this.loginForm.value.password!)
         .subscribe(x => {
           if (!x.isSuccessful) {
-            this.loginError = 'Incorrect Username or Password';
+            this.loginError = 'Portal.UsernameOrPasswordError';
           } else {
             this.profileService.loadProfile();
           }

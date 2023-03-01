@@ -2,7 +2,7 @@
   <div class="row">
     <div class="col">
       <div class="form-group">
-        <label for="name"><b>Name</b></label>
+        <label for="name"><b>{{ "Portal.GameName" | translate }}</b></label>
         <input
           id="name"
           name="name"
@@ -12,7 +12,7 @@
           formControlName="name" />
       </div>
       <div class="form-group">
-        <label for="maximumNumberOfPlayers"><b>Number Of Players</b></label>
+        <label for="maximumNumberOfPlayers"><b>{{ "Portal.NumberOfPlayers" | translate }}</b></label>
         <input
           id="maximumNumberOfPlayers"
           name="maximumNumberOfPlayers"
@@ -25,7 +25,7 @@
       </div>
       <div class="form-group">
         <button type="submit" class="btn btn-primary" [disabled]="sessionForm.invalid || processingInProgress">
-          Create
+          {{ "Portal.Create" | translate }}
         </button>
       </div>
     </div>

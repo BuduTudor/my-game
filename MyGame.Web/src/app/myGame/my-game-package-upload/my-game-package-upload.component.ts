@@ -15,6 +15,7 @@ export class MyGamePackageUploadComponent implements OnInit {
     file: FormControl<any>
   }>;
   uploadError!: string;
+  uploadErrorParams: any = {};
 
   constructor(
     private myGameService: MyGameService,
@@ -58,12 +59,18 @@ export class MyGamePackageUploadComponent implements OnInit {
           }
         },
         error: (err: HttpErrorResponse) => {
+          this.uploadErrorParams = {};
           if (err.status === 409) {
-            this.uploadError = err.error.pacckageChecksumConflict
-              ? `A package with the same content was already uploaded (${err.error.packageName})`
-              : (err.error.packageNameConflict ? `A package with the same name already exists` : 'Something happened')
+            if (err.error.pacckageChecksumConflict) {
+              this.uploadError = 'Portal.PackageUploadContentAlreadyExists';
+              this.uploadErrorParams.name = err.error.packageName;
+            } else if (err.error.packageNameConflict) {
+              this.uploadError = 'Portal.PackageUploadNameAlreadyExists';
+            } else {
+              this.uploadError = 'Portal.PackageUploadGenericError';
+            }
           } else {
-            this.uploadError = 'Something happened';
+            this.uploadError = 'Portal.PackageUploadGenericError';
           }
           this.uploadInProgress = false;
         }

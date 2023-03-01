@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { AbstractControl, NonNullableFormBuilder, FormGroup, ValidationErrors, Validators, FormControl } from '@angular/forms';
 import { AuthenticationService } from '../authentication.service';
+import { ProfileService } from '../profile.service';
 
 @Component({
   selector: 'app-register',
@@ -12,16 +13,19 @@ export class RegisterComponent implements OnInit {
     username: FormControl<string>,
     password: FormControl<string>,
     confirmPassword: FormControl<string>,
+    language: FormControl<string>,
   }>;
 
   constructor(
     private formBuilder: NonNullableFormBuilder,
-    private authenticationService: AuthenticationService
+    private authenticationService: AuthenticationService,
+    private profileService: ProfileService
   ) {
     this.registerForm = this.formBuilder.group({
       username: ['', Validators.required],
       password: ['', [Validators.required, Validators.minLength(8)]],
-      confirmPassword: ['', Validators.required]
+      confirmPassword: ['', Validators.required],
+      language: [this.profileService.language, Validators.required]
     }, { validators: [this.passwordMatchValidator]});
   }
 
@@ -32,8 +36,9 @@ export class RegisterComponent implements OnInit {
     this.authenticationService.register({
       username: this.registerForm.value.username!,
       password: this.registerForm.value.password!,
-      passwordConfirmation: this.registerForm.value.confirmPassword!
-    }).subscribe(x => {
+      passwordConfirmation: this.registerForm.value.confirmPassword!,
+      language: this.registerForm.value.language!
+    }).subscribe(() => {
     })
   }
 

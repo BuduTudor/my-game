@@ -6,6 +6,7 @@ import jwt_decode from 'jwt-decode';
 import { environment } from 'src/environments/environment';
 import { AuthenticationResult } from './models/authentication-result';
 import { CreateUser } from './models/create-user';
+import { ProfileService } from './profile.service';
 
 const getAuthenticationToken = () => {
   return localStorage.getItem('authenticationToken') || '';
@@ -15,7 +16,6 @@ const getAuthenticationToken = () => {
   providedIn: 'root'
 })
 export class AuthenticationService {
-
   constructor(
     private router: Router,
     private httpClient: HttpClient

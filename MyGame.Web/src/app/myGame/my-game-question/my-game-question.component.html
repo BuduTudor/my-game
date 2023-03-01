@@ -4,7 +4,12 @@
   </div>
   <div class="question-content">
     <div class="question-content-message" *ngIf="!!state.userSelectingPlayer || state.userMakingABet; else elseBlock">
-      {{!!state.userSelectingPlayer ? 'Cat in a box' : 'Betting Time'}}
+      <ng-container *ngIf="!!state.userSelectingPlayer; else betBlock">
+        {{ "Game.CatInABox" | translate }}
+      </ng-container>
+      <ng-template #betBlock>
+        {{ "Game.BetQuestion" | translate }}
+      </ng-template>
     </div>
     <ng-template #elseBlock>
       <div *ngIf="isText" class="question-text">
@@ -15,7 +20,7 @@
       <div *ngIf="isImage">
         <img *ngIf="!!currentQuestionPart?.content" [src]="assetUrl"/>
         <div *ngIf="!currentQuestionPart?.content">
-          Image Not Found
+          {{ "Game.ImageNotFound" | translate }}
         </div>
       </div>
       <div *ngIf="isAudio">
@@ -27,7 +32,7 @@
           </svg>
         </div>
         <div *ngIf="!currentQuestionPart?.content">
-          No Audio Found
+          {{ "Game.AudioNotFound" | translate }}
         </div>
       </div>
       <div *ngIf="isVideo">
@@ -35,7 +40,7 @@
           <source [src]="assetUrl" type="video/mp4" />
         </video>
         <div *ngIf="!currentQuestionPart?.content">
-          No Video Found
+          {{ "Game.VideoNotFound" | translate }}
         </div>
       </div>
     </ng-template>

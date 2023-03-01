@@ -1,15 +1,15 @@
 <div class="modal-header">
-  <h4 class="modal-title pull-left">Make a Bet</h4>
+  <h4 class="modal-title pull-left">{{ "Game.Bet" | translate }}</h4>
 </div>
 <div class="modal-body" *ngIf="!mustFullSend">
   <form [formGroup]="betForm">
     <fieldset class="mb-3">
       <button type="button" class="btn btn-primary" (click)="isRangeInput = !isRangeInput">
-        Change Input Type
+        {{ "Game.ChangeInputType" | translate }}
       </button>
     </fieldset>
     <fieldset *ngIf="!isRangeInput">
-      <label for="betAmount">Min Value: {{minValue}}, Max Value: {{maxValue}}</label>
+      <label for="betAmount"><b>{{ "Game.MinimumBet" | translate }}:</b> {{minValue}}, <b>{{ "Game.MaximumBet" | translate }}:</b> {{maxValue}}</label>
       <input
         type="number"
         class="form-control"
@@ -20,7 +20,7 @@
         formControlName="betAmount" />
     </fieldset>
     <fieldset *ngIf="isRangeInput">
-      <label for="betAmount">Amount ({{betForm.value.betAmount}})</label>
+      <label for="betAmount"><b>{{ "Game.Amount" | translate }}</b> ({{betForm.value.betAmount}})</label>
       <input
         type="range"
         class="form-control-range"
@@ -33,7 +33,7 @@
   </form>
 </div>
 <div class="modal-footer">
-  <button type="button" class="btn btn-primary" (click)="fullSend()" [disabled]="betForm.invalid || isPaused">Full Send</button>
-  <button type="button" class="btn btn-primary" (click)="submitBet()" *ngIf="!mustFullSend" [disabled]="betForm.invalid || isPaused">Bet</button>
-  <button type="button" class="btn btn-primary" (click)="passOnBet()" [disabled]="mustMakeABet || isPaused">Pass</button>
+  <button type="button" class="btn btn-primary" (click)="fullSend()" [disabled]="betForm.invalid || isPaused">{{ "Game.FullSend" | translate }}</button>
+  <button type="button" class="btn btn-primary" (click)="submitBet()" *ngIf="!mustFullSend" [disabled]="betForm.invalid || isPaused">{{ "Game.MakeBet" | translate }}</button>
+  <button type="button" class="btn btn-primary" (click)="passOnBet()" [disabled]="mustMakeABet || isPaused">{{ "Game.Pass" | translate }}</button>
 </div>

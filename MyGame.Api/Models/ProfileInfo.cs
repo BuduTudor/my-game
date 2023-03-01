@@ -5,6 +5,7 @@ public class ProfileInfo
     public string Username { get; set; } = string.Empty;
     public string? NickName { get; set; }
     public string? Avatar { get; set; }
+    public string Language { get; set; } = "en";
     public int TimeToChooseQuestionByPlayers { get; set; } = 15;
     public int TimeToAnswerQuestion { get; set; } = 30;
     public int TimeToGiveSecretQuestionAway { get; set; } = 30;

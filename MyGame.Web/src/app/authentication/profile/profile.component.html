@@ -3,10 +3,10 @@
     <button
       type="submit"
       class="btn btn-primary"
-      [disabled]="profileForm.invalid || !profileForm.dirty">Save</button>
+      [disabled]="profileForm.invalid || !profileForm.dirty">{{ "Portal.Save" | translate }}</button>
   </fieldset>
   <fieldset class="form-group">
-    <label for="nickName" class="form-label">Nick Name</label>
+    <label for="nickName" class="form-label"><b>{{ "Portal.NickName" | translate }}</b></label>
     <input
       type="text"
       id="nickName"
@@ -16,8 +16,8 @@
       [class.is-invalid]="profileForm.get('nickName')?.invalid"/>
   </fieldset>
   <fieldset class="form-group">
-    <label for="avatar" class="form-label">Avatar (Max 1MB)</label>
-    <div class="text-danger mb-2" *ngIf="sizeTooLarge">The size of the selected file is too large</div>
+    <label for="avatar" class="form-label"><b>{{ "Portal.AvatarUpload" | translate }}</b></label>
+    <div class="text-danger mb-2" *ngIf="sizeTooLarge">{{ "Portal.AvatarUploadSizeError" | translate }}</div>
     <input
       type="file"
       id="avatar"
@@ -31,7 +31,17 @@
       class="avatar mt-3" />
   </fieldset>
   <fieldset class="form-group">
-    <label class="form-label" class="form-label">Time To Choose Question by Players ({{profileForm.get('timeToChooseQuestionByPlayers')?.value}})</label>
+    <label for="language"><b>{{ "Portal.Language" | translate }}</b></label>
+    <select class="form-select form-control" id="language" name="language" formControlName="language">
+      <option value="en">{{ "Portal.English" | translate }}</option>
+      <option value="ru">{{ "Portal.Russian" | translate }}</option>
+    </select>
+  </fieldset>
+  <fieldset class="form-group">
+    <b>{{ "Portal.GameSettings" | translate }}</b>:
+  </fieldset>
+  <fieldset class="form-group">
+    <label class="form-label" class="form-label">{{ "Portal.TimeToChooseQuestionByPlayers" | translate }} ({{profileForm.get('timeToChooseQuestionByPlayers')?.value}})</label>
     <input
       type="range"
       class="form-control-range"
@@ -42,7 +52,7 @@
       formControlName="timeToChooseQuestionByPlayers" />
   </fieldset>
   <fieldset class="form-group">
-    <label class="form-label" class="form-label">Time To Answer A Question ({{profileForm.get('timeToAnswerQuestion')?.value}})</label>
+    <label class="form-label" class="form-label">{{ "Portal.TimeToAnswerAQuestion" | translate }} ({{profileForm.get('timeToAnswerQuestion')?.value}})</label>
     <input
       type="range"
       class="form-control-range"
@@ -53,7 +63,7 @@
       formControlName="timeToAnswerQuestion" />
   </fieldset>
   <fieldset class="form-group">
-    <label class="form-label" class="form-label">Time To Give A Secret Question Away ({{profileForm.get('timeToGiveSecretQuestionAway')?.value}})</label>
+    <label class="form-label" class="form-label">{{ "Portal.TimeToGiveASecretQuestionAway" | translate }} ({{profileForm.get('timeToGiveSecretQuestionAway')?.value}})</label>
     <input
       type="range"
       class="form-control-range"
@@ -64,7 +74,7 @@
       formControlName="timeToGiveSecretQuestionAway" />
   </fieldset>
   <fieldset class="form-group">
-    <label class="form-label" class="form-label">Time To Make A Bet ({{profileForm.get('timeToMakeABet')?.value}})</label>
+    <label class="form-label" class="form-label">{{ "Portal.TimeToMakeABet" | translate }} ({{profileForm.get('timeToMakeABet')?.value}})</label>
     <input
       type="range"
       class="form-control-range"
@@ -75,7 +85,7 @@
       formControlName="timeToMakeABet" />
   </fieldset>
   <fieldset class="form-group">
-    <label class="form-label" class="form-label">Time To Select A Final Theme ({{profileForm.get('timeToSelectFinalTheme')?.value}})</label>
+    <label class="form-label" class="form-label">{{ "Portal.TimeToSelectAFinalTheme" | translate }} ({{profileForm.get('timeToSelectFinalTheme')?.value}})</label>
     <input
       type="range"
       class="form-control-range"
@@ -86,7 +96,7 @@
       formControlName="timeToSelectFinalTheme" />
   </fieldset>
   <fieldset class="form-group">
-    <label class="form-label" class="form-label">Time To Think On Final Question ({{profileForm.get('timeToThinkOnFinalQuestion')?.value}})</label>
+    <label class="form-label" class="form-label">{{ "Portal.TimeToThinkOnFinalQuestion" | translate }} ({{profileForm.get('timeToThinkOnFinalQuestion')?.value}})</label>
     <input
       type="range"
       class="form-control-range"
@@ -105,7 +115,7 @@
         name="noPenaltyForWrongAnswer"
         formControlName="noPenaltyForWrongAnswer" />
       <label class="form-check-label" for="noPenaltyForWrongAnswer">
-        No Penalty For Wrong Answer
+        {{ "Portal.NoPenaltyForWrongAnswer" | translate }}
       </label>
     </div>
   </fieldset>

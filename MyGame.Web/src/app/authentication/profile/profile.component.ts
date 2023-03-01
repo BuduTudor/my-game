@@ -14,6 +14,7 @@ export class ProfileComponent implements OnInit {
   profileForm!: FormGroup<{
     nickName: FormControl<string>,
     avatar: FormControl<string>,
+    language: FormControl<string>,
     timeToChooseQuestionByPlayers: FormControl<number>,
     timeToAnswerQuestion: FormControl<number>,
     timeToGiveSecretQuestionAway: FormControl<number>,
@@ -69,6 +70,7 @@ export class ProfileComponent implements OnInit {
     this.profileForm = this.formBuilder.group({
       nickName: [this.profile.nickName, Validators.required],
       avatar: [this.profile.avatar],
+      language: [this.profile.language, Validators.required],
       timeToChooseQuestionByPlayers: [this.profile.timeToChooseQuestionByPlayers],
       timeToAnswerQuestion: [this.profile.timeToAnswerQuestion],
       timeToGiveSecretQuestionAway: [this.profile.timeToGiveSecretQuestionAway],
@@ -85,6 +87,7 @@ export class ProfileComponent implements OnInit {
       username: '',
       nickName: this.profileForm.value.nickName!,
       avatar: this.profileForm.value.avatar!,
+      language: this.profileForm.value.language!,
       timeToChooseQuestionByPlayers: this.profileForm.value.timeToChooseQuestionByPlayers!,
       timeToAnswerQuestion: this.profileForm.value.timeToAnswerQuestion!,
       timeToGiveSecretQuestionAway: this.profileForm.value.timeToGiveSecretQuestionAway!,

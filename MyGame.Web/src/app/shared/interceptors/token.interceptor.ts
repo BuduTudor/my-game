@@ -28,7 +28,7 @@ export class TokenInterceptor implements HttpInterceptor {
           this.authenticationService.signOut();
         }
 
-        return throwError(err);
+        return throwError(() => err);
       })
     );;
   }
