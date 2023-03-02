@@ -26,11 +26,11 @@ public class ChangeUserReadinessOperation : IGameSessionOperation
         await coordinator.SendPartialUpdateAsync(session.Id, (state) => new
         {
             state.Players
-        });
+        }).ConfigureAwait(false);
 
         if (session.Players.All(x => x.IsReady))
         {
-            await coordinator.ExecuteOperationAsync(session.Id, new StartGameOperation(UserId));
+            await coordinator.ExecuteOperationAsync(session.Id, new StartGameOperation(UserId)).ConfigureAwait(false);
         }
     }
 }

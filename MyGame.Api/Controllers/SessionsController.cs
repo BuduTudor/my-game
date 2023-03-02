@@ -31,7 +31,7 @@ public class SessionsController : ControllerBase
 
         command.ShowmanId = userId.Value;
 
-        var sessionId = await _gameCoordinator.CreateGameAsync(command);
+        var sessionId = await _gameCoordinator.CreateGameAsync(command).ConfigureAwait(false);
 
         return Ok(sessionId);
     }
@@ -48,12 +48,12 @@ public class SessionsController : ControllerBase
             .Include(x => x.Players)
             .Include(x => x.Showman)
             .OrderByDescending(x => x.CreatedOn);
-        var totalItemsCount = await baseQuery.CountAsync(cancellationToken);
+        var totalItemsCount = await baseQuery.CountAsync(cancellationToken).ConfigureAwait(false);
 
         var lastPossiblePage = totalItemsCount / pageSize;
         var currentPage = Math.Min(Math.Max(1, page), lastPossiblePage);
 
-        var items = await baseQuery.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+        var items = await baseQuery.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken).ConfigureAwait(false);
 
         Response.Headers.Add("Access-Control-Expose-Headers", "X-Pagination");
         Response.Headers.Add("X-Pagination", totalItemsCount.ToString());
@@ -67,7 +67,7 @@ public class SessionsController : ControllerBase
         var userId = User.GetId();
         if (userId == null) return Unauthorized();
 
-        var result = await _gameCoordinator.CanJoinAsync(sessionId, userId.Value);
+        var result = await _gameCoordinator.CanJoinAsync(sessionId, userId.Value).ConfigureAwait(false);
         if (!result)
         {
             return StatusCode(StatusCodes.Status412PreconditionFailed);
@@ -82,7 +82,7 @@ public class SessionsController : ControllerBase
         var userId = User.GetId();
         if (userId == null) return Unauthorized();
 
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new ChangeUserReadinessOperation(userId.Value));
+        await _gameCoordinator.ExecuteOperationAsync(sessionId, new ChangeUserReadinessOperation(userId.Value)).ConfigureAwait(false);
         return Ok();
     }
 
@@ -92,7 +92,7 @@ public class SessionsController : ControllerBase
         var userId = User.GetId();
         if (userId == null) return Unauthorized();
 
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new SelectQuestionOperation(userId.Value, questionId));
+        await _gameCoordinator.ExecuteOperationAsync(sessionId, new SelectQuestionOperation(userId.Value, questionId)).ConfigureAwait(false);
         return Ok();
     }
 
@@ -102,7 +102,7 @@ public class SessionsController : ControllerBase
         var userId = User.GetId();
         if (userId == null) return Unauthorized();
 
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new SelectPlayerOperation(userId.Value, playerId));
+        await _gameCoordinator.ExecuteOperationAsync(sessionId, new SelectPlayerOperation(userId.Value, playerId)).ConfigureAwait(false);
         return Ok();
     }
 
@@ -112,7 +112,7 @@ public class SessionsController : ControllerBase
         var userId = User.GetId();
         if (userId == null) return Unauthorized();
 
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new PauseGameOperation());
+        await _gameCoordinator.ExecuteOperationAsync(sessionId, new PauseGameOperation()).ConfigureAwait(false);
         return Ok();
     }
 
@@ -122,7 +122,7 @@ public class SessionsController : ControllerBase
         var userId = User.GetId();
         if (userId == null) return Unauthorized();
 
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new StartGameOperation(userId.Value));
+        await _gameCoordinator.ExecuteOperationAsync(sessionId, new StartGameOperation(userId.Value)).ConfigureAwait(false);
         return Ok();
     }
 
@@ -132,7 +132,7 @@ public class SessionsController : ControllerBase
         var userId = User.GetId();
         if (userId == null) return Unauthorized();
 
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new RestartGameOperation(userId.Value));
+        await _gameCoordinator.ExecuteOperationAsync(sessionId, new RestartGameOperation(userId.Value)).ConfigureAwait(false);
         return Ok();
     }
 
@@ -142,7 +142,7 @@ public class SessionsController : ControllerBase
         var userId = User.GetId();
         if (userId == null) return Unauthorized();
 
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new PlayerWantsToAnswerOperation(userId.Value));
+        await _gameCoordinator.ExecuteOperationAsync(sessionId, new PlayerWantsToAnswerOperation(userId.Value)).ConfigureAwait(false);
         return Ok();
     }
 
@@ -152,7 +152,7 @@ public class SessionsController : ControllerBase
         var userId = User.GetId();
         if (userId == null) return Unauthorized();
 
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new SubmitAnswerCorrectnessOperation(userId.Value, value));
+        await _gameCoordinator.ExecuteOperationAsync(sessionId, new SubmitAnswerCorrectnessOperation(userId.Value, value)).ConfigureAwait(false);
         return Ok();
     }
 
@@ -164,7 +164,7 @@ public class SessionsController : ControllerBase
 
         command.UserId = userId.Value;
 
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new SubmitBetOperation(command));
+        await _gameCoordinator.ExecuteOperationAsync(sessionId, new SubmitBetOperation(command)).ConfigureAwait(false);
         return Ok();
     }
 
@@ -174,7 +174,7 @@ public class SessionsController : ControllerBase
         var userId = User.GetId();
         if (userId == null) return Unauthorized();
 
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new SelectNextRoundOperation(userId.Value));
+        await _gameCoordinator.ExecuteOperationAsync(sessionId, new SelectNextRoundOperation(userId.Value)).ConfigureAwait(false);
         return Ok();
     }
 
@@ -184,7 +184,7 @@ public class SessionsController : ControllerBase
         var userId = User.GetId();
         if (userId == null) return Unauthorized();
 
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new RemoveThemeOperation(userId.Value, themeId));
+        await _gameCoordinator.ExecuteOperationAsync(sessionId, new RemoveThemeOperation(userId.Value, themeId)).ConfigureAwait(false);
         return Ok();
     }
 
@@ -196,7 +196,7 @@ public class SessionsController : ControllerBase
 
         command.UserId = userId.Value;
 
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new SubmitFinaleBetOperation(command));
+        await _gameCoordinator.ExecuteOperationAsync(sessionId, new SubmitFinaleBetOperation(command)).ConfigureAwait(false);
         return Ok();
     }
 
@@ -208,7 +208,7 @@ public class SessionsController : ControllerBase
 
         command.UserId = userId.Value;
 
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new SubmitFinaleAnswerOperation(command));
+        await _gameCoordinator.ExecuteOperationAsync(sessionId, new SubmitFinaleAnswerOperation(command)).ConfigureAwait(false);
         return Ok();
     }
 
@@ -218,7 +218,7 @@ public class SessionsController : ControllerBase
         var userId = User.GetId();
         if (userId == null) return Unauthorized();
 
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new SkipCurrentQuestionOperation(userId.Value));
+        await _gameCoordinator.ExecuteOperationAsync(sessionId, new SkipCurrentQuestionOperation(userId.Value)).ConfigureAwait(false);
         return Ok();
     }
 
@@ -230,7 +230,7 @@ public class SessionsController : ControllerBase
 
         command.UserId = userId.Value;
 
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new ChangePlayerScoreOperation(command));
+        await _gameCoordinator.ExecuteOperationAsync(sessionId, new ChangePlayerScoreOperation(command)).ConfigureAwait(false);
         return Ok();
     }
 
@@ -240,14 +240,14 @@ public class SessionsController : ControllerBase
         var userId = User.GetId();
         if (userId == null) return Unauthorized();
 
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new AddPlayerOperation(userId.Value));
+        await _gameCoordinator.ExecuteOperationAsync(sessionId, new AddPlayerOperation(userId.Value)).ConfigureAwait(false);
         return Ok();
     }
 
     [HttpDelete("{sessionId}")]
     public async Task<IActionResult> Delete(Guid sessionId)
     {
-        await _gameCoordinator.DeleteSessionAsync(sessionId);
+        await _gameCoordinator.DeleteSessionAsync(sessionId).ConfigureAwait(false);
         return Ok();
     }
 }

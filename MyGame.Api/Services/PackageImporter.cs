@@ -15,7 +15,7 @@ using System.Xml.Serialization;
 
 namespace MyGame.Api.Services;
 
-public class PackageImporter : IPackageImporter
+public partial class PackageImporter : IPackageImporter
 {
     private const string ContentFileName = "content.xml";
     private readonly SHA256 _sha256 = SHA256.Create();
@@ -23,7 +23,7 @@ public class PackageImporter : IPackageImporter
     private readonly ILogger<PackageImporter> _logger;
     private readonly StorageOptions _storageOptions;
 
-    public PackageImporter(MyGameContext myGameContext, ILogger<PackageImporter> logger, IOptions<StorageOptions> options = null)
+    public PackageImporter(MyGameContext myGameContext, ILogger<PackageImporter> logger, IOptions<StorageOptions>? options = null)
     {
         _myGameContext = myGameContext;
         _logger = logger;
@@ -32,14 +32,14 @@ public class PackageImporter : IPackageImporter
 
     public async Task<PackageEntity> ImportAsync(string archivePath, string packageName, Guid userId, CancellationToken cancellationToken)
     {
-        var existingPackageByName = await _myGameContext.Packages.FirstOrDefaultAsync(x => x.Name == packageName, cancellationToken);
+        var existingPackageByName = await _myGameContext.Packages.FirstOrDefaultAsync(x => x.Name == packageName, cancellationToken).ConfigureAwait(false);
         if (existingPackageByName != null) throw new PackageNameAlreadyExistsException();
 
         var file = new FileInfo(archivePath);
         if (!file.Exists) throw new FileNotFoundException();
 
         var checksum = GetHashSha256(file.FullName);
-        var existingPackage = await _myGameContext.Packages.FirstOrDefaultAsync(x => x.Checksum == checksum, cancellationToken);
+        var existingPackage = await _myGameContext.Packages.FirstOrDefaultAsync(x => x.Checksum == checksum, cancellationToken).ConfigureAwait(false);
         if (existingPackage != null) throw new PackageChecksumAlreadyExistsException(existingPackage.Name);
 
         var id = Guid.NewGuid();
@@ -54,7 +54,7 @@ public class PackageImporter : IPackageImporter
         var contentXmlPath = Path.Combine(folderPath, ContentFileName);
         var content = new StringBuilder(File.ReadAllText(contentXmlPath));
 
-        var regex = new Regex(@"(Images|Video|Audio)/(.*)");
+        var regex = MyRegex();
 
         foreach (var zip in files)
         {
@@ -98,8 +98,8 @@ public class PackageImporter : IPackageImporter
             PackageJson = JsonConvert.SerializeObject(package)
         };
 
-        await _myGameContext.Packages.AddAsync(entity, cancellationToken);
-        await _myGameContext.SaveChangesAsync(cancellationToken);
+        await _myGameContext.Packages.AddAsync(entity, cancellationToken).ConfigureAwait(false);
+        await _myGameContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         return entity;
     }
@@ -116,4 +116,7 @@ public class PackageImporter : IPackageImporter
 
         return hash.ToString();
     }
+
+    [GeneratedRegex("(Images|Video|Audio)/(.*)")]
+    private static partial Regex MyRegex();
 }

@@ -17,7 +17,7 @@ public class SubmitPlayerBetAction : IGameAction
     {
         var command = new GameSessionBetCommand
         {
-            UserId = session.UserMakingABet.Value
+            UserId = session.UserMakingABet!.Value
         };
 
         var player = session.Players.FirstOrDefault(x => x.Id == command.UserId);
@@ -25,13 +25,15 @@ public class SubmitPlayerBetAction : IGameAction
 
         if (player.MustMakeABet)
         {
-            command.Amount = session.CurrentQuestion.NextBetPrice;
+            command.Amount = session.CurrentQuestion!.NextBetPrice;
         }
         else
         {
             command.IsPass = true;
         }
 
-        await coordinator.ExecuteOperationAsync(session.Id, new SubmitBetOperation(command));
+        await coordinator
+            .ExecuteOperationAsync(session.Id, new SubmitBetOperation(command))
+            .ConfigureAwait(false);
     }
 }

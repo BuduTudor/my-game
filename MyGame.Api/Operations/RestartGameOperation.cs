@@ -62,6 +62,6 @@ public class RestartGameOperation : IGameSessionOperation
         });
         session.RequiresSave = true;
 
-        await coordinator.SendGameStateAsync(session.Id);
+        await coordinator.SendGameStateAsync(session.Id).ConfigureAwait(false);
     }
 }

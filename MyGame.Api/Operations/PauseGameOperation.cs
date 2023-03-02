@@ -25,6 +25,6 @@ public class PauseGameOperation : IGameSessionOperation
         {
             state.IsPaused,
             state.Timer
-        });
+        }).ConfigureAwait(false);
     }
 }

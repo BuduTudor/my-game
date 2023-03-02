@@ -25,6 +25,6 @@ public class SessionFinishedAction : IGameAction
             state.Timer,
             state.IsFinished,
             state.CurrentQuestion
-        });
+        }).ConfigureAwait(false);
     }
 }

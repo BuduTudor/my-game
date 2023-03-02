@@ -102,6 +102,6 @@ public class SubmitBetOperation : IGameSessionOperation
             state.Timer,
             state.BetPrice,
             state.UserAnsweringQuestion
-        });
+        }).ConfigureAwait(false);
     }
 }

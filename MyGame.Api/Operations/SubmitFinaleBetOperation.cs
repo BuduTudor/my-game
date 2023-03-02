@@ -31,13 +31,13 @@ public class SubmitFinaleBetOperation : IGameSessionOperation
         await coordinator.SendPartialUpdateAsync(session.Id, (state) => new
         {
             state.Players
-        });
+        }).ConfigureAwait(false);
 
         var eligiblePlayers = session.Players.Where(x => x.CurrentScore > 0 && !x.IsDisconnected).ToList();
         var submittedPlayers = eligiblePlayers.Where(x => x.FinalRoundBet != null && !x.IsDisconnected).ToList();
         if (eligiblePlayers.Count == submittedPlayers.Count)
         {
-            await coordinator.ExecuteOperationAsync(session.Id, new StartCollectingFinaleAnswersOperation());
+            await coordinator.ExecuteOperationAsync(session.Id, new StartCollectingFinaleAnswersOperation()).ConfigureAwait(false);
         }
     }
 }

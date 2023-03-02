@@ -22,11 +22,11 @@ public class SkipCurrentQuestionOperation : IGameSessionOperation
 
         if (session.UserAnsweringQuestion == null && session.DisplayingCorrectAnswer && !session.IsFinalRound)
         {
-            await new NextQuestionTransitionAction().ExecuteAsync(session, coordinator);
+            await new NextQuestionTransitionAction().ExecuteAsync(session, coordinator).ConfigureAwait(false);
             return;
         }
 
         session.UserAnsweringQuestion = null;
-        await coordinator.ExecuteOperationAsync(session.Id, new SubmitAnswerCorrectnessOperation(UserId, false));
+        await coordinator.ExecuteOperationAsync(session.Id, new SubmitAnswerCorrectnessOperation(UserId, false)).ConfigureAwait(false);
     }
 }

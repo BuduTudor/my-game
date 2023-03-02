@@ -28,6 +28,8 @@ public class SelectRandomEligiblePlayerOperation : IGameSessionOperation
         var minScore = possibleSelections.Min(x => x.CurrentScore);
         var eligiblePlayers = possibleSelections.Where(x => x.CurrentScore == minScore).ToList();
         var player = eligiblePlayers[_random.Next(eligiblePlayers.Count)];
-        await coordinator.ExecuteOperationAsync(session.Id, new SelectPlayerOperation(session.Showman.Id, player.Id));
+        await coordinator
+            .ExecuteOperationAsync(session.Id, new SelectPlayerOperation(session.Showman.Id, player.Id))
+            .ConfigureAwait(false);
     }
 }

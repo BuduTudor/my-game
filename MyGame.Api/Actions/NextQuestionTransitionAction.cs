@@ -17,7 +17,7 @@ public class NextQuestionTransitionAction : IGameAction
         var questions = session.Rounds[session.CurrentRound - 1].Themes.SelectMany(x => x.Questions).Where(x => !x.IsComplete).ToList();
         if (!questions.Any())
         {
-            await coordinator.ExecuteOperationAsync(session.Id, new SelectNextRoundOperation(session.Showman.Id));
+            await coordinator.ExecuteOperationAsync(session.Id, new SelectNextRoundOperation(session.Showman.Id)).ConfigureAwait(false);
             return;
         }
 
@@ -31,6 +31,6 @@ public class NextQuestionTransitionAction : IGameAction
             state.CurrentQuestion,
             state.DisplayingCorrectAnswer,
             state.Timer
-        });
+        }).ConfigureAwait(false);
     }
 }

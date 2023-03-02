@@ -6,7 +6,7 @@ namespace MyGame.Api.Actions;
 
 public class SelectNextQuestionAction : IGameAction
 {
-    private static readonly Random _random = new Random();
+    private static readonly Random _random = new();
 
     public bool CanBePerformed(GameSession session)
     {
@@ -18,6 +18,8 @@ public class SelectNextQuestionAction : IGameAction
     {
         var questions = session.Rounds[session.CurrentRound - 1].Themes.SelectMany(x => x.Questions).Where(x => !x.IsComplete).ToList();
         var question = questions[_random.Next(questions.Count)];
-        await coordinator.ExecuteOperationAsync(session.Id, new SelectQuestionOperation(session.UserSelectingQuestion.Value, question.Id));
+        await coordinator
+            .ExecuteOperationAsync(session.Id, new SelectQuestionOperation(session.UserSelectingQuestion!.Value, question.Id))
+            .ConfigureAwait(false);
     }
 }

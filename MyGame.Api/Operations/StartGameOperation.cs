@@ -31,6 +31,6 @@ public class StartGameOperation : IGameSessionOperation
             state.IsStarted,
             state.PresentingRound,
             state.Timer
-        });
+        }).ConfigureAwait(false);
     }
 }

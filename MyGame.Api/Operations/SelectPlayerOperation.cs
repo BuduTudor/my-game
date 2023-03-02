@@ -45,6 +45,6 @@ public class SelectPlayerOperation : IGameSessionOperation
             state.UserSelectingQuestion,
             state.UserAnsweringQuestion,
             state.Timer
-        });
+        }).ConfigureAwait(false);
     }
 }

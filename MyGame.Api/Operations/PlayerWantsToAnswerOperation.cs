@@ -45,7 +45,7 @@ public class PlayerWantsToAnswerOperation : IGameSessionOperation
             {
                 state.UserAnsweringQuestion,
                 state.Timer
-            });
+            }).ConfigureAwait(false);
         }
     }
 }

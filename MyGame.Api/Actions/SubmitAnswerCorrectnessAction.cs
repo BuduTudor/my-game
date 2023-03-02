@@ -14,6 +14,8 @@ public class SubmitAnswerCorrectnessAction : IGameAction
 
     public async Task ExecuteAsync(GameSession session, IGameCoordinator coordinator)
     {
-        await coordinator.ExecuteOperationAsync(session.Id, new SubmitAnswerCorrectnessOperation(session.Showman.Id, false));
+        await coordinator
+            .ExecuteOperationAsync(session.Id, new SubmitAnswerCorrectnessOperation(session.Showman.Id, false))
+            .ConfigureAwait(false);
     }
 }

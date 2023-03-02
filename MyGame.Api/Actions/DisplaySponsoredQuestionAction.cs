@@ -22,6 +22,6 @@ public class DisplaySponsoredQuestionAction : IGameAction
         {
             state.DisplayingSponsoredMessage,
             state.Timer
-        });
+        }).ConfigureAwait(false);
     }
 }

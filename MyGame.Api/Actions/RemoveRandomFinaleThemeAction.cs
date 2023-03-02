@@ -17,6 +17,8 @@ public class RemoveRandomFinaleThemeAction : IGameAction
     {
         var themes = session.Rounds[session.CurrentRound - 1].Themes.Where(x => !x.IsRemoved).ToList();
         var theme = themes[_random.Next(themes.Count)];
-        await coordinator.ExecuteOperationAsync(session.Id, new RemoveThemeOperation(session.UserRemovingTheme ?? session.Showman.Id, theme.Id));
+        await coordinator
+            .ExecuteOperationAsync(session.Id, new RemoveThemeOperation(session.UserRemovingTheme ?? session.Showman.Id, theme.Id))
+            .ConfigureAwait(false);
     }
 }

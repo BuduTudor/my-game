@@ -19,6 +19,8 @@ public class StartCollectingFinaleAnswersAction : IGameAction
         {
             player.FinalRoundBet = player.CurrentScore;
         }
-        await coordinator.ExecuteOperationAsync(session.Id, new StartCollectingFinaleAnswersOperation());
+        await coordinator
+            .ExecuteOperationAsync(session.Id, new StartCollectingFinaleAnswersOperation())
+            .ConfigureAwait(false);
     }
 }

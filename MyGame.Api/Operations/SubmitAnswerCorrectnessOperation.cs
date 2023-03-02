@@ -21,7 +21,7 @@ public class SubmitAnswerCorrectnessOperation : IGameSessionOperation
 
         if (session.IsFinalRound)
         {
-            await HandleFinaleQuestion(session, coordinator);
+            await HandleFinaleQuestion(session, coordinator).ConfigureAwait(false);
             return;
         }
 
@@ -36,11 +36,11 @@ public class SubmitAnswerCorrectnessOperation : IGameSessionOperation
 
         if (session.UserAnsweringQuestion == null)
         {
-            await HandleNoPlayerAnsweringTheQuestion(session, coordinator);
+            await HandleNoPlayerAnsweringTheQuestion(session, coordinator).ConfigureAwait(false);
             return;
         }
 
-        await HandlePlayerAnsweringQuestion(session, coordinator);
+        await HandlePlayerAnsweringQuestion(session, coordinator).ConfigureAwait(false);
     }
 
     private async Task HandleFinaleQuestion(GameSession session, IGameCoordinator coordinator)
@@ -68,7 +68,7 @@ public class SubmitAnswerCorrectnessOperation : IGameSessionOperation
             state.DisplayingCorrectAnswer,
             state.UserAwaitingFinaleDecision,
             state.Players
-        });
+        }).ConfigureAwait(false);
     }
 
     private async Task HandleNoPlayerAnsweringTheQuestion(GameSession session, IGameCoordinator coordinator)
@@ -88,7 +88,7 @@ public class SubmitAnswerCorrectnessOperation : IGameSessionOperation
             state.Timer,
             state.Round,
             state.DisplayingCorrectAnswer
-        });
+        }).ConfigureAwait(false);
     }
 
     private async Task HandlePlayerAnsweringQuestion(GameSession session, IGameCoordinator coordinator)
@@ -124,6 +124,6 @@ public class SubmitAnswerCorrectnessOperation : IGameSessionOperation
             state.UserAnsweringQuestion,
             state.Round,
             state.DisplayingCorrectAnswer
-        });
+        }).ConfigureAwait(false);
     }
 }

@@ -19,6 +19,6 @@ public class StartCheckingFinaleAnswersAction : IGameAction
         {
             player.FinalRoundAnswer = "No Answer";
         }
-        await coordinator.ExecuteOperationAsync(session.Id, new StartCheckingFinaleAnswersOperation());
+        await coordinator.ExecuteOperationAsync(session.Id, new StartCheckingFinaleAnswersOperation()).ConfigureAwait(false);
     }
 }

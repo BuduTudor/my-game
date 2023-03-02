@@ -19,6 +19,6 @@ public class StartCheckingFinaleAnswersOperation : IGameSessionOperation
             state.Timer,
             state.UserAwaitingFinaleDecision,
             state.Players
-        });
+        }).ConfigureAwait(false);
     }
 }

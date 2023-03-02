@@ -34,6 +34,6 @@ public class PresentingRoundAction : IGameAction
             state.UserSelectingPlayer,
             state.UserSelectingQuestion,
             state.Timer
-        });
+        }).ConfigureAwait(false);
     }
 }

@@ -41,14 +41,14 @@ public class JoinSessionOperation : IGameSessionOperation
 
         session.RequiresSave = true;
 
-        var user = await context.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Id == participant.Id);
+        var user = await context.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Id == participant.Id).ConfigureAwait(false);
         if (user == null) return;
 
         participant.NickName = user.NickName ?? user.Username;
         participant.Avatar = user.Avatar;
         participant.IsDisconnected = false;
 
-        await coordinator.SendGameStateAsync(session.Id);
-        await coordinator.SendPlayerAvatarsAsync(session.Id);
+        await coordinator.SendGameStateAsync(session.Id).ConfigureAwait(false);
+        await coordinator.SendPlayerAvatarsAsync(session.Id);.ConfigureAwait(false)
     }
 }

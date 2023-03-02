@@ -12,6 +12,8 @@ public class SendCurrentQuestionAction : IGameAction
 
     public async Task ExecuteAsync(GameSession session, IGameCoordinator coordinator)
     {
+        if (session.CurrentQuestion == null) return;
+
         session.DisplayingSelectedQuestion = false;
 
         var userId = session.LastQuestionSelectedBy;
@@ -55,6 +57,6 @@ public class SendCurrentQuestionAction : IGameAction
             state.BetPrice,
             state.UserAnsweringQuestion,
             state.DisplayingSponsoredMessage
-        });
+        }).ConfigureAwait(false);
     }
 }

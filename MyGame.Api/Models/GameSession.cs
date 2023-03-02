@@ -36,7 +36,7 @@ public class GameSession
     public Guid? UserAwaitingFinaleDecision { get; set; }
     public bool IsFinalRound => Rounds[CurrentRound - 1].IsFinal;
 
-    public (GameSessionTheme?, GameSessionQuestion?) FindQuestion(Guid questionId)
+    public (GameSessionTheme, GameSessionQuestion) FindQuestion(Guid questionId)
     {
         foreach (var theme in Rounds[CurrentRound - 1].Themes)
         {
@@ -49,7 +49,7 @@ public class GameSession
             }
         }
 
-        return (null, null);
+        throw new ArgumentException($"Could not find question {questionId}");
     }
 
     public void MarkCurrentQuestionAsComplete()

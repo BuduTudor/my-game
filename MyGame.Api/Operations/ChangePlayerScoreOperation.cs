@@ -27,6 +27,6 @@ public class ChangePlayerScoreOperation : IGameSessionOperation
         await coordinator.SendPartialUpdateAsync(session.Id, (state) => new
         {
             state.Players
-        });
+        }).ConfigureAwait(false);
     }
 }

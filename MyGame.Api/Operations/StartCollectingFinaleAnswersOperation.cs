@@ -21,6 +21,6 @@ public class StartCollectingFinaleAnswersOperation : IGameSessionOperation
             state.UserRemovingTheme,
             state.Timer,
             state.BettingOnFinalRound
-        });
+        }).ConfigureAwait(false);
     }
 }

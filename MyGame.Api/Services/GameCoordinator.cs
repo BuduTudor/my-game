@@ -19,8 +19,8 @@ public class GameCoordinator : IGameCoordinator
     private readonly IHubContext<SessionHub> _sessionHub;
     private readonly IGameRoundCreator _gameRoundCreator;
     private readonly ILogger<GameCoordinator> _logger;
-    private static readonly ConcurrentDictionary<Guid, GameSession> _gameSessions = new ConcurrentDictionary<Guid, GameSession>();
-    private readonly List<IGameAction> _actions = new List<IGameAction>
+    private static readonly ConcurrentDictionary<Guid, GameSession> _gameSessions = new();
+    private readonly List<IGameAction> _actions = new()
     {
         new PresentingRoundAction(),
         new DisplaySponsoredQuestionAction(),
@@ -48,8 +48,8 @@ public class GameCoordinator : IGameCoordinator
 
     public async Task<Guid> CreateGameAsync(CreateGameSessionCommand command)
     {
-        var showman = await _myGameContext.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Id == command.ShowmanId);
-        var package = await _myGameContext.Packages.AsNoTracking().FirstOrDefaultAsync(x => x.Id == command.PackageId);
+        var showman = await _myGameContext.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Id == command.ShowmanId).ConfigureAwait(false);
+        var package = await _myGameContext.Packages.AsNoTracking().FirstOrDefaultAsync(x => x.Id == command.PackageId).ConfigureAwait(false);
 
         if (showman == null || package == null) throw new Exception("Prerequisite details not found");
 
@@ -90,15 +90,15 @@ public class GameCoordinator : IGameCoordinator
             }
         };
 
-        await _myGameContext.Sessions.AddAsync(sessionEntity);
-        await _myGameContext.SaveChangesAsync();
+        await _myGameContext.Sessions.AddAsync(sessionEntity).ConfigureAwait(false);
+        await _myGameContext.SaveChangesAsync().ConfigureAwait(false);
 
         return session.Id;
     }
 
     public async Task<bool> CanJoinAsync(Guid sessionId, Guid userId)
     {
-        var session = await LoadGameSessionAsync(sessionId);
+        var session = await LoadGameSessionAsync(sessionId).ConfigureAwait(false);
         if (session == null) return false;
 
         return session.Showman.Id == userId ||
@@ -108,16 +108,16 @@ public class GameCoordinator : IGameCoordinator
 
     public async Task ExecuteOperationAsync(Guid sessionId, IGameSessionOperation operation)
     {
-        var session = await LoadGameSessionAsync(sessionId);
+        var session = await LoadGameSessionAsync(sessionId).ConfigureAwait(false);
         if (session == null) return;
 
         try
         {
-            await operation.Execute(session, _myGameContext, this);
+            await operation.Execute(session, _myGameContext, this).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex.Message, ex);
+            _logger.LogError(ex, ex.Message);
         }
     }
 
@@ -141,42 +141,42 @@ public class GameCoordinator : IGameCoordinator
             {
                 state.Players,
                 state.Showman
-            });
+            }).ConfigureAwait(false);
         }
     }
 
     public async Task SendGameStateAsync(Guid sessionId)
     {
-        var session = await LoadGameSessionAsync(sessionId);
+        var session = await LoadGameSessionAsync(sessionId).ConfigureAwait(false);
         if (session == null) return;
 
         var state = session.ToGameState();
-        await SendMessageToSession(sessionId, "GameState", state);
+        await SendMessageToSession(sessionId, "GameState", state).ConfigureAwait(false);
     }
 
     public async Task SendPartialUpdateAsync(Guid sessionId, Func<GameState, object> selector)
     {
-        var session = await LoadGameSessionAsync(sessionId);
+        var session = await LoadGameSessionAsync(sessionId).ConfigureAwait(false);
         if (session == null) return;
 
         var state = session.ToGameState();
         var update = selector(state);
 
-        await SendMessageToSession(sessionId, "PartialUpdate", update);
+        await SendMessageToSession(sessionId, "PartialUpdate", update).ConfigureAwait(false);
     }
 
     public async Task SendPlayerAvatarsAsync(Guid sessionId)
     {
-        var session = await LoadGameSessionAsync(sessionId);
+        var session = await LoadGameSessionAsync(sessionId).ConfigureAwait(false);
         if (session == null) return;
 
         var avatars = session.Players.Union(new[] { session.Showman }).Select(x => x.ToParticipantAvatar()).ToList();
-        await SendMessageToSession(sessionId, "Avatars", avatars);
+        await SendMessageToSession(sessionId, "Avatars", avatars).ConfigureAwait(false);
     }
 
     public async Task SendMessageToSession(Guid sessionId, string methodName, object value)
     {
-        await _sessionHub.Clients.Groups(sessionId.ToString()).SendAsync(methodName, value);
+        await _sessionHub.Clients.Groups(sessionId.ToString()).SendAsync(methodName, value).ConfigureAwait(false);
     }
 
     public async Task ExecuteGameLogicAsync()
@@ -189,7 +189,7 @@ public class GameCoordinator : IGameCoordinator
             {
                 session.RequiresSave = false;
                 session.LastSavedOn = DateTime.UtcNow;
-                await SaveSessionAsync(session);
+                await SaveSessionAsync(session).ConfigureAwait(false);
             }
 
             if (session.FinishedOn != null || (DateTime.UtcNow - session.LastSavedOn).TotalMinutes > 60)
@@ -207,18 +207,18 @@ public class GameCoordinator : IGameCoordinator
             var action = _actions.FirstOrDefault(x => x.CanBePerformed(session));
             if (action == null) continue;
 
-            await action.ExecuteAsync(session, this);
+            await action.ExecuteAsync(session, this).ConfigureAwait(false);
         }
     }
 
     public async Task DeleteSessionAsync(Guid sessionId)
     {
-        var session = await _myGameContext.Sessions.FindAsync(sessionId);
+        var session = await _myGameContext.Sessions.FindAsync(sessionId).ConfigureAwait(false);
         if (session == null) return;
 
         _gameSessions.TryRemove(sessionId, out _);
         _myGameContext.Remove(session);
-        await _myGameContext.SaveChangesAsync();
+        await _myGameContext.SaveChangesAsync().ConfigureAwait(false);
     }
 
     private async Task<GameSession?> LoadGameSessionAsync(Guid sessionId)
@@ -228,7 +228,8 @@ public class GameCoordinator : IGameCoordinator
             var session = await _myGameContext
                 .Sessions
                 .Include(x => x.State)
-                .FirstOrDefaultAsync(x => x.Id == sessionId);
+                .FirstOrDefaultAsync(x => x.Id == sessionId)
+                .ConfigureAwait(false);
 
             if (session == null) return null;
 
@@ -244,7 +245,8 @@ public class GameCoordinator : IGameCoordinator
             .Sessions
             .Include(x => x.State)
             .Include(x => x.Players)
-            .FirstOrDefaultAsync(x => x.Id == session.Id);
+            .FirstOrDefaultAsync(x => x.Id == session.Id)
+            .ConfigureAwait(false);
         if (entity == null) return;
 
         entity.FinishedOn = session.FinishedOn;
@@ -253,12 +255,12 @@ public class GameCoordinator : IGameCoordinator
         {
             if (!entity.Players.Any(x => x.Id == player.Id))
             {
-                var user = await _myGameContext.Users.FindAsync(player.Id);
+                var user = await _myGameContext.Users.FindAsync(player.Id).ConfigureAwait(false);
                 if (user == null) continue;
                 entity.Players.Add(user);
             }
         }
         entity.CurrentRound = session.CurrentRound;
-        await _myGameContext.SaveChangesAsync();
+        await _myGameContext.SaveChangesAsync().ConfigureAwait(false);
     }
 }

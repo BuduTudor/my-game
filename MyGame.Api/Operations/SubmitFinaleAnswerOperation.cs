@@ -30,14 +30,14 @@ public class SubmitFinaleAnswerOperation : IGameSessionOperation
         await coordinator.SendPartialUpdateAsync(session.Id, (state) => new
         {
             state.Players
-        });
+        }).ConfigureAwait(false);
 
         var eligiblePlayers = session.Players.Where(x => x.CurrentScore > 0 && !x.IsDisconnected).ToList();
         var submittedPlayers = eligiblePlayers.Where(x => !string.IsNullOrEmpty(x.FinalRoundAnswer) && !x.IsDisconnected).ToList();
 
         if (eligiblePlayers.Count == submittedPlayers.Count)
         {
-            await coordinator.ExecuteOperationAsync(session.Id, new StartCheckingFinaleAnswersOperation());
+            await coordinator.ExecuteOperationAsync(session.Id, new StartCheckingFinaleAnswersOperation()).ConfigureAwait(false);
         }
     }
 }

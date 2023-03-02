@@ -57,6 +57,6 @@ public class RemoveThemeOperation : IGameSessionOperation
             state.Timer,
             state.BettingOnFinalRound,
             state.Round
-        });
+        }).ConfigureAwait(false);
     }
 }

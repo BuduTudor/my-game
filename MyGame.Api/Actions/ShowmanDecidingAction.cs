@@ -23,6 +23,6 @@ public class ShowmanDecidingAction : IGameAction
         {
             state.ShowmanDeciding,
             state.Timer
-        });
+        }).ConfigureAwait(false);
     }
 }

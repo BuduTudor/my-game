@@ -44,7 +44,7 @@ public class PackagesController : ControllerBase
 
         try
         {
-            var form = await Request.ReadFormAsync();
+            var form = await Request.ReadFormAsync().ConfigureAwait(false);
             if (!form.Files.Any()) return BadRequest();
 
             var packageName = form["name"].ToString();
@@ -53,10 +53,10 @@ public class PackagesController : ControllerBase
 
             using (var stream = System.IO.File.Create(filePath))
             {
-                await form.Files[0].CopyToAsync(stream, cancellationToken);
+                await form.Files[0].CopyToAsync(stream, cancellationToken).ConfigureAwait(false);
             }
 
-            var package = await _packageImporter.ImportAsync(filePath, packageName, userId.Value, cancellationToken);
+            var package = await _packageImporter.ImportAsync(filePath, packageName, userId.Value, cancellationToken).ConfigureAwait(false);
 
             return Ok(package.Id);
         }
@@ -90,12 +90,12 @@ public class PackagesController : ControllerBase
             .AsNoTracking()
             .Include(x => x.UploadedByUser)
             .OrderByDescending(x => x.UploadedOn);
-        var totalItemsCount = await baseQuery.CountAsync(cancellationToken);
+        var totalItemsCount = await baseQuery.CountAsync(cancellationToken).ConfigureAwait(false);
 
         var lastPossiblePage = totalItemsCount / pageSize;
         var currentPage = Math.Min(Math.Max(1, page), lastPossiblePage);
 
-        var items = await baseQuery.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+        var items = await baseQuery.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken).ConfigureAwait(false);
 
         Response.Headers.Add("Access-Control-Expose-Headers", "X-Pagination");
         Response.Headers.Add("X-Pagination", totalItemsCount.ToString());
@@ -108,7 +108,8 @@ public class PackagesController : ControllerBase
     {
         var package = await _myGameContext.Packages
             .Include(x => x.UploadedByUser)
-            .FirstOrDefaultAsync(x => x.Id == packageId, cancellationToken);
+            .FirstOrDefaultAsync(x => x.Id == packageId, cancellationToken)
+            .ConfigureAwait(false);
         if (package == null)
         {
             return NotFound();
@@ -120,7 +121,7 @@ public class PackagesController : ControllerBase
     [HttpDelete("{packageId}")]
     public async Task<IActionResult> DeletePacakge(Guid packageId, CancellationToken cancellationToken)
     {
-        var package = await _myGameContext.Packages.FirstOrDefaultAsync(x => x.Id == packageId, cancellationToken);
+        var package = await _myGameContext.Packages.FirstOrDefaultAsync(x => x.Id == packageId, cancellationToken).ConfigureAwait(false);
         if (package != null)
         {
             var path = Path.Combine(_storageOptions.Path, package.Id.ToString());
@@ -130,7 +131,7 @@ public class PackagesController : ControllerBase
             }
 
             _myGameContext.Remove(package);
-            await _myGameContext.SaveChangesAsync(cancellationToken);
+            await _myGameContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
         return Ok();
     }

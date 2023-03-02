@@ -32,6 +32,6 @@ public class SelectQuestionOperation : IGameSessionOperation
         session.Timer = new GameSessionTimer(2);
         session.DisplayingSelectedQuestion = true;
 
-        await coordinator.SendMessageToSession(session.Id, "QuestionSelected", QuestionId);
+        await coordinator.SendMessageToSession(session.Id, "QuestionSelected", QuestionId).ConfigureAwait(false);
     }
 }

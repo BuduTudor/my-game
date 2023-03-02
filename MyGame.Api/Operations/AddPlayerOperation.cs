@@ -25,6 +25,6 @@ public class AddPlayerOperation : IGameSessionOperation
         await coordinator.SendPartialUpdateAsync(session.Id, state => new
         {
             state.MaximumNumberOfPlayers
-        });
+        }).ConfigureAwait(false);
     }
 }

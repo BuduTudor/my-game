@@ -27,7 +27,7 @@ public class AuthenticationController : ControllerBase
             return BadRequest();
         }
 
-        return await _authenticationService.AuthenticateAsync(userCredentials, cancellationToken);
+        return await _authenticationService.AuthenticateAsync(userCredentials, cancellationToken).ConfigureAwait(false);
     }
 
     [HttpPost("register")]
@@ -37,6 +37,6 @@ public class AuthenticationController : ControllerBase
         {
             return BadRequest();
         }
-        return await _authenticationService.RegisterAsync(command, cancellationToken);
+        return await _authenticationService.RegisterAsync(command, cancellationToken).ConfigureAwait(false);
     }
 }

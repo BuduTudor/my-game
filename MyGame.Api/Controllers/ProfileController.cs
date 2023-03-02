@@ -25,7 +25,7 @@ public class ProfileController : ControllerBase
         var id = User.GetId();
         if (id == null) return Unauthorized();
 
-        var user = await _myGameContext.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        var user = await _myGameContext.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, cancellationToken).ConfigureAwait(false);
         if (user == null) return Unauthorized();
 
         return Ok(user.ToProfileInfo());
@@ -37,11 +37,11 @@ public class ProfileController : ControllerBase
         var id = User.GetId();
         if (id == null) return Unauthorized();
 
-        var user = await _myGameContext.Users.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        var user = await _myGameContext.Users.FirstOrDefaultAsync(x => x.Id == id, cancellationToken).ConfigureAwait(false);
         if (user == null) return Unauthorized();
 
         user.Apply(profileInfo);
-        await _myGameContext.SaveChangesAsync(cancellationToken);
+        await _myGameContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         return Ok();
     }

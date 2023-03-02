@@ -27,7 +27,7 @@ public class AuthenticationService : IAuthenticationService
 
     public async Task<AuthenticationResult> AuthenticateAsync(UserCredentials credentials, CancellationToken cancellationToken)
     {
-        var user = await FindUserAsync(credentials.Username, cancellationToken);
+        var user = await FindUserAsync(credentials.Username, cancellationToken).ConfigureAwait(false);
         if (user == null)
         {
             return AuthenticationResult.Failed();
@@ -47,7 +47,7 @@ public class AuthenticationService : IAuthenticationService
 
     public async Task<AuthenticationResult> RegisterAsync(CreateUserCommand command, CancellationToken cancellationToken)
     {
-        var existingUser = await FindUserAsync(command.Username, cancellationToken);
+        var existingUser = await FindUserAsync(command.Username, cancellationToken).ConfigureAwait(false);
         if (existingUser != null)
         {
             return AuthenticationResult.Failed();
@@ -62,13 +62,13 @@ public class AuthenticationService : IAuthenticationService
             Language = command.Language
         };
         _myGameContext.Users.Add(user);
-        await _myGameContext.SaveChangesAsync(cancellationToken);
+        await _myGameContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         return await AuthenticateAsync(new UserCredentials
         {
             Username = command.Username,
             Password = command.Password
-        }, cancellationToken);
+        }, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<UserEntity?> FindUserAsync(string username, CancellationToken cancellationToken)
@@ -77,7 +77,8 @@ public class AuthenticationService : IAuthenticationService
             .Users
             .AsNoTracking()
             .Where(x => x.Username == username)
-            .FirstOrDefaultAsync(cancellationToken);
+            .FirstOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
     }
 
     private string GenerateAuthenticationToken(UserEntity user)
