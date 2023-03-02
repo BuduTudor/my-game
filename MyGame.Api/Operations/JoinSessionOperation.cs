@@ -49,6 +49,6 @@ public class JoinSessionOperation : IGameSessionOperation
         participant.IsDisconnected = false;
 
         await coordinator.SendGameStateAsync(session.Id).ConfigureAwait(false);
-        await coordinator.SendPlayerAvatarsAsync(session.Id);.ConfigureAwait(false)
+        await coordinator.SendPlayerAvatarsAsync(session.Id).ConfigureAwait(false);
     }
 }

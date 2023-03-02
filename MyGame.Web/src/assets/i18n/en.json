@@ -52,7 +52,11 @@
     "GameSettings": "Game settings",
     "Language": "Language",
     "English": "English",
-    "Russian": "Russian"
+    "Russian": "Russian",
+    "PackageProcessingProgress": "Package processing progress",
+    "ProcessingRound": "Processing round: {{name}}",
+    "ProcessingTheme": "Processing theme: {{name}}",
+    "DurationLookup": "Looking up the duration for media of type: {{mediaType}}"
   },
   "Game": {
     "RightAnswer": "Right Answer",

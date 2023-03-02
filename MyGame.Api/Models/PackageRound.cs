@@ -1,16 +1,9 @@
-﻿using System.Xml.Serialization;
+﻿namespace MyGame.Api.Models;
 
-namespace MyGame.Api.Models;
-
-[XmlRoot(ElementName = "round")]
 public class PackageRound
 {
-    [XmlElement(ElementName = "themes")]
-    public PackageRoundThemes Themes { get; set; }
-
-    [XmlAttribute(AttributeName = "name")]
-    public string Name { get; set; }
-
-    [XmlAttribute(AttributeName = "type")]
-    public string Type { get; set; }
+    public Guid Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public List<PackageTheme> Themes { get; set; } = new List<PackageTheme>();
+    public bool IsFinal { get; set; }
 }

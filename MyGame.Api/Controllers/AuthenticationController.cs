@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using MyGame.Api.Commands;
+using MyGame.Api.DataAccess;
 using MyGame.Api.Models;
 using MyGame.Api.Services;
 
@@ -10,10 +11,12 @@ namespace MyGame.Api.Controllers;
 public class AuthenticationController : ControllerBase
 {
     private readonly IAuthenticationService _authenticationService;
+    private readonly MyGameContext _myGameContext;
 
-    public AuthenticationController(IAuthenticationService authenticationService)
+    public AuthenticationController(IAuthenticationService authenticationService, MyGameContext myGameContext)
     {
         _authenticationService = authenticationService;
+        _myGameContext = myGameContext;
     }
 
     [HttpPost("login")]

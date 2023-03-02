@@ -30,9 +30,24 @@
   </div>
 
   <div class="row">
-    <progressbar [max]="100" [value]="loadedPercentage" *ngIf="uploadInProgress">
-      <span class="text-nowrap">{{loadedPercentage}}</span>
-    </progressbar>
+    <div class="col">
+      <progressbar [max]="100" [value]="loadedPercentage" *ngIf="uploadInProgress">
+        <span class="text-nowrap">{{loadedPercentage}}</span>
+      </progressbar>
+    </div>
+  </div>
+
+  <div class="row" *ngIf="displayUploadMessages">
+    <div class="col-12">
+      <label><b>{{ "Portal.PackageProcessingProgress" | translate }}:</b></label>
+    </div>
+    <div class="col-12">
+      <ul class="list-group">
+        <li class="list-group-item p-2" *ngFor="let message of uploadMessages">
+          {{ message.message | translate: message.parameters }}
+        </li>
+      </ul>
+    </div>
   </div>
 </form>
 

@@ -69,7 +69,7 @@ public class GameCoordinator : IGameCoordinator
                 IsDisconnected = false,
                 IsReady = false
             },
-            Rounds = package.Package.Rounds.Round.Select((x, i) => _gameRoundCreator.Create(x, i, package.Id)).ToList(),
+            Rounds = package.Package.Rounds.Select((x, i) => _gameRoundCreator.Create(x, i, package.Id)).ToList(),
             CurrentQuestion = null,
             Rules = showman.ToGameSessionRules()
         };
@@ -80,7 +80,7 @@ public class GameCoordinator : IGameCoordinator
             CreatedOn = session.CreatedOn,
             MaximumNumberOfPlayers = command.MaximumNumberOfPlayers,
             CurrentRound = 1,
-            TotalRounds = package.Package.Rounds.Round.Count,
+            TotalRounds = package.Package.Rounds.Count,
             ShowmanId = command.ShowmanId,
             PackageId = command.PackageId,
             State = new SessionStateEntity

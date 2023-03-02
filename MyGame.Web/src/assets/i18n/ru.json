@@ -52,7 +52,11 @@
     "GameSettings": "Настройки моих игр",
     "Language": "Язык",
     "English": "Английский",
-    "Russian": "Русский"
+    "Russian": "Русский",
+    "PackageProcessingProgress": "Прогресс обработки пака",
+    "ProcessingRound": "Обрабатывается раунд: {{name}}",
+    "ProcessingTheme": "Обрабатывается тема: {{name}}",
+    "DurationLookup": "Выяснение длины воспроизведения для медии типа: {{mediaType}}"
   },
   "Game": {
     "RightAnswer": "Правильный ответ",

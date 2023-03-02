@@ -13,11 +13,11 @@ public static class PackagesExtensions
             Name = package.Name,
             UploadedOn = package.UploadedOn,
             UploadedBy = package.UploadedByUser.DisplayName,
-            Rounds = package.Package.Rounds.Round.Select(x => x.Name).ToList()
+            Rounds = package.Package.Rounds.Select(x => x.Name).ToList()
         };
     }
 
-    public static QuestionMediaType ToMediaType(this PackageRoundThemeQuestionAtom? atom)
+    public static QuestionMediaType ToMediaType(this XmlPackageRoundThemeQuestionAtom? atom)
     {
         return atom?.Type?.ToLower() switch
         {
@@ -47,10 +47,10 @@ public static class PackagesExtensions
         {
             Id = package.Id,
             Name = package.Name,
-            Rounds = package.Package.Rounds.Round.Select(x => new PackageRoundDetailsInfo
+            Rounds = package.Package.Rounds.Select(x => new PackageRoundDetailsInfo
             {
                 Name = x.Name,
-                Themes = x.Themes.Theme.Select(x => x.Name).ToList()
+                Themes = x.Themes.Select(x => x.Name).ToList()
             }).ToList(),
             UploadedOn = package.UploadedOn,
             UploadedBy = package.UploadedByUser.DisplayName,

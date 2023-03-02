@@ -3,7 +3,7 @@
 namespace MyGame.Api.Models;
 
 [XmlRoot(ElementName = "info")]
-public class PackageRoundThemeInfo
+public class XmlPackageRoundThemeQuestionInfo
 {
     [XmlElement(ElementName = "comments")]
     public string Comments { get; set; }

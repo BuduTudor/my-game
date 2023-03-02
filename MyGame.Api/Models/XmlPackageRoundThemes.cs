@@ -3,8 +3,8 @@
 namespace MyGame.Api.Models;
 
 [XmlRoot(ElementName = "themes")]
-public class PackageRoundThemes
+public class XmlPackageRoundThemes
 {
     [XmlElement(ElementName = "theme")]
-    public List<PackageRoundTheme> Theme { get; set; } = new List<PackageRoundTheme>();
+    public List<XmlPackageRoundTheme> Theme { get; set; } = new List<XmlPackageRoundTheme>();
 }

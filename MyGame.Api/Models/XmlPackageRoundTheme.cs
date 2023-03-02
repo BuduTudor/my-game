@@ -3,15 +3,15 @@
 namespace MyGame.Api.Models;
 
 [XmlRoot(ElementName = "theme")]
-public class PackageRoundTheme
+public class XmlPackageRoundTheme
 {
 
     [XmlElement(ElementName = "questions")]
-    public PackageRoundThemeQuestions Questions { get; set; }
+    public XmlPackageRoundThemeQuestions Questions { get; set; }
 
     [XmlAttribute(AttributeName = "name")]
     public string Name { get; set; }
 
     [XmlElement(ElementName = "info")]
-    public PackageRoundThemeInfo Info { get; set; }
+    public XmlPackageRoundThemeInfo Info { get; set; }
 }

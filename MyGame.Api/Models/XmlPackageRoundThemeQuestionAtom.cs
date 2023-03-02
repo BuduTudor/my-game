@@ -3,7 +3,7 @@
 namespace MyGame.Api.Models;
 
 [XmlRoot(ElementName = "atom")]
-public class PackageRoundThemeQuestionAtom
+public class XmlPackageRoundThemeQuestionAtom
 {
     [XmlAttribute(AttributeName = "type")]
     public string Type { get; set; }

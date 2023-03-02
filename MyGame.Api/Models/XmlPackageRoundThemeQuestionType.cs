@@ -3,11 +3,11 @@
 namespace MyGame.Api.Models;
 
 [XmlRoot(ElementName = "type")]
-public class PackageRoundThemeQuestionType
+public class XmlPackageRoundThemeQuestionType
 {
     [XmlAttribute(AttributeName = "name")]
     public string Name { get; set; }
 
     [XmlElement(ElementName = "param")]
-    public List<PackageRoundThemeQuestionTypeParam> Param { get; set; } = new List<PackageRoundThemeQuestionTypeParam>();
+    public List<XmlPackageRoundThemeQuestionTypeParam> Param { get; set; } = new List<XmlPackageRoundThemeQuestionTypeParam>();
 }

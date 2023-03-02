@@ -9,6 +9,7 @@ using MyGame.Api.DataAccess;
 using MyGame.Api.Hubs;
 using MyGame.Api.Options;
 using MyGame.Api.Services;
+using Quartz;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -87,13 +88,24 @@ builder.Services.AddAuthentication(x =>
     };
 });
 
+builder.Services.AddQuartz(x =>
+{
+    x.UseDefaultThreadPool();
+    x.UseInMemoryStore();
+    x.UseMicrosoftDependencyInjectionJobFactory();
+});
+
+builder.Services.AddQuartzHostedService(x =>
+{
+    x.WaitForJobsToComplete = true;
+});
+
 builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 builder.Host.ConfigureContainer<ContainerBuilder>(builder =>
 {
     builder.RegisterType<PasswordHasher>().As<IPasswordHasher>();
     builder.RegisterType<SaltProvider>().As<ISaltProvider>();
     builder.RegisterType<AuthenticationService>().As<IAuthenticationService>();
-    builder.RegisterType<PackageImporter>().As<IPackageImporter>();
     builder.RegisterType<GameCoordinator>().As<IGameCoordinator>();
     builder.RegisterType<GameRoundCreator>().As<IGameRoundCreator>();
 });
@@ -134,5 +146,6 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.MapHub<SessionHub>("/session");
+app.MapHub<PackageUploadHub>("/packageUpload");
 
 app.Run();

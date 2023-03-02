@@ -3,8 +3,8 @@
 namespace MyGame.Api.Models;
 
 [XmlRoot(ElementName = "rounds")]
-public class PackageRounds
+public class XmlPackageRounds
 {
     [XmlElement(ElementName = "round")]
-    public List<PackageRound> Round { get; set; } = new List<PackageRound>();
+    public List<XmlPackageRound> Round { get; set; } = new List<XmlPackageRound>();
 }

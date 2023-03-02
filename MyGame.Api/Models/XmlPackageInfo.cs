@@ -3,9 +3,9 @@
 namespace MyGame.Api.Models;
 
 [XmlRoot(ElementName = "info")]
-public class PackageInfo
+public class XmlPackageInfo
 {
 
     [XmlElement(ElementName = "authors")]
-    public PackageAuthors Authors { get; set; }
+    public XmlPackageAuthors Authors { get; set; }
 }

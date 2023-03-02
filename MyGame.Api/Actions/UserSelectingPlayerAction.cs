@@ -13,6 +13,8 @@ public class UserSelectingPlayerAction : IGameAction
 
     public async Task ExecuteAsync(GameSession session, IGameCoordinator coordinator)
     {
-        await coordinator.ExecuteOperationAsync(session.Id, new SelectRandomEligiblePlayerOperation(session.UserSelectingPlayer));
+        await coordinator
+            .ExecuteOperationAsync(session.Id, new SelectRandomEligiblePlayerOperation(session.UserSelectingPlayer))
+            .ConfigureAwait(false);
     }
 }

@@ -3,7 +3,7 @@
 namespace MyGame.Api.Models;
 
 [XmlRoot(ElementName = "right")]
-public class PackageRoundThemeQuestionRight
+public class XmlPackageRoundThemeQuestionRight
 {
     [XmlElement(ElementName = "answer")]
     public List<string> Answer { get; set; }

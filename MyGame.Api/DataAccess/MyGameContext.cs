@@ -32,8 +32,7 @@ public class MyGameContext : DbContext
             entity.Ignore(x => x.Package);
             entity.HasOne(x => x.UploadedByUser)
                 .WithMany(x => x.Packages)
-                .HasForeignKey(x => x.UploadedByUserId)
-                .OnDelete(DeleteBehavior.ClientSetNull);
+                .HasForeignKey(x => x.UploadedByUserId);
         });
 
         modelBuilder.Entity<SessionEntity>(entity =>
@@ -44,21 +43,19 @@ public class MyGameContext : DbContext
                 .IsRequired()
                 .HasMaxLength(128);
             entity.HasOne(x => x.Package).WithMany(x => x.Sessions)
-                .HasForeignKey(x => x.PackageId)
-                .OnDelete(DeleteBehavior.ClientSetNull);
+                .HasForeignKey(x => x.PackageId);
             entity.HasOne(x => x.Showman).WithMany(x => x.ShowmanSessions)
-                .HasForeignKey(x => x.ShowmanId)
-                .OnDelete(DeleteBehavior.ClientSetNull);
+                .HasForeignKey(x => x.ShowmanId);
 
             entity.HasMany(x => x.Players).WithMany(x => x.PlayerSessions)
                 .UsingEntity<Dictionary<string, object>>(
                     "SessionPlayers",
                     r => r.HasOne<UserEntity>().WithMany()
                         .HasForeignKey("PlayerId")
-                        .OnDelete(DeleteBehavior.ClientSetNull),
+                        .OnDelete(DeleteBehavior.Cascade),
                     l => l.HasOne<SessionEntity>().WithMany()
                         .HasForeignKey("SessionId")
-                        .OnDelete(DeleteBehavior.ClientSetNull),
+                        .OnDelete(DeleteBehavior.Cascade),
                     j =>
                     {
                         j.HasKey("SessionId", "PlayerId");
@@ -73,7 +70,7 @@ public class MyGameContext : DbContext
             entity.Property(x => x.SessionId).ValueGeneratedNever();
             entity.HasOne(x => x.Session).WithOne(x => x.State)
                 .HasForeignKey<SessionStateEntity>(x => x.SessionId)
-                .OnDelete(DeleteBehavior.ClientSetNull);
+                .OnDelete(DeleteBehavior.Cascade);
             entity.Ignore(x => x.State);
         });
 

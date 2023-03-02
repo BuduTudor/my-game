@@ -1,34 +1,8 @@
-﻿using System.Xml.Serialization;
+﻿namespace MyGame.Api.Models;
 
-namespace MyGame.Api.Models;
-
-[XmlRoot(Namespace = "", ElementName = "package")]
 public class Package
 {
-    [XmlElement(ElementName = "info")]
-    public PackageInfo Info { get; set; }
-
-    [XmlElement(ElementName = "rounds")]
-    public PackageRounds Rounds { get; set; }
-
-    [XmlAttribute(AttributeName = "xmlns")]
-    public string Xmlns { get; set; }
-
-    [XmlAttribute(AttributeName = "name")]
-    public string Name { get; set; }
-
-    [XmlAttribute(AttributeName = "version")]
-    public int Version { get; set; }
-
-    [XmlAttribute(AttributeName = "id")]
-    public string Id { get; set; }
-
-    [XmlAttribute(AttributeName = "date")]
-    public string Date { get; set; }
-
-    [XmlAttribute(AttributeName = "publisher")]
-    public string Publisher { get; set; }
-
-    [XmlAttribute(AttributeName = "difficulty")]
-    public int Difficulty { get; set; }
+    public Guid Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public List<PackageRound> Rounds { get; set; } = new List<PackageRound>();
 }

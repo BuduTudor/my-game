@@ -5,9 +5,12 @@ using Microsoft.Extensions.Options;
 using MyGame.Api.DataAccess;
 using MyGame.Api.Exceptions;
 using MyGame.Api.Extensions;
+using MyGame.Api.Jobs;
 using MyGame.Api.Models;
 using MyGame.Api.Options;
-using MyGame.Api.Services;
+using Quartz;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace MyGame.Api.Controllers;
 
@@ -17,18 +20,19 @@ namespace MyGame.Api.Controllers;
 public class PackagesController : ControllerBase
 {
     private readonly ILogger<PackagesController> _logger;
-    private readonly IPackageImporter _packageImporter;
+    private readonly ISchedulerFactory _schedulerFactory;
     private readonly MyGameContext _myGameContext;
     private readonly StorageOptions _storageOptions;
+    private readonly SHA256 _sha256 = SHA256.Create();
 
     public PackagesController(
         ILogger<PackagesController> logger,
-        IPackageImporter packageImporter,
+        ISchedulerFactory schedulerFactory,
         MyGameContext myGameContext,
         IOptions<StorageOptions>? storageOptions = null)
     {
         _logger = logger;
-        _packageImporter = packageImporter;
+        _schedulerFactory = schedulerFactory;
         _myGameContext = myGameContext;
         _storageOptions = storageOptions?.Value ?? new StorageOptions();
     }
@@ -56,9 +60,27 @@ public class PackagesController : ControllerBase
                 await form.Files[0].CopyToAsync(stream, cancellationToken).ConfigureAwait(false);
             }
 
-            var package = await _packageImporter.ImportAsync(filePath, packageName, userId.Value, cancellationToken).ConfigureAwait(false);
+            await CheckExistingPackageAsync(packageName, filePath, cancellationToken).ConfigureAwait(false);
 
-            return Ok(package.Id);
+            var packageId = Guid.NewGuid();
+            var job = JobBuilder.Create<ImportPackageJob>()
+                .WithIdentity("name", packageId.ToString())
+                .UsingJobData("packageId", packageId)
+                .UsingJobData("packageName", packageName)
+                .UsingJobData("packagePath", filePath)
+                .UsingJobData("userId", userId.Value)
+                .Build();
+            var trigger = TriggerBuilder.Create()
+                .WithIdentity("name", packageId.ToString())
+                .WithSimpleSchedule()
+                .StartNow()
+                .Build();
+
+            var scheduler = await _schedulerFactory.GetScheduler();
+            await scheduler.ScheduleJob(job, trigger).ConfigureAwait(false);
+            //var package = await _packageImporter.ImportAsync(filePath, packageName, userId.Value, cancellationToken).ConfigureAwait(false);
+
+            return Ok(packageId);
         }
         catch (PackageNameAlreadyExistsException)
         {
@@ -72,13 +94,6 @@ public class PackagesController : ControllerBase
         {
             _logger.LogError(ex, "Could not import a new package");
             return StatusCode(StatusCodes.Status500InternalServerError);
-        }
-        finally
-        {
-            if (System.IO.File.Exists(filePath))
-            {
-                System.IO.File.Delete(filePath);
-            }
         }
     }
 
@@ -119,7 +134,7 @@ public class PackagesController : ControllerBase
     }
 
     [HttpDelete("{packageId}")]
-    public async Task<IActionResult> DeletePacakge(Guid packageId, CancellationToken cancellationToken)
+    public async Task<IActionResult> DeletePackage(Guid packageId, CancellationToken cancellationToken)
     {
         var package = await _myGameContext.Packages.FirstOrDefaultAsync(x => x.Id == packageId, cancellationToken).ConfigureAwait(false);
         if (package != null)
@@ -134,5 +149,28 @@ public class PackagesController : ControllerBase
             await _myGameContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
         return Ok();
+    }
+
+    private async Task CheckExistingPackageAsync(string packageName, string packagePath, CancellationToken cancellationToken)
+    {
+        var existingPackageByName = await _myGameContext.Packages.FirstOrDefaultAsync(x => x.Name == packageName, cancellationToken).ConfigureAwait(false);
+        if (existingPackageByName != null) throw new PackageNameAlreadyExistsException();
+
+        var checksum = GetHashSha256(packagePath);
+        var existingPackage = await _myGameContext.Packages.FirstOrDefaultAsync(x => x.Checksum == checksum, cancellationToken).ConfigureAwait(false);
+        if (existingPackage != null) throw new PackageChecksumAlreadyExistsException(existingPackage.Name);
+    }
+
+    private string GetHashSha256(string path)
+    {
+        using var stream = System.IO.File.OpenRead(path);
+
+        var hash = new StringBuilder();
+        foreach (byte hashByte in _sha256.ComputeHash(stream))
+        {
+            hash.Append(hashByte.ToString("x2"));
+        }
+
+        return hash.ToString();
     }
 }
