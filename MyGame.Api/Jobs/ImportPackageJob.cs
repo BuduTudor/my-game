@@ -11,7 +11,6 @@ using Newtonsoft.Json;
 using Quartz;
 using System.Diagnostics;
 using System.Globalization;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
@@ -28,7 +27,6 @@ public partial class ImportPackageJob : IJob
     private readonly IHubContext<PackageUploadHub> _packageUploadHub;
     private readonly ILogger<ImportPackageJob> _logger;
     private readonly StorageOptions _storageOptions;
-    private readonly SHA256 _sha256 = SHA256.Create();
 
     public ImportPackageJob(
         MyGameContext myGameContext,
@@ -78,7 +76,7 @@ public partial class ImportPackageJob : IJob
                 Name = packageName,
                 UploadedByUserId = userId,
                 UploadedOn = DateTime.UtcNow,
-                Checksum = GetHashSha256(packagePath),
+                Checksum = packagePath.ComputeHash(),
                 PackageJson = JsonConvert.SerializeObject(package)
             };
 
@@ -86,6 +84,12 @@ public partial class ImportPackageJob : IJob
             await _myGameContext.SaveChangesAsync().ConfigureAwait(false);
 
             await SendUploadProgress(packageId, "Finished", new object()).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Unexpected exception occurred");
+            await SendUploadProgress(packageId, "Portal.UnexpectedProcessingError", new object());
+            throw;
         }
         finally
         {
@@ -317,19 +321,6 @@ public partial class ImportPackageJob : IJob
             _logger.LogError(ex, "Could not get duration for {Path}", _storageOptions.FfProbePath);
             return null;
         }
-    }
-
-    private string GetHashSha256(string path)
-    {
-        using var stream = File.OpenRead(path);
-
-        var hash = new StringBuilder();
-        foreach (byte hashByte in _sha256.ComputeHash(stream))
-        {
-            hash.Append(hashByte.ToString("x2"));
-        }
-
-        return hash.ToString();
     }
 
     private async Task SendUploadProgress(Guid packageId, string message, object parameters)

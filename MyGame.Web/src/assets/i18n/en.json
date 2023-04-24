@@ -56,7 +56,8 @@
     "PackageProcessingProgress": "Package processing progress",
     "ProcessingRound": "Processing round: {{name}}",
     "ProcessingTheme": "Processing theme: {{name}}",
-    "DurationLookup": "Looking up the duration for media of type: {{mediaType}}"
+    "DurationLookup": "Looking up the duration for media of type: {{mediaType}}",
+    "UnexpectedProcessingError": "Unexpecpted error occurred during processing"
   },
   "Game": {
     "RightAnswer": "Right Answer",

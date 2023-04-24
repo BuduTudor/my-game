@@ -23,7 +23,6 @@ public class PackagesController : ControllerBase
     private readonly ISchedulerFactory _schedulerFactory;
     private readonly MyGameContext _myGameContext;
     private readonly StorageOptions _storageOptions;
-    private readonly SHA256 _sha256 = SHA256.Create();
 
     public PackagesController(
         ILogger<PackagesController> logger,
@@ -78,7 +77,6 @@ public class PackagesController : ControllerBase
 
             var scheduler = await _schedulerFactory.GetScheduler();
             await scheduler.ScheduleJob(job, trigger).ConfigureAwait(false);
-            //var package = await _packageImporter.ImportAsync(filePath, packageName, userId.Value, cancellationToken).ConfigureAwait(false);
 
             return Ok(packageId);
         }
@@ -156,21 +154,8 @@ public class PackagesController : ControllerBase
         var existingPackageByName = await _myGameContext.Packages.FirstOrDefaultAsync(x => x.Name == packageName, cancellationToken).ConfigureAwait(false);
         if (existingPackageByName != null) throw new PackageNameAlreadyExistsException();
 
-        var checksum = GetHashSha256(packagePath);
+        var checksum = packagePath.ComputeHash();
         var existingPackage = await _myGameContext.Packages.FirstOrDefaultAsync(x => x.Checksum == checksum, cancellationToken).ConfigureAwait(false);
         if (existingPackage != null) throw new PackageChecksumAlreadyExistsException(existingPackage.Name);
-    }
-
-    private string GetHashSha256(string path)
-    {
-        using var stream = System.IO.File.OpenRead(path);
-
-        var hash = new StringBuilder();
-        foreach (byte hashByte in _sha256.ComputeHash(stream))
-        {
-            hash.Append(hashByte.ToString("x2"));
-        }
-
-        return hash.ToString();
     }
 }
