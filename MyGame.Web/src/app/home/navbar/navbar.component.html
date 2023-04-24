@@ -7,6 +7,7 @@
     <ul class="navbar-nav">
       <li><a [routerLink]="['/']" class="nav-link px-2">{{ "Portal.GameSessions" | translate }}</a></li>
       <li><a [routerLink]="['/packages']" class="nav-link px-2">{{ "Portal.Packages" | translate }}</a></li>
+      <li><a [routerLink]="['/voting']" class="nav-link px-2">{{ "Portal.Voting" | translate }}</a></li>
     </ul>
     <ul class="navbar-nav" *ngIf="isLoggedIn">
       <li class="d-flex align-items-center">

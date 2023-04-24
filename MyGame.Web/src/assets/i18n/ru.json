@@ -56,7 +56,17 @@
     "PackageProcessingProgress": "Прогресс обработки пака",
     "ProcessingRound": "Обрабатывается раунд: {{name}}",
     "ProcessingTheme": "Обрабатывается тема: {{name}}",
-    "DurationLookup": "Определение длины воспроизведения для медиафайла типа: {{mediaType}}"
+    "DurationLookup": "Определение длины воспроизведения для медиафайла типа: {{mediaType}}",
+    "Voting": "Голосованье",
+    "Participants": "Участники",
+    "Reset": "Сброс",
+    "Left": "Слева",
+    "Right": "Справа",
+    "Skip": "Пасс",
+    "Vote": "Проголосовать",
+    "Winner": "Победитель",
+    "Draw": "Ничья",
+    "AutoDecide": "Авто Выбор"
   },
   "Game": {
     "RightAnswer": "Правильный ответ",

@@ -1,0 +1,46 @@
+.participant-box {
+  display: grid;
+  grid-template-rows: 25px 110px;
+  width: 225px;
+}
+
+.participant-box-nick-name {
+  grid-row: 1 / 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 18px;
+}
+
+.participant-box-avatar {
+  grid-row: 2 / 3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.participant-box-avatar img {
+  max-height: 100px;
+  max-width: 100px;
+  border: 1px solid white;
+}
+
+.winner {
+  font-size: 24px;
+  font-weight: bold;
+  color: rgb(30, 82, 0);
+}
+
+.votes-delimiter {
+  border-right: 1px solid rgb(150, 150, 150);
+}
+
+.votes-column {
+  min-height: 500px;
+}
+
+.draw {
+  font-size: 24px;
+  font-weight: bold;
+  color: rgb(50, 50, 50);
+}

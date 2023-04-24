@@ -115,7 +115,7 @@ export class MyGameSessionComponent implements OnInit, OnDestroy {
 
   private createHubConnection() {
     this.hubConnection = new signalR.HubConnectionBuilder()
-      .withUrl(`${environment.baseUrl}session`, { accessTokenFactory: () => this.authenticationService.getJwtToken() })
+      .withUrl(`${environment.baseUrl}hubs/session`, { accessTokenFactory: () => this.authenticationService.getJwtToken() })
       .build();
     return this.hubConnection.start().then(() => console.log('Connection started'));
   }

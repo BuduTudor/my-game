@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using MyGame.Api.DataAccess;
+using MyGame.Api.Extensions;
 using MyGame.Api.Hubs;
 using MyGame.Api.Options;
 using MyGame.Api.Services;
@@ -74,15 +75,14 @@ builder.Services.AddAuthentication(x =>
         OnMessageReceived = context =>
         {
             var accessToken = context.Request.Query["access_token"];
+            if (string.IsNullOrEmpty(accessToken)) return Task.CompletedTask;
 
-            // If the request is for our hub...
-            var path = context.HttpContext.Request.Path;
-            if (!string.IsNullOrEmpty(accessToken) &&
-                (path.StartsWithSegments("/session")))
+            if (context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
             {
                 // Read the token out of the query string
                 context.Token = accessToken;
             }
+
             return Task.CompletedTask;
         }
     };
@@ -108,6 +108,7 @@ builder.Host.ConfigureContainer<ContainerBuilder>(builder =>
     builder.RegisterType<AuthenticationService>().As<IAuthenticationService>();
     builder.RegisterType<GameCoordinator>().As<IGameCoordinator>();
     builder.RegisterType<GameRoundCreator>().As<IGameRoundCreator>();
+    builder.RegisterType<VotingCoordinator>().As<IVotingCoordinator>().SingleInstance();
 });
 
 var app = builder.Build();
@@ -145,7 +146,8 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.MapHub<SessionHub>("/session");
-app.MapHub<PackageUploadHub>("/packageUpload");
+app.MapHub<SessionHub>("/hubs/session");
+app.MapHub<PackageUploadHub>("/hubs/packageUpload");
+app.MapHub<VotingHub>("/hubs/voting");
 
 app.Run();

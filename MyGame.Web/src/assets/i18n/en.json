@@ -57,7 +57,17 @@
     "ProcessingRound": "Processing round: {{name}}",
     "ProcessingTheme": "Processing theme: {{name}}",
     "DurationLookup": "Looking up the duration for media of type: {{mediaType}}",
-    "UnexpectedProcessingError": "Unexpecpted error occurred during processing"
+    "UnexpectedProcessingError": "Unexpecpted error occurred during processing",
+    "Voting": "Voting",
+    "Participants": "Participants",
+    "Reset": "Reset",
+    "Left": "Left",
+    "Right": "Right",
+    "Skip": "Skip",
+    "Vote": "Vote",
+    "Winner": "Winner",
+    "Draw": "Draw",
+    "AutoDecide": "Auto Decide"
   },
   "Game": {
     "RightAnswer": "Right Answer",

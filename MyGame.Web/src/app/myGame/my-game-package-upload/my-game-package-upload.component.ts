@@ -41,7 +41,6 @@ export class MyGamePackageUploadComponent implements OnInit, OnDestroy {
       if (event.packageId != this.uploadedPackageId) return;
 
       if (event.message == "Finished") {
-        console.log('would navigate');
         this.router.navigate(['/packages/', event.packageId]);
         return;
       }
@@ -115,7 +114,7 @@ export class MyGamePackageUploadComponent implements OnInit, OnDestroy {
 
    private createHubConnection() {
     this.hubConnection = new signalR.HubConnectionBuilder()
-      .withUrl(`${environment.baseUrl}packageUpload`, { accessTokenFactory: () => this.authenticationService.getJwtToken() })
+      .withUrl(`${environment.baseUrl}hubs/packageUpload`, { accessTokenFactory: () => this.authenticationService.getJwtToken() })
       .build();
     return this.hubConnection.start().then(() => console.log('Connection started'));
   }

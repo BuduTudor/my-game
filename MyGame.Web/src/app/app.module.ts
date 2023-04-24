@@ -26,6 +26,7 @@ import { LayoutComponent } from './home/layout/layout.component';
 import { MyGameModule } from './myGame/my-game.module';
 import { ConfirmationModalComponent } from './shared/modals/confirmation-modal/confirmation-modal.component';
 import { ProfileService } from './authentication/profile.service';
+import { VotingModule } from './voting/voting.module';
 
 export function HttpLoaderFactory(http: HttpClient) {
   return new TranslateHttpLoader(http);
@@ -64,7 +65,8 @@ function loadProfileFactory(profileService: ProfileService) {
   }),
     HttpClientModule,
     FormsModule,
-    MyGameModule
+    MyGameModule,
+    VotingModule
   ],
   providers: [
     httpInterceptorProviders,

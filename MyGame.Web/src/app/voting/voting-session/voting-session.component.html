@@ -1,0 +1,112 @@
+<div class="row mt-3 mb-3 text-center">
+  <div class="col">
+    <button type="button" class="btn btn-primary btn-submit" (click)="reset()">
+      {{ "Portal.Reset" | translate }}
+    </button>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col text-center">
+    <h3>
+      {{ "Portal.Left" | translate }}
+    </h3>
+  </div>
+  <div class="col text-center">
+    <h3>
+      {{ "Portal.Right" | translate }}
+    </h3>
+  </div>
+  <div class="col text-center">
+    <h3>
+      {{ "Portal.Skip" | translate }}
+    </h3>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col text-center">
+    <button type="button" class="btn btn-primary btn-submit" (click)="vote('Left')" [disabled]="!!voteState.autoDecidedOption">
+      {{ "Portal.Vote" | translate }}
+    </button>
+  </div>
+  <div class="col text-center">
+    <button type="button" class="btn btn-primary btn-submit" (click)="vote('Right')" [disabled]="!!voteState.autoDecidedOption">
+      {{ "Portal.Vote" | translate }}
+    </button>
+  </div>
+  <div class="col text-center">
+    <button type="button" class="btn btn-primary btn-submit" (click)="vote('Skip')" [disabled]="!!voteState.autoDecidedOption">
+      {{ "Portal.Vote" | translate }}
+    </button>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col text-center winner">
+    <span *ngIf="winner == 'Left'">{{ "Portal.Winner" | translate }}</span>
+  </div>
+  <div class="col text-center winner">
+    <span *ngIf="winner == 'Right'">{{ "Portal.Winner" | translate }}</span>
+  </div>
+  <div class="col text-center draw">
+    <ng-container *ngIf="isDraw">
+      <div class="mb-3">{{ "Portal.Draw" | translate }}</div>
+      <button type="button" class="btn btn-primary btn-submit" (click)="autoDecide()">
+        {{ "Portal.AutoDecide" | translate }}
+      </button>
+    </ng-container>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <div class="col d-flex flex-column align-items-center votes-column votes-delimiter">
+    <div class="participant-box" *ngFor="let vote of leftVotes">
+      <div class="participant-box-nick-name">
+        {{vote.nickName}}
+      </div>
+      <div class="participant-box-avatar">
+        <img [src]="vote.avatar || 'https://static.wikia.nocookie.net/siivagunner/images/4/40/Gachimuchi.jpg'" />
+      </div>
+    </div>
+  </div>
+  <div class="col d-flex flex-column align-items-center votes-column votes-delimiter">
+    <div class="participant-box" *ngFor="let vote of rightVotes">
+      <div class="participant-box-nick-name">
+        {{vote.nickName}}
+      </div>
+      <div class="participant-box-avatar">
+        <img [src]="vote.avatar || 'https://static.wikia.nocookie.net/siivagunner/images/4/40/Gachimuchi.jpg'" />
+      </div>
+    </div>
+  </div>
+  <div class="col d-flex flex-column align-items-center votes-column">
+    <div class="participant-box" *ngFor="let vote of skipVotes">
+      <div class="participant-box-nick-name">
+        {{vote.nickName}}
+      </div>
+      <div class="participant-box-avatar">
+        <img [src]="vote.avatar || 'https://static.wikia.nocookie.net/siivagunner/images/4/40/Gachimuchi.jpg'" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<div clas="row">
+  <div class="col text-center">
+    <h1>{{ "Portal.Participants" | translate }}</h1>
+  </div>
+</div>
+
+<div clas="row">
+  <div class="col d-flex flex-row justify-content-space-between">
+    <div class="participant-box" *ngFor="let vote of participants">
+      <div class="participant-box-nick-name">
+        {{vote.nickName}}
+      </div>
+      <div class="participant-box-avatar">
+        <img [src]="vote.avatar || 'https://static.wikia.nocookie.net/siivagunner/images/4/40/Gachimuchi.jpg'" />
+      </div>
+    </div>
+  </div>
+</div>

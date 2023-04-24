@@ -9,8 +9,6 @@ using MyGame.Api.Jobs;
 using MyGame.Api.Models;
 using MyGame.Api.Options;
 using Quartz;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace MyGame.Api.Controllers;
 

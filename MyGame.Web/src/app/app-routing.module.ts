@@ -3,13 +3,13 @@ import { RouterModule, Routes } from '@angular/router';
 import { IsLoggedInGuard } from './authentication/guards/is-logged-in.guard';
 import { UnauthenticatedOnlyGuard } from './authentication/guards/unauthenticated-only.guard';
 import { LoginFormComponent } from './authentication/login-form/login-form.component';
-import { HomeComponent } from './home/home/home.component';
 import { LayoutComponent } from './home/layout/layout.component';
 import { routes as myGameRoutes } from './myGame/routes';
 import { ProfileComponent } from './authentication/profile/profile.component';
 import { ProfileResolver } from './authentication/profile/profile.resolver';
 import { RegisterComponent } from './authentication/register/register.component';
 import { MyGameSessionComponent } from './myGame/my-game-session/my-game-session.component';
+import { VotingSessionComponent } from './voting/voting-session/voting-session.component';
 
 const routes: Routes = [
   {
@@ -34,7 +34,12 @@ const routes: Routes = [
           profile: ProfileResolver
         }
       },
-      ...myGameRoutes
+      ...myGameRoutes,
+      {
+        path: 'voting',
+        component: VotingSessionComponent,
+        canActivate: [IsLoggedInGuard]
+      }
     ]
   },
   {
