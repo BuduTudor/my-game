@@ -1,5 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import * as signalR from '@microsoft/signalr';
+import { fromEvent, Subscription } from 'rxjs';
 import { AuthenticationService } from 'src/app/authentication/authentication.service';
 import { environment } from 'src/environments/environment';
 import { VotingOption } from '../models/voting-option.model';
@@ -14,6 +15,7 @@ import { VotingService } from '../voting.service';
 })
 export class VotingSessionComponent implements OnInit, OnDestroy {
   private hubConnection!: signalR.HubConnection;
+  keySubscription?: Subscription;
   participants: VotingSessionParticipant[] = [];
   voteState: VotingSessionVote = { votes: [] };
   leftVotes: VotingSessionParticipant[] = [];
@@ -30,13 +32,27 @@ export class VotingSessionComponent implements OnInit, OnDestroy {
   async ngOnInit() {
     await this.createHubConnection();
     await this.startHubListeners();
+
+    this.keySubscription = fromEvent<KeyboardEvent>(document, 'keyup')
+      .subscribe(x => {
+        if (x.key === 'ArrowLeft') {
+          this.vote(VotingOption.Left);
+        } else if (x.key === 'ArrowRight') {
+          this.vote(VotingOption.Right);
+        } else if (x.key === 'ArrowDown') {
+          this.vote(VotingOption.Skip);
+        }
+      });
   }
 
   ngOnDestroy(): void {
     this.hubConnection.stop();
+    this.keySubscription?.unsubscribe();
   }
 
   vote(option: string) {
+    if (this.voteState.autoDecidedOption != null) return;
+
     this.votingService.vote(option as VotingOption).subscribe(() => {});
   }
 
