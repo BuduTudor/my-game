@@ -50,10 +50,10 @@ public class SessionsController : ControllerBase
             .OrderByDescending(x => x.CreatedOn);
         var totalItemsCount = await baseQuery.CountAsync(cancellationToken).ConfigureAwait(false);
 
-        var lastPossiblePage = totalItemsCount / pageSize;
+        var lastPossiblePage = (totalItemsCount / pageSize) + 1;
         var currentPage = Math.Min(Math.Max(1, page), lastPossiblePage);
 
-        var items = await baseQuery.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var items = await baseQuery.Skip((currentPage - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken).ConfigureAwait(false);
 
         Response.Headers.Add("Access-Control-Expose-Headers", "X-Pagination");
         Response.Headers.Add("X-Pagination", totalItemsCount.ToString());

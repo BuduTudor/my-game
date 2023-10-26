@@ -8,7 +8,7 @@ namespace MyGame.Api.Services;
 
 public class VotingCoordinator : IVotingCoordinator
 {
-    private readonly VotingSessionState _state = new();
+    private static readonly VotingSessionState _state = new();
     private readonly MyGameContext _myGameContext;
     private readonly IHubContext<VotingHub> _votingHub;
 

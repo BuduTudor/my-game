@@ -50,7 +50,7 @@ var storageOptions = storageOptionsSection.Get<StorageOptions>() ?? throw new Ar
 
 var appSettingsSection = builder.Configuration.GetSection("AppSettings");
 builder.Services.Configure<AppSettings>(appSettingsSection);
-var appSettings = appSettingsSection.Get<AppSettings>() ?? throw new ArgumentNullException(nameof(AppSettings)); ;
+var appSettings = appSettingsSection.Get<AppSettings>() ?? throw new ArgumentNullException(nameof(AppSettings));
 
 var key = Encoding.ASCII.GetBytes(appSettings.JwtSecret);
 builder.Services.AddAuthentication(x =>
@@ -108,7 +108,7 @@ builder.Host.ConfigureContainer<ContainerBuilder>(builder =>
     builder.RegisterType<AuthenticationService>().As<IAuthenticationService>();
     builder.RegisterType<GameCoordinator>().As<IGameCoordinator>();
     builder.RegisterType<GameRoundCreator>().As<IGameRoundCreator>();
-    builder.RegisterType<VotingCoordinator>().As<IVotingCoordinator>().SingleInstance();
+    builder.RegisterType<VotingCoordinator>().As<IVotingCoordinator>();
 });
 
 var app = builder.Build();
