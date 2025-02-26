@@ -4,9 +4,10 @@ import { MyGameSessionListInfo } from '../models/my-game-session-list-info';
 import { MyGameService } from '../my-game.service';
 
 @Component({
-  selector: 'app-my-game-sessions',
-  templateUrl: './my-game-sessions.component.html',
-  styleUrls: ['./my-game-sessions.component.scss']
+    selector: 'app-my-game-sessions',
+    templateUrl: './my-game-sessions.component.html',
+    styleUrls: ['./my-game-sessions.component.scss'],
+    standalone: false
 })
 export class MyGameSessionsComponent implements OnInit, OnDestroy {
   private intervalSubscription!: Subscription;

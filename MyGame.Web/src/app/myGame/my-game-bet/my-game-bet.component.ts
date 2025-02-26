@@ -5,9 +5,10 @@ import { Observable } from 'rxjs';
 import { MyGameService } from '../my-game.service';
 
 @Component({
-  selector: 'app-my-game-bet',
-  templateUrl: './my-game-bet.component.html',
-  styleUrls: ['./my-game-bet.component.scss']
+    selector: 'app-my-game-bet',
+    templateUrl: './my-game-bet.component.html',
+    styleUrls: ['./my-game-bet.component.scss'],
+    standalone: false
 })
 export class MyGameBetComponent implements OnInit {
   betForm!: FormGroup<{

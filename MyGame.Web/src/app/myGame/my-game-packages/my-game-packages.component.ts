@@ -3,9 +3,10 @@ import { MyGamePackageListInfo } from '../models/my-game-package-list-info';
 import { MyGameService } from '../my-game.service';
 
 @Component({
-  selector: 'app-my-game-packages',
-  templateUrl: './my-game-packages.component.html',
-  styleUrls: ['./my-game-packages.component.scss']
+    selector: 'app-my-game-packages',
+    templateUrl: './my-game-packages.component.html',
+    styleUrls: ['./my-game-packages.component.scss'],
+    standalone: false
 })
 export class MyGamePackagesComponent implements OnInit {
   packages: MyGamePackageListInfo[] = [];

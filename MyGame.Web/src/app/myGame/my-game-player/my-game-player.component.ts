@@ -6,9 +6,10 @@ import { MyGameChangePlayerScoreComponent } from '../my-game-change-player-score
 import { MyGameService } from '../my-game.service';
 
 @Component({
-  selector: 'app-my-game-player',
-  templateUrl: './my-game-player.component.html',
-  styleUrls: ['./my-game-player.component.scss']
+    selector: 'app-my-game-player',
+    templateUrl: './my-game-player.component.html',
+    styleUrls: ['./my-game-player.component.scss'],
+    standalone: false
 })
 export class MyGamePlayerComponent implements OnInit {
   @Input() player!: MyGameStateParticipant;

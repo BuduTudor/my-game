@@ -4,9 +4,10 @@ import { MyGameState, MyGameStateParticipant } from '../models/my-game-state';
 import { MyGameService } from '../my-game.service';
 
 @Component({
-  selector: 'app-my-game-players',
-  templateUrl: './my-game-players.component.html',
-  styleUrls: ['./my-game-players.component.scss']
+    selector: 'app-my-game-players',
+    templateUrl: './my-game-players.component.html',
+    styleUrls: ['./my-game-players.component.scss'],
+    standalone: false
 })
 export class MyGamePlayersComponent implements OnInit, OnChanges {
   @Input() state!: MyGameState;

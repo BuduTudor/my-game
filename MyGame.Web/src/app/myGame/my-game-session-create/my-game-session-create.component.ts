@@ -6,9 +6,10 @@ import { MyGamePackageDetailsInfo } from '../models/my-game-package-details-info
 import { MyGameService } from '../my-game.service';
 
 @Component({
-  selector: 'app-my-game-session-create',
-  templateUrl: './my-game-session-create.component.html',
-  styleUrls: ['./my-game-session-create.component.scss']
+    selector: 'app-my-game-session-create',
+    templateUrl: './my-game-session-create.component.html',
+    styleUrls: ['./my-game-session-create.component.scss'],
+    standalone: false
 })
 export class MyGameSessionCreateComponent implements OnInit {
   private packageId!: string;

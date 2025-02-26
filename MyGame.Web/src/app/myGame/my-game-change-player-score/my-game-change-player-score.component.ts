@@ -4,9 +4,10 @@ import { BsModalRef } from 'ngx-bootstrap/modal';
 import { MyGameService } from '../my-game.service';
 
 @Component({
-  selector: 'app-my-game-change-player-score',
-  templateUrl: './my-game-change-player-score.component.html',
-  styleUrls: ['./my-game-change-player-score.component.scss']
+    selector: 'app-my-game-change-player-score',
+    templateUrl: './my-game-change-player-score.component.html',
+    styleUrls: ['./my-game-change-player-score.component.scss'],
+    standalone: false
 })
 export class MyGameChangePlayerScoreComponent implements OnInit {
   scoreForm!: FormGroup<{

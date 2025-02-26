@@ -5,9 +5,10 @@ import { environment } from 'src/environments/environment';
 import { MyGameState, MyGameStateQuestionMediaPart } from '../models/my-game-state';
 
 @Component({
-  selector: 'app-my-game-question',
-  templateUrl: './my-game-question.component.html',
-  styleUrls: ['./my-game-question.component.scss']
+    selector: 'app-my-game-question',
+    templateUrl: './my-game-question.component.html',
+    styleUrls: ['./my-game-question.component.scss'],
+    standalone: false
 })
 export class MyGameQuestionComponent implements OnInit, OnChanges, OnDestroy {
   @Input() state!: MyGameState;

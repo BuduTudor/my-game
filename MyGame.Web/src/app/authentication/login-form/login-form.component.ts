@@ -4,9 +4,10 @@ import { AuthenticationService } from '../authentication.service';
 import { ProfileService } from '../profile.service';
 
 @Component({
-  selector: 'app-login-form',
-  templateUrl: './login-form.component.html',
-  styleUrls: ['./login-form.component.scss']
+    selector: 'app-login-form',
+    templateUrl: './login-form.component.html',
+    styleUrls: ['./login-form.component.scss'],
+    standalone: false
 })
 export class LoginFormComponent implements OnInit {
   isLoggingIn: boolean = false;

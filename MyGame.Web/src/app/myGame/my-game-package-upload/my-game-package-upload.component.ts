@@ -9,9 +9,10 @@ import { AuthenticationService } from 'src/app/authentication/authentication.ser
 import { MyGamePackageUploadProgress } from '../models/my-game-package-upload-progress';
 
 @Component({
-  selector: 'app-my-game-package-upload',
-  templateUrl: './my-game-package-upload.component.html',
-  styleUrls: ['./my-game-package-upload.component.scss']
+    selector: 'app-my-game-package-upload',
+    templateUrl: './my-game-package-upload.component.html',
+    styleUrls: ['./my-game-package-upload.component.scss'],
+    standalone: false
 })
 export class MyGamePackageUploadComponent implements OnInit, OnDestroy {
   private hubConnection!: signalR.HubConnection;

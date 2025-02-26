@@ -5,9 +5,10 @@ import { MyGameState, MyGameStateRoundTheme, MyGameStateRoundThemeQuestion } fro
 import { MyGameService } from '../my-game.service';
 
 @Component({
-  selector: 'app-my-game-round-grid',
-  templateUrl: './my-game-round-grid.component.html',
-  styleUrls: ['./my-game-round-grid.component.scss']
+    selector: 'app-my-game-round-grid',
+    templateUrl: './my-game-round-grid.component.html',
+    styleUrls: ['./my-game-round-grid.component.scss'],
+    standalone: false
 })
 export class MyGameRoundGridComponent implements OnInit, OnDestroy {
   @Input() state!: MyGameState;

@@ -2,9 +2,10 @@ import { Component, Input, OnInit } from '@angular/core';
 import { MyGameState } from '../models/my-game-state';
 
 @Component({
-  selector: 'app-my-game-player-answer',
-  templateUrl: './my-game-player-answer.component.html',
-  styleUrls: ['./my-game-player-answer.component.scss']
+    selector: 'app-my-game-player-answer',
+    templateUrl: './my-game-player-answer.component.html',
+    styleUrls: ['./my-game-player-answer.component.scss'],
+    standalone: false
 })
 export class MyGamePlayerAnswerComponent implements OnInit {
   @Input() state!: MyGameState;

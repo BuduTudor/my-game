@@ -5,9 +5,10 @@ import { Observable } from 'rxjs';
 import { MyGameService } from '../my-game.service';
 
 @Component({
-  selector: 'app-my-game-final-round-answer',
-  templateUrl: './my-game-final-round-answer.component.html',
-  styleUrls: ['./my-game-final-round-answer.component.scss']
+    selector: 'app-my-game-final-round-answer',
+    templateUrl: './my-game-final-round-answer.component.html',
+    styleUrls: ['./my-game-final-round-answer.component.scss'],
+    standalone: false
 })
 export class MyGameFinalRoundAnswerComponent implements OnInit {
   answerForm!: FormGroup<{

@@ -4,9 +4,10 @@ import { Profile } from 'src/app/authentication/models/profile';
 import { ProfileService } from 'src/app/authentication/profile.service';
 
 @Component({
-  selector: 'app-navbar',
-  templateUrl: './navbar.component.html',
-  styleUrls: ['./navbar.component.scss']
+    selector: 'app-navbar',
+    templateUrl: './navbar.component.html',
+    styleUrls: ['./navbar.component.scss'],
+    standalone: false
 })
 export class NavbarComponent implements OnInit {
   profile!: Profile | null;

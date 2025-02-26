@@ -13,9 +13,10 @@ import { MyGameFinalRoundAnswerComponent } from '../my-game-final-round-answer/m
 import { MyGameFinalRoundBetComponent } from '../my-game-final-round-bet/my-game-final-round-bet.component';
 
 @Component({
-  selector: 'app-my-game-session',
-  templateUrl: './my-game-session.component.html',
-  styleUrls: ['./my-game-session.component.scss']
+    selector: 'app-my-game-session',
+    templateUrl: './my-game-session.component.html',
+    styleUrls: ['./my-game-session.component.scss'],
+    standalone: false
 })
 export class MyGameSessionComponent implements OnInit, OnDestroy {
   private sessionId!: string;

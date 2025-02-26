@@ -9,9 +9,10 @@ import { VotingSessionVote } from '../models/voting-session-vote.model';
 import { VotingService } from '../voting.service';
 
 @Component({
-  selector: 'app-voting-session',
-  templateUrl: './voting-session.component.html',
-  styleUrls: ['./voting-session.component.scss']
+    selector: 'app-voting-session',
+    templateUrl: './voting-session.component.html',
+    styleUrls: ['./voting-session.component.scss'],
+    standalone: false
 })
 export class VotingSessionComponent implements OnInit, OnDestroy {
   private hubConnection!: signalR.HubConnection;

@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs/operators';
-import jwt_decode from 'jwt-decode';
+import { jwtDecode } from 'jwt-decode';
 import { environment } from 'src/environments/environment';
 import { AuthenticationResult } from './models/authentication-result';
 import { CreateUser } from './models/create-user';
@@ -60,6 +60,6 @@ export class AuthenticationService {
   }
 
   getUserId(): string {
-    return (jwt_decode(getAuthenticationToken()) as any).nameid;
+    return (jwtDecode(getAuthenticationToken()) as any).nameid;
   }
 }

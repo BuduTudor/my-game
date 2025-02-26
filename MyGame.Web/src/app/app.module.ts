@@ -1,4 +1,4 @@
-import { NgModule, APP_INITIALIZER } from '@angular/core';
+import { NgModule, inject, provideAppInitializer } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { HashLocationStrategy, LocationStrategy } from '@angular/common';
 import { HttpClient, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
@@ -66,12 +66,10 @@ function loadProfileFactory(profileService: ProfileService) {
         VotingModule], providers: [
         httpInterceptorProviders,
         { provide: LocationStrategy, useClass: HashLocationStrategy },
-        {
-            provide: APP_INITIALIZER,
-            useFactory: loadProfileFactory,
-            deps: [ProfileService],
-            multi: true
-        },
+        provideAppInitializer(() => {
+        const initializerFn = (loadProfileFactory)(inject(ProfileService));
+        return initializerFn();
+      }),
         provideHttpClient(withInterceptorsFromDi())
     ] })
 export class AppModule { }

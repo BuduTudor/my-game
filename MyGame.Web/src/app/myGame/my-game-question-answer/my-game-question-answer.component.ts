@@ -4,9 +4,10 @@ import { MyGameState } from '../models/my-game-state';
 import { MyGameService } from '../my-game.service';
 
 @Component({
-  selector: 'app-my-game-question-answer',
-  templateUrl: './my-game-question-answer.component.html',
-  styleUrls: ['./my-game-question-answer.component.scss']
+    selector: 'app-my-game-question-answer',
+    templateUrl: './my-game-question-answer.component.html',
+    styleUrls: ['./my-game-question-answer.component.scss'],
+    standalone: false
 })
 export class MyGameQuestionAnswerComponent implements OnInit {
   @Input() state!: MyGameState;

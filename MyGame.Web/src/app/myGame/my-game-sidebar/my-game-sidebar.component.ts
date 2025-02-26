@@ -6,9 +6,10 @@ import { MyGameState } from '../models/my-game-state';
 import { MyGameService } from '../my-game.service';
 
 @Component({
-  selector: 'app-my-game-sidebar',
-  templateUrl: './my-game-sidebar.component.html',
-  styleUrls: ['./my-game-sidebar.component.scss']
+    selector: 'app-my-game-sidebar',
+    templateUrl: './my-game-sidebar.component.html',
+    styleUrls: ['./my-game-sidebar.component.scss'],
+    standalone: false
 })
 export class MyGameSidebarComponent implements OnInit {
   @Input() state!: MyGameState;
