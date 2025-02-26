@@ -12,7 +12,7 @@ public class PasswordHasher : IPasswordHasher
     private readonly int _passwordSize;
     private readonly ISaltProvider _saltProvider;
 
-    public PasswordHasher(ISaltProvider saltProvider, IOptions<PasswordHasherOptions> optionsAccessor = null)
+    public PasswordHasher(ISaltProvider saltProvider, IOptions<PasswordHasherOptions>? optionsAccessor = null)
     {
         var options = optionsAccessor?.Value ?? new PasswordHasherOptions();
         _iterationCount = options.IterationCount;

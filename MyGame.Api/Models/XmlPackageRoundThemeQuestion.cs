@@ -7,7 +7,7 @@ public class XmlPackageRoundThemeQuestion
 {
 
     [XmlElement(ElementName = "scenario")]
-    public XmlPackageRoundThemeQuestionScenario Scenario { get; set; }
+    public XmlPackageRoundThemeQuestionScenario Scenario { get; set; } = new();
 
     [XmlElement(ElementName = "right")]
     public XmlPackageRoundThemeQuestionRight Right { get; set; }

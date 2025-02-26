@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, Router, UrlTree } from '@angular/router';
+import { Router, UrlTree } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthenticationService } from '../authentication.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class UnauthenticatedOnlyGuard implements CanActivate {
+export class UnauthenticatedOnlyGuard  {
   constructor(
     private authenticationService: AuthenticationService,
     private router: Router

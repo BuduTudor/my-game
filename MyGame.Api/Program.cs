@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using MyGame.Api.DataAccess;
-using MyGame.Api.Extensions;
 using MyGame.Api.Hubs;
 using MyGame.Api.Options;
 using MyGame.Api.Services;
@@ -92,7 +91,6 @@ builder.Services.AddQuartz(x =>
 {
     x.UseDefaultThreadPool();
     x.UseInMemoryStore();
-    x.UseMicrosoftDependencyInjectionJobFactory();
 });
 
 builder.Services.AddQuartzHostedService(x =>
