@@ -1,7 +1,7 @@
 import { NgModule, APP_INITIALIZER } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { HashLocationStrategy, LocationStrategy } from '@angular/common';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { FormsModule } from '@angular/forms';
@@ -36,48 +36,42 @@ function loadProfileFactory(profileService: ProfileService) {
   return () => profileService.loadProfile();
 }
 
-@NgModule({
-  declarations: [
-    AppComponent,
-    HomeComponent,
-    NavbarComponent,
-    LayoutComponent,
-    ConfirmationModalComponent
-  ],
-  imports: [
-    BrowserModule,
-    AppRoutingModule,
-    AuthenticationModule,
-    BrowserAnimationsModule,
-    TabsModule.forRoot(),
-    ModalModule.forRoot(),
-    PaginationModule.forRoot(),
-    CollapseModule.forRoot(),
-    ProgressbarModule.forRoot(),
-    AccordionModule.forRoot(),
-    TranslateModule.forRoot({
-      defaultLanguage: 'en',
-      loader: {
-          provide: TranslateLoader,
-          useFactory: HttpLoaderFactory,
-          deps: [HttpClient]
-      }
-  }),
-    HttpClientModule,
-    FormsModule,
-    MyGameModule,
-    VotingModule
-  ],
-  providers: [
-    httpInterceptorProviders,
-    { provide : LocationStrategy , useClass: HashLocationStrategy },
-    {
-      provide: APP_INITIALIZER,
-      useFactory: loadProfileFactory,
-      deps: [ProfileService],
-      multi: true
-    }
-  ],
-  bootstrap: [AppComponent]
-})
+@NgModule({ declarations: [
+        AppComponent,
+        HomeComponent,
+        NavbarComponent,
+        LayoutComponent,
+        ConfirmationModalComponent
+    ],
+    bootstrap: [AppComponent], imports: [BrowserModule,
+        AppRoutingModule,
+        AuthenticationModule,
+        BrowserAnimationsModule,
+        TabsModule.forRoot(),
+        ModalModule.forRoot(),
+        PaginationModule.forRoot(),
+        CollapseModule.forRoot(),
+        ProgressbarModule.forRoot(),
+        AccordionModule.forRoot(),
+        TranslateModule.forRoot({
+            defaultLanguage: 'en',
+            loader: {
+                provide: TranslateLoader,
+                useFactory: HttpLoaderFactory,
+                deps: [HttpClient]
+            }
+        }),
+        FormsModule,
+        MyGameModule,
+        VotingModule], providers: [
+        httpInterceptorProviders,
+        { provide: LocationStrategy, useClass: HashLocationStrategy },
+        {
+            provide: APP_INITIALIZER,
+            useFactory: loadProfileFactory,
+            deps: [ProfileService],
+            multi: true
+        },
+        provideHttpClient(withInterceptorsFromDi())
+    ] })
 export class AppModule { }
