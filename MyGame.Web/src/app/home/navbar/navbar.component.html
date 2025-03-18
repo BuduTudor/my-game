@@ -1,26 +1,27 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark p-3 mb-3">
-  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation" (click)="isCollapsed = !isCollapsed">
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation" (click)="isCollapsed.set(!isCollapsed())">
     <span class="navbar-toggler-icon"></span>
   </button>
-  <div class="collapse navbar-collapse justify-content-between" id="navbarText" [collapse]="isCollapsed">
+  <div class="collapse navbar-collapse justify-content-between" id="navbarText" [collapse]="isCollapsed()">
     <a [routerLink]="['/']" class="navbar-brand">{{ "Portal.SIGame" | translate }}</a>
     <ul class="navbar-nav">
       <li><a [routerLink]="['/']" class="nav-link px-2">{{ "Portal.GameSessions" | translate }}</a></li>
       <li><a [routerLink]="['/packages']" class="nav-link px-2">{{ "Portal.Packages" | translate }}</a></li>
-      <li><a [routerLink]="['/voting']" class="nav-link px-2">{{ "Portal.Voting" | translate }}</a></li>
     </ul>
-    <ul class="navbar-nav" *ngIf="isLoggedIn">
-      <li class="d-flex align-items-center">
-        <a class="d-block link-dark text-decoration-none" aria-expanded="false">
-        <img [src]="profile?.avatar ? profile?.avatar : 'https://static.wikia.nocookie.net/siivagunner/images/4/40/Gachimuchi.jpg'" alt="mdo" class="rounded-circle" width="32" height="32">
-        </a>
-      </li>
-      <li>
-        <a class="nav-link" [routerLink]="['/profile']">{{profile?.nickName || profile?.username}}</a>
-      </li>
-      <li>
-        <a class="nav-link" (click)="signOut()" style="cursor: pointer">{{ "Portal.SignOut" | translate }}</a>
-      </li>
-    </ul>
+    @if (isLoggedIn) {
+      <ul class="navbar-nav">
+        <li class="d-flex align-items-center">
+          <a class="d-block link-dark text-decoration-none" aria-expanded="false">
+          <img [src]="profile()?.avatar ? profile()?.avatar : 'https://static.wikia.nocookie.net/siivagunner/images/4/40/Gachimuchi.jpg'" alt="mdo" class="rounded-circle" width="32" height="32">
+          </a>
+        </li> 
+        <li>
+          <a class="nav-link" [routerLink]="['/profile']">{{profile()?.nickName || profile()?.username}}</a>
+        </li>
+        <li>
+          <a class="nav-link" (click)="signOut()" style="cursor: pointer">{{ "Portal.SignOut" | translate }}</a>
+        </li>
+      </ul>
+    }
   </div>
 </nav>

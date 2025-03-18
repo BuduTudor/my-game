@@ -3,7 +3,7 @@
     <div class="d-flex h-100 justify-content-center flex-column">
       <div class="row">
         <form class="col" [formGroup]="registerForm" (ngSubmit)="handleSubmit()">
-          <div class="form-group">
+          <div class="mb-3">
             <label for="username"><b>{{ "Portal.Username" | translate }}</b></label>
             <input
               id="username"
@@ -13,7 +13,7 @@
               [class.is-invalid]="registerForm.get('username')?.invalid && registerForm.get('username')?.touched"
               formControlName="username" />
           </div>
-          <div class="form-group">
+          <div class="mb-3">
             <label for="password"><b>{{ "Portal.Password" | translate }}</b></label>
             <input
               id="password"
@@ -26,7 +26,7 @@
               {{ "Portal.PasswordLengthError" | translate }}
             </div>
           </div>
-          <div class="form-group">
+          <div class="mb-3">
             <label for="confirmPassword"><b>{{ "Portal.ConfirmPassword" | translate }}</b></label>
             <input
               id="confirmPassword"
@@ -39,17 +39,20 @@
               {{ "Portal.PasswordsDoNotMatchError" | translate }}
             </div>
           </div>
-          <div class="form-group">
+          <div class="mb-3">
             <label for="language"><b>{{ "Portal.Language" | translate }}</b></label>
             <select class="form-select form-control" id="language" name="language" formControlName="language">
               <option value="en">{{ "Portal.English" | translate }}</option>
               <option value="ru">{{ "Portal.Russian" | translate }}</option>
             </select>
           </div>
-          <div class="form-group">
+          <div class="mb-3">
             <button type="submit" class="btn btn-primary" [disabled]="registerForm.invalid">
               {{ "Portal.Register" | translate }}
             </button>
+          </div>
+          <div class="mb-3">
+            <div>{{ "Portal.AlreadyHaveAnAccount" | translate }} <a [routerLink]="['/login']" class="link-primary">{{ "Portal.Login" | translate }}</a></div>
           </div>
         </form>
       </div>

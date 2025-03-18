@@ -1,7 +1,7 @@
 <form class="container-fluid" [formGroup]="sessionForm" (ngSubmit)="handleSubmit()">
   <div class="row">
     <div class="col">
-      <div class="form-group">
+      <div class="mb-3">
         <label for="name"><b>{{ "Portal.GameName" | translate }}</b></label>
         <input
           id="name"
@@ -11,7 +11,7 @@
           [class.is-invalid]="sessionForm.get('name')?.invalid && sessionForm.get('name')?.touched"
           formControlName="name" />
       </div>
-      <div class="form-group">
+      <div class="mb-3">
         <label for="maximumNumberOfPlayers"><b>{{ "Portal.NumberOfPlayers" | translate }}</b></label>
         <input
           id="maximumNumberOfPlayers"
@@ -23,25 +23,29 @@
           [class.is-invalid]="sessionForm.get('maximumNumberOfPlayers')?.invalid && sessionForm.get('maximumNumberOfPlayers')?.touched"
           formControlName="maximumNumberOfPlayers" />
       </div>
-      <div class="form-group">
-        <button type="submit" class="btn btn-primary" [disabled]="sessionForm.invalid || processingInProgress">
+      <div class="mb-3">
+        <button type="submit" class="btn btn-primary" [disabled]="sessionForm.invalid || processingInProgress()">
           {{ "Portal.Create" | translate }}
         </button>
       </div>
     </div>
     <div class="col">
-      <ng-container *ngIf="package">
-        <h2 class="text-center">{{package.name}}</h2>
+      @if (package() != null) {
+        <h2 class="text-center">{{package()?.name}}</h2>
         <accordion>
-          <accordion-group *ngFor="let round of package.rounds" [heading]="round.name">
-            <ul class="list-group">
-              <li class="list-group-item" *ngFor="let theme of round.themes">
-                {{theme}}
-              </li>
-            </ul>
-          </accordion-group>
+          @for (round of package()?.rounds; track $index) {
+            <accordion-group [heading]="round.name">
+              <ul class="list-group">
+                @for (theme of round.themes; track $index) {
+                  <li class="list-group-item">
+                    {{theme}}
+                  </li>
+                }
+              </ul>
+            </accordion-group>
+          }
         </accordion>
-      </ng-container>
+      }
     </div>
   </div>
 </form>

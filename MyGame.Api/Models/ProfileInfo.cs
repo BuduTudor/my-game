@@ -2,6 +2,7 @@
 
 public class ProfileInfo
 {
+    public Guid Id { get; set; }
     public string Username { get; set; } = string.Empty;
     public string? NickName { get; set; }
     public string? Avatar { get; set; }

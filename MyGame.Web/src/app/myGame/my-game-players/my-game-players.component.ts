@@ -2,12 +2,15 @@ import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/cor
 import { AuthenticationService } from 'src/app/authentication/authentication.service';
 import { MyGameState, MyGameStateParticipant } from '../models/my-game-state';
 import { MyGameService } from '../my-game.service';
+import { NgFor, NgIf } from '@angular/common';
+import { MyGamePlayerComponent } from '../my-game-player/my-game-player.component';
+import { ProfileService } from 'src/app/authentication/profile.service';
 
 @Component({
     selector: 'app-my-game-players',
     templateUrl: './my-game-players.component.html',
     styleUrls: ['./my-game-players.component.scss'],
-    standalone: false
+    imports: [NgFor, MyGamePlayerComponent, NgIf]
 })
 export class MyGamePlayersComponent implements OnInit, OnChanges {
   @Input() state!: MyGameState;
@@ -19,6 +22,7 @@ export class MyGamePlayersComponent implements OnInit, OnChanges {
 
   constructor(
     private authenticationService: AuthenticationService,
+    private profileService: ProfileService,
     private myGameService: MyGameService
   ) { }
 
@@ -27,7 +31,7 @@ export class MyGamePlayersComponent implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
-    this.userId = this.authenticationService.getUserId();
+    this.userId = this.profileService.userId();
   }
 
   ngOnChanges(changes: SimpleChanges): void {

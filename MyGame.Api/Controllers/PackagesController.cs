@@ -15,7 +15,7 @@ namespace MyGame.Api.Controllers;
 [Route("api/packages")]
 [ApiController]
 [Authorize]
-public class PackagesController : ControllerBase
+public class PackagesController : ApiControllerBase
 {
     private readonly ILogger<PackagesController> _logger;
     private readonly ISchedulerFactory _schedulerFactory;
@@ -94,24 +94,15 @@ public class PackagesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetPackages(CancellationToken cancellationToken, [FromQuery] int pageSize = 10, [FromQuery] int page = 1)
+    public async Task<ActionResult<ICollection<PackageListInfo>>> GetPackages(CancellationToken cancellationToken, [FromQuery] int pageSize = 10, [FromQuery] int page = 1)
     {
         var baseQuery = _myGameContext
             .Packages
             .AsNoTracking()
             .Include(x => x.UploadedByUser)
             .OrderByDescending(x => x.UploadedOn);
-        var totalItemsCount = await baseQuery.CountAsync(cancellationToken).ConfigureAwait(false);
 
-        var lastPossiblePage = (totalItemsCount / pageSize) + 1;
-        var currentPage = Math.Min(Math.Max(1, page), lastPossiblePage);
-
-        var items = await baseQuery.Skip((currentPage - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken).ConfigureAwait(false);
-
-        Response.Headers.Add("Access-Control-Expose-Headers", "X-Pagination");
-        Response.Headers.Add("X-Pagination", totalItemsCount.ToString());
-
-        return Ok(items.Select(x => x.ToPackageListInfo()).ToList());
+        return await PaginateAsync(baseQuery, x => x.ToPackageListInfo(), pageSize, page, cancellationToken);
     }
 
     [HttpGet("{packageId}")]

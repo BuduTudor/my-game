@@ -1,15 +1,20 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { AuthenticationService } from 'src/app/authentication/authentication.service';
 import { ConfirmationModalComponent } from 'src/app/shared/modals/confirmation-modal/confirmation-modal.component';
 import { MyGameState } from '../models/my-game-state';
 import { MyGameService } from '../my-game.service';
+import { RouterLink } from '@angular/router';
+import { MyGamePlayerComponent } from '../my-game-player/my-game-player.component';
+import { NgIf } from '@angular/common';
+import { MyGameQuestionAnswerComponent } from '../my-game-question-answer/my-game-question-answer.component';
+import { TranslatePipe } from '@ngx-translate/core';
+import { ProfileService } from 'src/app/authentication/profile.service';
 
 @Component({
     selector: 'app-my-game-sidebar',
     templateUrl: './my-game-sidebar.component.html',
     styleUrls: ['./my-game-sidebar.component.scss'],
-    standalone: false
+    imports: [RouterLink, MyGamePlayerComponent, NgIf, MyGameQuestionAnswerComponent, TranslatePipe]
 })
 export class MyGameSidebarComponent implements OnInit {
   @Input() state!: MyGameState;
@@ -19,12 +24,12 @@ export class MyGameSidebarComponent implements OnInit {
 
   constructor(
     private myGameService: MyGameService,
-    private authenticationService: AuthenticationService,
+    private profileService: ProfileService,
     private modalService: BsModalService
   ) { }
 
   ngOnInit(): void {
-    this.userId = this.authenticationService.getUserId();
+    this.userId = this.profileService.userId();
   }
 
   start() {

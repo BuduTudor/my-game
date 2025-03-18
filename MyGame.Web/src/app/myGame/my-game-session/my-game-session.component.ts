@@ -11,12 +11,22 @@ import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { MyGameBetComponent } from '../my-game-bet/my-game-bet.component';
 import { MyGameFinalRoundAnswerComponent } from '../my-game-final-round-answer/my-game-final-round-answer.component';
 import { MyGameFinalRoundBetComponent } from '../my-game-final-round-bet/my-game-final-round-bet.component';
+import { NgIf } from '@angular/common';
+import { MyGameSidebarComponent } from '../my-game-sidebar/my-game-sidebar.component';
+import { MyGameRoundGridComponent } from '../my-game-round-grid/my-game-round-grid.component';
+import { MyGameMessageComponent } from '../my-game-message/my-game-message.component';
+import { MyGameQuestionComponent } from '../my-game-question/my-game-question.component';
+import { MyGameCorrectAnswerComponent } from '../my-game-correct-answer/my-game-correct-answer.component';
+import { MyGamePlayerAnswerComponent } from '../my-game-player-answer/my-game-player-answer.component';
+import { MyGameTimerComponent } from '../my-game-timer/my-game-timer.component';
+import { MyGamePlayersComponent } from '../my-game-players/my-game-players.component';
+import { ProfileService } from 'src/app/authentication/profile.service';
 
 @Component({
     selector: 'app-my-game-session',
     templateUrl: './my-game-session.component.html',
     styleUrls: ['./my-game-session.component.scss'],
-    standalone: false
+    imports: [NgIf, MyGameSidebarComponent, MyGameRoundGridComponent, MyGameMessageComponent, MyGameQuestionComponent, MyGameCorrectAnswerComponent, MyGamePlayerAnswerComponent, MyGameTimerComponent, MyGamePlayersComponent]
 })
 export class MyGameSessionComponent implements OnInit, OnDestroy {
   private sessionId!: string;
@@ -36,6 +46,7 @@ export class MyGameSessionComponent implements OnInit, OnDestroy {
     private router: Router,
     private myGameService: MyGameService,
     private authenticationService: AuthenticationService,
+    private profileService: ProfileService,
     private modalService: BsModalService
   ) { }
 
@@ -72,7 +83,7 @@ export class MyGameSessionComponent implements OnInit, OnDestroy {
       this.sessionId = x.sessionId;
       this.joinSession();
     });
-    this.userId = this.authenticationService.getUserId();
+    this.userId = this.profileService.userId();
     this.spaceSubscription = fromEvent<KeyboardEvent>(document, 'keyup')
       .subscribe(x => {
         if (x.keyCode === 32) {

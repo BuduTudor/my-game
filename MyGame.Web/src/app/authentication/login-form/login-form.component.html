@@ -2,12 +2,15 @@
   <div class="container h-100">
     <div class="row h-100 align-items-center">
       <form class="col" [formGroup]="loginForm" (ngSubmit)="handleSubmit()">
-        <div class="form-group" *ngIf="loginError">
-          <div class="alert alert-danger">
-            {{loginError | translate}}
+        @if (loginError()) {
+          <div class="mb-3">
+            <div class="alert alert-danger">
+              {{loginError() | translate}}
+            </div>
           </div>
-        </div>
-        <div class="form-group">
+        }
+
+        <div class="mb-3">
           <label for="username"><b>{{ "Portal.Username" | translate }}</b></label>
           <input
             id="username"
@@ -17,7 +20,7 @@
             [class.is-invalid]="loginForm.get('username')?.invalid && loginForm.get('username')?.touched"
             formControlName="username" />
         </div>
-        <div class="form-group">
+        <div class="mb-3">
           <label for="password"><b>{{ "Portal.Password" | translate }}</b></label>
           <input
             id="password"
@@ -27,12 +30,12 @@
             [class.is-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
             formControlName="password" />
         </div>
-        <div class="form-group">
-          <button type="submit" class="btn btn-primary" [disabled]="loginForm.invalid || isLoggingIn">
+        <div class="mb-3">
+          <button type="submit" class="btn btn-primary" [disabled]="!canLogIn">
             {{ "Portal.Login" | translate }}
           </button>
         </div>
-        <div class="form-group">
+        <div class="mb-3">
           <div>{{ "Portal.NoAccount" | translate }} <a [routerLink]="['/register']" class="link-primary">{{ "Portal.Register" | translate }}</a></div>
         </div>
       </form>

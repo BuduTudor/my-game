@@ -1,15 +1,17 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { AuthenticationService } from 'src/app/authentication/authentication.service';
 import { MyGameState, MyGameStateParticipant } from '../models/my-game-state';
 import { MyGameChangePlayerScoreComponent } from '../my-game-change-player-score/my-game-change-player-score.component';
 import { MyGameService } from '../my-game.service';
+import { NgClass, NgIf } from '@angular/common';
+import { TranslatePipe } from '@ngx-translate/core';
+import { ProfileService } from 'src/app/authentication/profile.service';
 
 @Component({
     selector: 'app-my-game-player',
     templateUrl: './my-game-player.component.html',
     styleUrls: ['./my-game-player.component.scss'],
-    standalone: false
+    imports: [NgClass, NgIf, TranslatePipe]
 })
 export class MyGamePlayerComponent implements OnInit {
   @Input() player!: MyGameStateParticipant;
@@ -19,13 +21,13 @@ export class MyGamePlayerComponent implements OnInit {
   userId!: string;
 
   constructor(
-    private authenticationService: AuthenticationService,
+    private profileService: ProfileService,
     private myGameService: MyGameService,
     private modalService: BsModalService
   ) { }
 
   ngOnInit(): void {
-    this.userId = this.authenticationService.getUserId();
+    this.userId = this.profileService.userId();
   }
 
   get isShowman(): boolean {

@@ -1,0 +1,17 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using MyGame.Api.Extensions;
+
+namespace MyGame.Api.Controllers;
+
+public abstract class ApiControllerBase : ControllerBase
+{
+    protected async Task<ActionResult<ICollection<TResult>>> PaginateAsync<TEntity, TResult>(IQueryable<TEntity> source, Func<TEntity, TResult> mapper, int pageSize, int page, CancellationToken cancellationToken = default)
+    {
+        var result = await source.PaginateAsync(pageSize, page, cancellationToken);
+
+        Response.Headers.Append("Access-Control-Expose-Headers", "X-Pagination");
+        Response.Headers.Append("X-Pagination", result.TotalItemsCount.ToString());
+
+        return result.Items.Select(x => mapper(x)).ToList();
+    }
+}

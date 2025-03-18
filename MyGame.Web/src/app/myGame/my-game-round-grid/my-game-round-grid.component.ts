@@ -1,14 +1,15 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
-import { AuthenticationService } from 'src/app/authentication/authentication.service';
 import { MyGameState, MyGameStateRoundTheme, MyGameStateRoundThemeQuestion } from '../models/my-game-state';
 import { MyGameService } from '../my-game.service';
+import { NgFor, NgClass, NgIf } from '@angular/common';
+import { ProfileService } from 'src/app/authentication/profile.service';
 
 @Component({
     selector: 'app-my-game-round-grid',
     templateUrl: './my-game-round-grid.component.html',
     styleUrls: ['./my-game-round-grid.component.scss'],
-    standalone: false
+    imports: [NgFor, NgClass, NgIf]
 })
 export class MyGameRoundGridComponent implements OnInit, OnDestroy {
   @Input() state!: MyGameState;
@@ -21,12 +22,12 @@ export class MyGameRoundGridComponent implements OnInit, OnDestroy {
   private subscription: Subscription | null = null;
 
   constructor(
-    private authenticationService: AuthenticationService,
+    private profileService: ProfileService,
     private myGameService: MyGameService
   ) { }
 
   ngOnInit(): void {
-    this.userId = this.authenticationService.getUserId();
+    this.userId = this.profileService.userId();
     this.subscription = this.selectedQuestionObservable.subscribe(x => {
       this.selectedQuestion = x;
     });

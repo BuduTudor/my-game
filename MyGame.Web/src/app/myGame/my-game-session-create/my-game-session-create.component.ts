@@ -1,24 +1,27 @@
-import { Component, OnInit } from '@angular/core';
-import { NonNullableFormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
+import { NonNullableFormBuilder, FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MyGameCreateSessionCommand } from '../models/my-game-create-session-command';
 import { MyGamePackageDetailsInfo } from '../models/my-game-package-details-info';
 import { MyGameService } from '../my-game.service';
+import { AccordionComponent, AccordionPanelComponent } from 'ngx-bootstrap/accordion';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
-    selector: 'app-my-game-session-create',
-    templateUrl: './my-game-session-create.component.html',
-    styleUrls: ['./my-game-session-create.component.scss'],
-    standalone: false
+  selector: 'app-my-game-session-create',
+  templateUrl: './my-game-session-create.component.html',
+  styleUrls: ['./my-game-session-create.component.scss'],
+  imports: [ReactiveFormsModule, AccordionComponent, AccordionPanelComponent, TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MyGameSessionCreateComponent implements OnInit {
   private packageId!: string;
-  package!: MyGamePackageDetailsInfo;
+  package = signal<MyGamePackageDetailsInfo|null>(null);
   sessionForm!: FormGroup<{
     name: FormControl<string>,
     maximumNumberOfPlayers: FormControl<number>
   }>;
-  processingInProgress: boolean = false;
+  processingInProgress = signal(false);
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -45,10 +48,10 @@ export class MyGameSessionCreateComponent implements OnInit {
       name: this.sessionForm.value.name!,
       maximumNumberOfPlayers: this.sessionForm.value.maximumNumberOfPlayers!
     };
-    this.processingInProgress = true;
+    this.processingInProgress.set(true);
     this.myGameService.createSession(command)
       .subscribe(x => {
-        this.processingInProgress = false;
+        this.processingInProgress.set(false);
         this.router.navigate(['/sessions', x]);
       });
   }
@@ -56,7 +59,7 @@ export class MyGameSessionCreateComponent implements OnInit {
   private loadPackage() {
     this.myGameService.getPackage(this.packageId)
       .subscribe(result => {
-        this.package = result;
+        this.package.set(result);
       })
   }
 }

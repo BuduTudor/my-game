@@ -9,7 +9,7 @@ import { Profile } from '../models/profile';
 export class ProfileResolver {
   constructor(public profileService: ProfileService) {}
 
-  resolve(): Observable<Profile> {
+  resolve(): Observable<Profile|null> {
     return this.profileService.getProfile();
   }
 }

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using MyGame.Api.Commands;
 using MyGame.Api.DataAccess;
 using MyGame.Api.Extensions;
+using MyGame.Api.Models;
 using MyGame.Api.Operations;
 using MyGame.Api.Services;
 
@@ -12,7 +13,7 @@ namespace MyGame.Api.Controllers;
 [Route("api/sessions")]
 [ApiController]
 [Authorize]
-public class SessionsController : ControllerBase
+public class SessionsController : ApiControllerBase
 {
     private readonly IGameCoordinator _gameCoordinator;
     private readonly MyGameContext _myGameContext;
@@ -37,7 +38,7 @@ public class SessionsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetSessions(CancellationToken cancellationToken, [FromQuery] int pageSize = 10, [FromQuery] int page = 1)
+    public async Task<ActionResult<ICollection<SessionListInfo>>> GetSessions(CancellationToken cancellationToken, [FromQuery] int pageSize = 10, [FromQuery] int page = 1)
     {
         var userId = User.GetId();
         if (userId == null) return Unauthorized();
@@ -48,17 +49,8 @@ public class SessionsController : ControllerBase
             .Include(x => x.Players)
             .Include(x => x.Showman)
             .OrderByDescending(x => x.CreatedOn);
-        var totalItemsCount = await baseQuery.CountAsync(cancellationToken).ConfigureAwait(false);
 
-        var lastPossiblePage = (totalItemsCount / pageSize) + 1;
-        var currentPage = Math.Min(Math.Max(1, page), lastPossiblePage);
-
-        var items = await baseQuery.Skip((currentPage - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken).ConfigureAwait(false);
-
-        Response.Headers.Add("Access-Control-Expose-Headers", "X-Pagination");
-        Response.Headers.Add("X-Pagination", totalItemsCount.ToString());
-
-        return Ok(items.Select(x => x.ToSessionListInfo(userId.Value)));
+        return await PaginateAsync(baseQuery, x => x.ToSessionListInfo(userId.Value), pageSize, page, cancellationToken);
     }
 
     [HttpGet("{sessionId}/join")]

@@ -106,7 +106,6 @@ builder.Host.ConfigureContainer<ContainerBuilder>(builder =>
     builder.RegisterType<AuthenticationService>().As<IAuthenticationService>();
     builder.RegisterType<GameCoordinator>().As<IGameCoordinator>();
     builder.RegisterType<GameRoundCreator>().As<IGameRoundCreator>();
-    builder.RegisterType<VotingCoordinator>().As<IVotingCoordinator>();
 });
 
 var app = builder.Build();
@@ -145,6 +144,5 @@ app.MapControllers();
 
 app.MapHub<SessionHub>("/hubs/session");
 app.MapHub<PackageUploadHub>("/hubs/packageUpload");
-app.MapHub<VotingHub>("/hubs/voting");
 
 app.Run();

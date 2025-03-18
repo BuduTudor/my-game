@@ -1,14 +1,15 @@
 import { Component, OnInit } from '@angular/core';
-import { NonNullableFormBuilder, FormGroup, FormControl } from '@angular/forms';
+import { NonNullableFormBuilder, FormGroup, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Observable } from 'rxjs';
 import { MyGameService } from '../my-game.service';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-my-game-final-round-answer',
     templateUrl: './my-game-final-round-answer.component.html',
     styleUrls: ['./my-game-final-round-answer.component.scss'],
-    standalone: false
+    imports: [ReactiveFormsModule, TranslatePipe]
 })
 export class MyGameFinalRoundAnswerComponent implements OnInit {
   answerForm!: FormGroup<{

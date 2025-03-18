@@ -1,25 +1,24 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { effect, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs/operators';
-import { jwtDecode } from 'jwt-decode';
 import { environment } from 'src/environments/environment';
 import { AuthenticationResult } from './models/authentication-result';
 import { CreateUser } from './models/create-user';
-import { ProfileService } from './profile.service';
-
-const getAuthenticationToken = () => {
-  return localStorage.getItem('authenticationToken') || '';
-}
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthenticationService {
+  private authenticationToken = signal(localStorage.getItem('authenticationToken') || '');
+
   constructor(
     private router: Router,
     private httpClient: HttpClient
   ) {
+    effect(() => {
+      localStorage.setItem('authenticationToken', this.authenticationToken());
+    })
   }
 
   login(username: string, password: string) {
@@ -27,7 +26,7 @@ export class AuthenticationService {
       .pipe(
         tap(x => {
           if (x.isSuccessful) {
-            localStorage.setItem('authenticationToken', x.token);
+            this.authenticationToken.set(x.token);
             this.router.navigate(['/']);
           }
         })
@@ -39,27 +38,22 @@ export class AuthenticationService {
       .pipe(
         tap(x => {
           if (x.isSuccessful) {
-            localStorage.setItem('authenticationToken', x.token);
-            this.router.navigate(['/profile']);
+            this.authenticationToken.set(x.token);
           }
         })
       );
   }
 
   signOut() {
-    localStorage.removeItem('authenticationToken');
+    this.authenticationToken.set('');
     this.router.navigate(['/login']);
   }
 
   isLoggedIn(): boolean {
-    return !!getAuthenticationToken();
+    return !!this.authenticationToken();
   }
 
   getJwtToken(): string {
-    return getAuthenticationToken();
-  }
-
-  getUserId(): string {
-    return (jwtDecode(getAuthenticationToken()) as any).nameid;
+    return this.authenticationToken();
   }
 }

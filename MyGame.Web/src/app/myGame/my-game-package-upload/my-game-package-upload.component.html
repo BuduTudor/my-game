@@ -1,53 +1,61 @@
 <form class="container-fluid" name="fileUpload" [formGroup]="packageForm">
-  <div class="row">
-    <div class="form-group col" *ngIf="uploadError">
-      <div class="alert alert-danger">
-        {{ uploadError | translate: uploadErrorParams }}
+  @if (uploadError()) {
+    <div class="row">
+      <div class="mb-3 col">
+        <div class="alert alert-danger">
+          {{ uploadError() | translate: uploadErrorParams() }}
+        </div>
       </div>
     </div>
-  </div>
+  }
 
   <div class="row">
-    <fieldset class="col-8 form-group">
-      <label for="packageName"><b>{{ "Portal.PackageName" | translate }}</b></label>
+    <fieldset class="col-8 mb-3">
+      <label for="packageName" class="form-label"><b>{{ "Portal.PackageName" | translate }}</b></label>
       <input class="form-control"
         type="text"
         formControlName="packageName"
         [class.is-invalid]="packageForm.get('packageName')?.invalid && packageForm.get('packageName')?.touched"/>
     </fieldset>
-    <fieldset class="col-4 form-group">
-      <label for="pacakge"><b>{{ "Portal.PackageFile" | translate }}</b></label>
-      <input id="package" name="package" class="form-control-file" type="file" (change)="onFileChange($event)" accept=".siq" />
+    <fieldset class="col-4 mb-3">
+      <label for="pacakge" class="form-label"><b>{{ "Portal.PackageFile" | translate }}</b></label>
+      <input id="package" name="package" class="form-control" type="file" (change)="onFileChange($event)" accept=".siq" />
     </fieldset>
   </div>
 
   <div class="row">
-    <fieldset class="col form-group">
-      <button class="btn btn-primary" type="button" (click)="handleSubmit()" [disabled]="packageForm.invalid || uploadInProgress">
+    <fieldset class="col mb-3">
+      <button class="btn btn-primary" type="button" (click)="handleSubmit()" [disabled]="packageForm.invalid || uploadInProgress()">
         {{ "Portal.Upload" | translate }}
       </button>
     </fieldset>
   </div>
 
-  <div class="row">
-    <div class="col">
-      <progressbar [max]="100" [value]="loadedPercentage" *ngIf="uploadInProgress">
-        <span class="text-nowrap">{{loadedPercentage}}</span>
-      </progressbar>
+  @if (uploadInProgress()) {
+    <div class="row">
+      <div class="col">
+        <progressbar [max]="100" [value]="loadedPercentage()">
+          <span class="text-nowrap">{{loadedPercentage()}}</span>
+        </progressbar>
+      </div>
     </div>
-  </div>
+  }
 
-  <div class="row" *ngIf="displayUploadMessages">
-    <div class="col-12">
-      <label><b>{{ "Portal.PackageProcessingProgress" | translate }}:</b></label>
+  @if (displayUploadMessages()) {
+    <div class="row">
+      <div class="col-12">
+        <label><b>{{ "Portal.PackageProcessingProgress" | translate }}:</b></label>
+      </div>
+      <div class="col-12">
+        <ul class="list-group">
+          @for (message of uploadMessages(); track $index) {
+            <li class="list-group-item p-2">
+              {{ message.message | translate: message.parameters }}
+            </li>
+          }
+        </ul>
+      </div>
     </div>
-    <div class="col-12">
-      <ul class="list-group">
-        <li class="list-group-item p-2" *ngFor="let message of uploadMessages">
-          {{ message.message | translate: message.parameters }}
-        </li>
-      </ul>
-    </div>
-  </div>
+  }
 </form>
 

@@ -1,14 +1,16 @@
 import { Component, OnInit } from '@angular/core';
-import { NonNullableFormBuilder, FormGroup, Validators, FormControl } from '@angular/forms';
+import { NonNullableFormBuilder, FormGroup, Validators, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Observable } from 'rxjs';
 import { MyGameService } from '../my-game.service';
+import { NgIf } from '@angular/common';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-my-game-final-round-bet',
     templateUrl: './my-game-final-round-bet.component.html',
     styleUrls: ['./my-game-final-round-bet.component.scss'],
-    standalone: false
+    imports: [ReactiveFormsModule, NgIf, TranslatePipe]
 })
 export class MyGameFinalRoundBetComponent implements OnInit {
   betForm!: FormGroup<{

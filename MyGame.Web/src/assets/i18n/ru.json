@@ -57,16 +57,7 @@
     "ProcessingRound": "Обрабатывается раунд: {{name}}",
     "ProcessingTheme": "Обрабатывается тема: {{name}}",
     "DurationLookup": "Определение длины воспроизведения для медиафайла типа: {{mediaType}}",
-    "Voting": "Голосование",
-    "Participants": "Участники",
-    "Reset": "Сброс",
-    "Left": "Слева",
-    "Right": "Справа",
-    "Skip": "Пасс",
-    "Vote": "Проголосовать",
-    "Winner": "Победитель",
-    "Draw": "Ничья",
-    "AutoDecide": "Авто Выбор"
+    "AlreadyHaveAnAccount": "Уже есть аккаунт?"
   },
   "Game": {
     "RightAnswer": "Правильный ответ",
