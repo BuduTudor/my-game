@@ -1,4 +1,4 @@
-﻿namespace MyGame.Api.Options;
+﻿namespace MyGame.Infrastructure.Configuration;
 
 public class StorageOptions
 {

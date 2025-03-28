@@ -1,13 +1,14 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Mediator;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using MyGame.Api.DataAccess;
 using MyGame.Api.Exceptions;
 using MyGame.Api.Extensions;
 using MyGame.Api.Jobs;
 using MyGame.Api.Models;
-using MyGame.Api.Options;
+using MyGame.Database;
+using MyGame.Infrastructure.Configuration;
 using Quartz;
 
 namespace MyGame.Api.Controllers;
@@ -15,24 +16,17 @@ namespace MyGame.Api.Controllers;
 [Route("api/packages")]
 [ApiController]
 [Authorize]
-public class PackagesController : ApiControllerBase
+public class PackagesController(
+    ILogger<PackagesController> logger,
+    ISchedulerFactory schedulerFactory,
+    MyGameContext myGameContext,
+    IMediator mediator,
+    IOptions<StorageOptions>? storageOptions = null) : ApiControllerBase(mediator)
 {
-    private readonly ILogger<PackagesController> _logger;
-    private readonly ISchedulerFactory _schedulerFactory;
-    private readonly MyGameContext _myGameContext;
-    private readonly StorageOptions _storageOptions;
-
-    public PackagesController(
-        ILogger<PackagesController> logger,
-        ISchedulerFactory schedulerFactory,
-        MyGameContext myGameContext,
-        IOptions<StorageOptions>? storageOptions = null)
-    {
-        _logger = logger;
-        _schedulerFactory = schedulerFactory;
-        _myGameContext = myGameContext;
-        _storageOptions = storageOptions?.Value ?? new StorageOptions();
-    }
+    private readonly ILogger<PackagesController> _logger = logger;
+    private readonly ISchedulerFactory _schedulerFactory = schedulerFactory;
+    private readonly MyGameContext _myGameContext = myGameContext;
+    private readonly StorageOptions _storageOptions = storageOptions?.Value ?? new StorageOptions();
 
     [HttpPost]
     [DisableRequestSizeLimit, RequestFormLimits(MultipartBodyLengthLimit = int.MaxValue, ValueLengthLimit = int.MaxValue)]

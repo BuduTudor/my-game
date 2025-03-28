@@ -1,16 +1,14 @@
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
 using FluentValidation.AspNetCore;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
-using Microsoft.IdentityModel.Tokens;
-using MyGame.Api.DataAccess;
 using MyGame.Api.Hubs;
-using MyGame.Api.Options;
 using MyGame.Api.Services;
+using MyGame.Database;
+using MyGame.Infrastructure;
+using MyGame.Infrastructure.Configuration;
 using Quartz;
-using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -39,6 +37,11 @@ builder.Services.AddHostedService<GameLogicBackgroundService>();
 
 builder.Services.AddSignalR();
 
+builder.Services.AddMediator(config =>
+{
+    config.Namespace = "MyGame.Mediator";
+});
+
 var connectionString = builder.Configuration.GetConnectionString("Database");
 
 builder.Services.AddDbContext<MyGameContext>(options => options.UseNpgsql(connectionString));
@@ -46,46 +49,6 @@ builder.Services.AddDbContext<MyGameContext>(options => options.UseNpgsql(connec
 var storageOptionsSection = builder.Configuration.GetSection("StorageOptions");
 builder.Services.Configure<StorageOptions>(storageOptionsSection);
 var storageOptions = storageOptionsSection.Get<StorageOptions>() ?? throw new ArgumentNullException(nameof(StorageOptions));
-
-var appSettingsSection = builder.Configuration.GetSection("AppSettings");
-builder.Services.Configure<AppSettings>(appSettingsSection);
-var appSettings = appSettingsSection.Get<AppSettings>() ?? throw new ArgumentNullException(nameof(AppSettings));
-
-var key = Encoding.ASCII.GetBytes(appSettings.JwtSecret);
-builder.Services.AddAuthentication(x =>
-{
-    x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    x.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-})
-.AddJwtBearer(x =>
-{
-    x.RequireHttpsMetadata = false;
-    x.SaveToken = true;
-    x.TokenValidationParameters = new TokenValidationParameters
-    {
-        ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(key),
-        ValidateIssuer = false,
-        ValidateAudience = false,
-        ClockSkew = TimeSpan.Zero
-    };
-    x.Events = new JwtBearerEvents
-    {
-        OnMessageReceived = context =>
-        {
-            var accessToken = context.Request.Query["access_token"];
-            if (string.IsNullOrEmpty(accessToken)) return Task.CompletedTask;
-
-            if (context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
-            {
-                // Read the token out of the query string
-                context.Token = accessToken;
-            }
-
-            return Task.CompletedTask;
-        }
-    };
-});
 
 builder.Services.AddQuartz(x =>
 {
@@ -101,12 +64,19 @@ builder.Services.AddQuartzHostedService(x =>
 builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 builder.Host.ConfigureContainer<ContainerBuilder>(builder =>
 {
-    builder.RegisterType<PasswordHasher>().As<IPasswordHasher>();
-    builder.RegisterType<SaltProvider>().As<ISaltProvider>();
-    builder.RegisterType<AuthenticationService>().As<IAuthenticationService>();
     builder.RegisterType<GameCoordinator>().As<IGameCoordinator>();
     builder.RegisterType<GameRoundCreator>().As<IGameRoundCreator>();
 });
+
+var modules = new List<DependencyModule>
+{
+    new MyGame.Security.Module()
+};
+
+foreach (var module in modules)
+{
+    module.ConfigureServices(builder.Services, builder.Configuration);
+}
 
 var app = builder.Build();
 

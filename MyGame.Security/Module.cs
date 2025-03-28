@@ -1,0 +1,65 @@
+﻿using FluentValidation;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.Tokens;
+using MyGame.Infrastructure;
+using MyGame.Security.Contracts.Commands;
+using MyGame.Security.Contracts.Configuration;
+using MyGame.Security.Contracts.Services;
+using MyGame.Security.Services;
+using MyGame.Security.Validation;
+using System.Text;
+
+namespace MyGame.Security;
+
+public class Module : DependencyModule
+{
+    public override void ConfigureServices(IServiceCollection services, IConfiguration configuration)
+    {
+        var securityOptionsSection = configuration.GetSection("SecurityOptions");
+        services.Configure<SecurityOptions>(securityOptionsSection);
+        var securityOptions = securityOptionsSection.Get<SecurityOptions>() ?? new SecurityOptions();
+
+        var key = Encoding.ASCII.GetBytes(securityOptions.JwtSecret);
+        services.AddAuthentication(x =>
+        {
+            x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+            x.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+        })
+        .AddJwtBearer(x =>
+        {
+            x.RequireHttpsMetadata = false;
+            x.SaveToken = true;
+            x.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(key),
+                ValidateIssuer = false,
+                ValidateAudience = false,
+                ClockSkew = TimeSpan.Zero
+            };
+            x.Events = new JwtBearerEvents
+            {
+                OnMessageReceived = context =>
+                {
+                    var accessToken = context.Request.Query["access_token"];
+                    if (string.IsNullOrEmpty(accessToken)) return Task.CompletedTask;
+
+                    if (context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+                    {
+                        // Read the token out of the query string
+                        context.Token = accessToken;
+                    }
+
+                    return Task.CompletedTask;
+                }
+            };
+        });
+
+        services.AddSingleton<IPasswordHasher, PasswordHasher>();
+
+        services.AddTransient<IValidator<CreateUserCommand>, CreateUserCommandValidator>();
+        services.AddTransient<IValidator<LoginCommand>, LoginCommandValidator>();
+    }
+}

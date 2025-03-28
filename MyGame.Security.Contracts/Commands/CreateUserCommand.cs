@@ -1,6 +1,9 @@
-﻿namespace MyGame.Api.Commands;
+﻿using Mediator;
+using MyGame.Security.Contracts.Responses;
 
-public class CreateUserCommand
+namespace MyGame.Security.Contracts.Commands;
+
+public class CreateUserCommand : ICommand<AuthenticationResult>
 {
     public string Username { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;

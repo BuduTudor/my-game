@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Options;
 using MyGame.Api.Models;
-using MyGame.Api.Options;
+using MyGame.Infrastructure.Configuration;
 using System.Text.RegularExpressions;
 
 namespace MyGame.Api.Services;

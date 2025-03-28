@@ -1,10 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Mediator;
+using Microsoft.AspNetCore.Mvc;
 using MyGame.Api.Extensions;
 
 namespace MyGame.Api.Controllers;
 
-public abstract class ApiControllerBase : ControllerBase
+public abstract class ApiControllerBase(IMediator mediator) : ControllerBase
 {
+    public IMediator Mediator { get; } = mediator;
+
     protected async Task<ActionResult<ICollection<TResult>>> PaginateAsync<TEntity, TResult>(IQueryable<TEntity> source, Func<TEntity, TResult> mapper, int pageSize, int page, CancellationToken cancellationToken = default)
     {
         var result = await source.PaginateAsync(pageSize, page, cancellationToken);

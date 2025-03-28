@@ -1,12 +1,13 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Mediator;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MyGame.Api.Commands;
-using MyGame.Api.DataAccess;
 using MyGame.Api.Extensions;
 using MyGame.Api.Models;
 using MyGame.Api.Operations;
 using MyGame.Api.Services;
+using MyGame.Database;
 
 namespace MyGame.Api.Controllers;
 
@@ -18,7 +19,8 @@ public class SessionsController : ApiControllerBase
     private readonly IGameCoordinator _gameCoordinator;
     private readonly MyGameContext _myGameContext;
 
-    public SessionsController(IGameCoordinator gameCoordinator, MyGameContext myGameContext)
+    public SessionsController(IGameCoordinator gameCoordinator, MyGameContext myGameContext, IMediator mediator)
+        : base(mediator)
     {
         _gameCoordinator = gameCoordinator;
         _myGameContext = myGameContext;

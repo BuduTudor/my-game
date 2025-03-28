@@ -1,9 +1,9 @@
 ﻿using FluentValidation;
-using MyGame.Api.Commands;
+using MyGame.Security.Contracts.Commands;
 
-namespace MyGame.Api.Validators;
+namespace MyGame.Security.Validation;
 
-public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
+internal class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
 {
     public CreateUserCommandValidator()
     {

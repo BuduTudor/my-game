@@ -3,22 +3,21 @@ import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal } from '@
 import { NonNullableFormBuilder, FormGroup, Validators, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MyGameService } from '../my-game.service';
-import * as signalR from '@microsoft/signalr';
-import { environment } from 'src/environments/environment';
-import { AuthenticationService } from 'src/app/authentication/authentication.service';
+import { HubConnection } from '@microsoft/signalr';
 import { MyGamePackageUploadProgress } from '../models/my-game-package-upload-progress';
 import { ProgressbarComponent } from 'ngx-bootstrap/progressbar';
 import { TranslatePipe } from '@ngx-translate/core';
+import { SignalrService } from 'src/app/shared/signalr/signalr.service';
 
 @Component({
-    selector: 'app-my-game-package-upload',
-    templateUrl: './my-game-package-upload.component.html',
-    styleUrls: ['./my-game-package-upload.component.scss'],
-    imports: [ReactiveFormsModule, ProgressbarComponent, TranslatePipe],
-    changeDetection: ChangeDetectionStrategy.OnPush
+  selector: 'app-my-game-package-upload',
+  templateUrl: './my-game-package-upload.component.html',
+  styleUrls: ['./my-game-package-upload.component.scss'],
+  imports: [ReactiveFormsModule, ProgressbarComponent, TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MyGamePackageUploadComponent implements OnInit, OnDestroy {
-  private hubConnection!: signalR.HubConnection;
+  private hubConnection!: HubConnection;
   packageForm!: FormGroup<{
     packageName: FormControl<string>,
     file: FormControl<any>
@@ -35,8 +34,8 @@ export class MyGamePackageUploadComponent implements OnInit, OnDestroy {
     private myGameService: MyGameService,
     private formBuilder: NonNullableFormBuilder,
     private router: Router,
-    private authenticationService: AuthenticationService
-  ) {}
+    private signalrService: SignalrService
+  ) { }
 
   ngOnInit(): void {
     this.createForm();
@@ -66,8 +65,7 @@ export class MyGamePackageUploadComponent implements OnInit, OnDestroy {
       .uploadPackage({ packageName: packageName!, file })
       .subscribe({
         next: (event: HttpEvent<any>) => {
-          switch (event.type)
-          {
+          switch (event.type) {
             case HttpEventType.UploadProgress:
               var eventTotal = event.total ? event.total : 0;
               this.loadedPercentage.set(Math.round(event.loaded / eventTotal * 100));
@@ -106,9 +104,7 @@ export class MyGamePackageUploadComponent implements OnInit, OnDestroy {
   }
 
   private async createHubConnection() {
-    this.hubConnection = new signalR.HubConnectionBuilder()
-      .withUrl(`${environment.baseUrl}hubs/packageUpload`, { accessTokenFactory: () => this.authenticationService.getJwtToken() })
-      .build();
+    this.hubConnection = await this.signalrService.createHubConnection('packageUpload');
 
     this.hubConnection.on('ProgressUpdate', (event: MyGamePackageUploadProgress) => {
       if (event.packageId != this.uploadedPackageId()) return;
@@ -120,9 +116,5 @@ export class MyGamePackageUploadComponent implements OnInit, OnDestroy {
 
       this.uploadMessages.set([event, ...this.uploadMessages().splice(0, 19)]);
     });
-
-    await this.hubConnection.start();
-
-    console.log('Connection started');
   }
 }

@@ -1,19 +1,21 @@
-﻿using MyGame.Api.Entities;
-using MyGame.Api.Models;
+﻿using MyGame.Api.Models;
+using MyGame.Database.Entities;
+using Newtonsoft.Json;
 
 namespace MyGame.Api.Extensions;
 
 public static class PackagesExtensions
 {
-    public static PackageListInfo ToPackageListInfo(this PackageEntity package)
+    public static PackageListInfo ToPackageListInfo(this PackageEntity packageEntity)
     {
+        var package = JsonConvert.DeserializeObject<Package>(packageEntity.PackageJson);
         return new PackageListInfo
         {
-            Id = package.Id,
-            Name = package.Name,
-            UploadedOn = package.UploadedOn,
-            UploadedBy = package.UploadedByUser.DisplayName,
-            Rounds = package.Package.Rounds.Select(x => x.Name).ToList()
+            Id = packageEntity.Id,
+            Name = packageEntity.Name,
+            UploadedOn = packageEntity.UploadedOn,
+            UploadedBy = packageEntity.UploadedByUser.DisplayName,
+            Rounds = package!.Rounds.Select(x => x.Name).ToList()
         };
     }
 
@@ -41,20 +43,23 @@ public static class PackagesExtensions
         };
     }
 
-    public static PackageDetailsInfo ToPackageDetailsInfo(this PackageEntity package)
+    public static PackageDetailsInfo ToPackageDetailsInfo(this PackageEntity packageEntity)
     {
+
+        var package = JsonConvert.DeserializeObject<Package>(packageEntity.PackageJson);
+
         return new PackageDetailsInfo
         {
-            Id = package.Id,
-            Name = package.Name,
-            Rounds = package.Package.Rounds.Select(x => new PackageRoundDetailsInfo
+            Id = packageEntity.Id,
+            Name = packageEntity.Name,
+            Rounds = package!.Rounds.Select(x => new PackageRoundDetailsInfo
             {
                 Name = x.Name,
                 Themes = x.Themes.Select(x => x.Name).ToList()
             }).ToList(),
-            UploadedOn = package.UploadedOn,
-            UploadedBy = package.UploadedByUser.DisplayName,
-            Avatar = package.UploadedByUser.Avatar
+            UploadedOn = packageEntity.UploadedOn,
+            UploadedBy = packageEntity.UploadedByUser.DisplayName,
+            Avatar = packageEntity.UploadedByUser.Avatar
         };
     }
 }

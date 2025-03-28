@@ -1,4 +1,4 @@
-﻿namespace MyGame.Api.Entities;
+﻿namespace MyGame.Database.Entities;
 
 public class SessionEntity
 {

@@ -5,6 +5,24 @@ VisualStudioVersion = 17.0.31912.275
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyGame.Api", "MyGame.Api\MyGame.Api.csproj", "{E68E4950-EC4E-4EFC-A58C-8B5CCDC06915}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Security", "Security", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyGame.Security.Contracts", "MyGame.Security.Contracts\MyGame.Security.Contracts.csproj", "{EF39DE02-9658-4DD1-8A91-2A0F249F196B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyGame.Security", "MyGame.Security\MyGame.Security.csproj", "{A28F8D7A-7BC5-4713-92CA-A1172A13266A}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Database", "Database", "{D00BF460-17C3-4219-81C2-868C6AA53818}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyGame.Database", "MyGame.Database\MyGame.Database.csproj", "{561CBECE-55AF-4A6D-9AF0-12AFBE0166A9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyGame.Infrastructure", "MyGame.Infrastructure\MyGame.Infrastructure.csproj", "{8AF2F529-324A-49EA-9D7A-B11EDCF2F510}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution", "Solution", "{2A7C1095-FDC3-44B9-A2CE-CE0199DD2BD9}"
+	ProjectSection(SolutionItems) = preProject
+		create-docker-image.cmd = create-docker-image.cmd
+		Directory.Packages.props = Directory.Packages.props
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,9 +33,30 @@ Global
 		{E68E4950-EC4E-4EFC-A58C-8B5CCDC06915}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E68E4950-EC4E-4EFC-A58C-8B5CCDC06915}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E68E4950-EC4E-4EFC-A58C-8B5CCDC06915}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EF39DE02-9658-4DD1-8A91-2A0F249F196B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EF39DE02-9658-4DD1-8A91-2A0F249F196B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EF39DE02-9658-4DD1-8A91-2A0F249F196B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EF39DE02-9658-4DD1-8A91-2A0F249F196B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A28F8D7A-7BC5-4713-92CA-A1172A13266A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A28F8D7A-7BC5-4713-92CA-A1172A13266A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A28F8D7A-7BC5-4713-92CA-A1172A13266A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A28F8D7A-7BC5-4713-92CA-A1172A13266A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{561CBECE-55AF-4A6D-9AF0-12AFBE0166A9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{561CBECE-55AF-4A6D-9AF0-12AFBE0166A9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{561CBECE-55AF-4A6D-9AF0-12AFBE0166A9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{561CBECE-55AF-4A6D-9AF0-12AFBE0166A9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8AF2F529-324A-49EA-9D7A-B11EDCF2F510}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8AF2F529-324A-49EA-9D7A-B11EDCF2F510}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8AF2F529-324A-49EA-9D7A-B11EDCF2F510}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8AF2F529-324A-49EA-9D7A-B11EDCF2F510}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{EF39DE02-9658-4DD1-8A91-2A0F249F196B} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{A28F8D7A-7BC5-4713-92CA-A1172A13266A} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{561CBECE-55AF-4A6D-9AF0-12AFBE0166A9} = {D00BF460-17C3-4219-81C2-868C6AA53818}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {241B45D0-D63D-4004-A6D2-2B45328C3018}

@@ -1,7 +1,4 @@
-﻿using MyGame.Api.Models;
-using Newtonsoft.Json;
-
-namespace MyGame.Api.Entities;
+﻿namespace MyGame.Database.Entities;
 
 public class PackageEntity
 {
@@ -12,7 +9,5 @@ public class PackageEntity
     public DateTime UploadedOn { get; set; }
     public string Checksum { get; set; } = string.Empty;
     public string PackageJson { get; set; } = string.Empty;
-    public Package Package => JsonConvert.DeserializeObject<Package>(PackageJson)
-        ?? throw new ArgumentException("Invalid Package Json");
-    public ICollection<SessionEntity> Sessions { get; set; } = new List<SessionEntity>();
+    public ICollection<SessionEntity> Sessions { get; set; } = [];
 }

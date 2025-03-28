@@ -1,30 +1,29 @@
 ﻿using Microsoft.AspNetCore.Cryptography.KeyDerivation;
 using Microsoft.Extensions.Options;
-using MyGame.Api.Options;
+using MyGame.Security.Contracts.Configuration;
+using MyGame.Security.Contracts.Services;
 using System.Security.Cryptography;
 
-namespace MyGame.Api.Services;
+namespace MyGame.Security.Services;
 
 public class PasswordHasher : IPasswordHasher
 {
     private readonly int _iterationCount;
     private readonly int _saltSize;
     private readonly int _passwordSize;
-    private readonly ISaltProvider _saltProvider;
 
-    public PasswordHasher(ISaltProvider saltProvider, IOptions<PasswordHasherOptions>? optionsAccessor = null)
+    public PasswordHasher(IOptions<SecurityOptions>? optionsAccessor = null)
     {
-        var options = optionsAccessor?.Value ?? new PasswordHasherOptions();
+        var options = optionsAccessor?.Value ?? new SecurityOptions();
         _iterationCount = options.IterationCount;
         _saltSize = options.SaltSize;
         _passwordSize = options.PasswordSize;
-        _saltProvider = saltProvider;
     }
 
     public string HashPassword(string password)
     {
         var prf = KeyDerivationPrf.HMACSHA256;
-        var salt = _saltProvider.GenerateSalt(_saltSize);
+        var salt = GenerateSalt(_saltSize);
         var subkey = KeyDerivation.Pbkdf2(password, salt, KeyDerivationPrf.HMACSHA256, _iterationCount, _passwordSize);
         var result = new byte[12 + salt.Length + subkey.Length];
 
@@ -69,5 +68,15 @@ public class PasswordHasher : IPasswordHasher
             | ((uint)(array[offset + 1]) << 16)
             | ((uint)(array[offset + 2]) << 8)
             | array[offset + 3];
+    }
+
+    private static byte[] GenerateSalt(int saltSize)
+    {
+        var randomNumberGenerator = RandomNumberGenerator.Create();
+        var size = saltSize;
+        var salt = new byte[size];
+        randomNumberGenerator.GetBytes(salt);
+
+        return salt;
     }
 }

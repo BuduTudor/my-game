@@ -1,5 +1,5 @@
-﻿using MyGame.Api.Entities;
-using MyGame.Api.Models;
+﻿using MyGame.Api.Models;
+using MyGame.Database.Entities;
 
 namespace MyGame.Api.Extensions;
 

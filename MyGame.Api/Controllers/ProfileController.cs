@@ -1,20 +1,21 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Mediator;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using MyGame.Api.DataAccess;
 using MyGame.Api.Extensions;
 using MyGame.Api.Models;
+using MyGame.Database;
 
 namespace MyGame.Api.Controllers;
 
 [Route("api/profile")]
 [ApiController]
 [Authorize]
-public class ProfileController : ControllerBase
+public class ProfileController : ApiControllerBase
 {
     private readonly MyGameContext _myGameContext;
 
-    public ProfileController(MyGameContext myGameContext)
+    public ProfileController(MyGameContext myGameContext, IMediator mediator) : base(mediator)
     {
         _myGameContext = myGameContext;
     }

@@ -1,12 +1,12 @@
 ﻿using Ionic.Zip;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Options;
-using MyGame.Api.DataAccess;
-using MyGame.Api.Entities;
 using MyGame.Api.Extensions;
 using MyGame.Api.Hubs;
 using MyGame.Api.Models;
-using MyGame.Api.Options;
+using MyGame.Database;
+using MyGame.Database.Entities;
+using MyGame.Infrastructure.Configuration;
 using Newtonsoft.Json;
 using Quartz;
 using System.Diagnostics;
@@ -325,7 +325,7 @@ public partial class ImportPackageJob : IJob
 
     private async Task SendUploadProgress(Guid packageId, string message, object parameters)
     {
-        await _packageUploadHub.Clients.All.SendAsync("ProgressUpdate", new
+        await _packageUploadHub.Clients.All.SendAsync("ProgressUpdate", new UploadProgressEvent
         {
             PackageId = packageId,
             Message = message,

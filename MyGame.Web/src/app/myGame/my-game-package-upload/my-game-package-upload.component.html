@@ -48,7 +48,7 @@
       </div>
       <div class="col-12">
         <ul class="list-group">
-          @for (message of uploadMessages(); track $index) {
+          @for (message of uploadMessages(); track message.id) {
             <li class="list-group-item p-2">
               {{ message.message | translate: message.parameters }}
             </li>

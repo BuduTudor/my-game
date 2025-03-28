@@ -1,9 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MyGameService } from '../my-game.service';
-import * as signalR from '@microsoft/signalr';
-import { environment } from 'src/environments/environment';
-import { AuthenticationService } from 'src/app/authentication/authentication.service';
+import { HubConnection } from '@microsoft/signalr';
 import { MyGameState } from '../models/my-game-state';
 import { MyGameParticipantAvatar } from '../models/my-game-participant-avatar';
 import { Subscription, fromEvent, BehaviorSubject, Subject } from 'rxjs';
@@ -21,6 +19,7 @@ import { MyGamePlayerAnswerComponent } from '../my-game-player-answer/my-game-pl
 import { MyGameTimerComponent } from '../my-game-timer/my-game-timer.component';
 import { MyGamePlayersComponent } from '../my-game-players/my-game-players.component';
 import { ProfileService } from 'src/app/authentication/profile.service';
+import { SignalrService } from 'src/app/shared/signalr/signalr.service';
 
 @Component({
     selector: 'app-my-game-session',
@@ -30,7 +29,7 @@ import { ProfileService } from 'src/app/authentication/profile.service';
 })
 export class MyGameSessionComponent implements OnInit, OnDestroy {
   private sessionId!: string;
-  private hubConnection!: signalR.HubConnection;
+  private hubConnection!: HubConnection;
   state!: MyGameState;
   userId!: string;
   avatars: Map<string, string> = new Map();
@@ -45,9 +44,9 @@ export class MyGameSessionComponent implements OnInit, OnDestroy {
     private activatedRoute: ActivatedRoute,
     private router: Router,
     private myGameService: MyGameService,
-    private authenticationService: AuthenticationService,
     private profileService: ProfileService,
-    private modalService: BsModalService
+    private modalService: BsModalService,
+    private signalrService: SignalrService
   ) { }
 
   get questionGridCanBeDisplayed(): boolean {
@@ -125,11 +124,8 @@ export class MyGameSessionComponent implements OnInit, OnDestroy {
       });
   }
 
-  private createHubConnection() {
-    this.hubConnection = new signalR.HubConnectionBuilder()
-      .withUrl(`${environment.baseUrl}hubs/session`, { accessTokenFactory: () => this.authenticationService.getJwtToken() })
-      .build();
-    return this.hubConnection.start().then(() => console.log('Connection started'));
+  private async createHubConnection() {
+    this.hubConnection = await this.signalrService.createHubConnection('session');;
   }
 
   private async startHubListeners() {

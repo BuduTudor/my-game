@@ -1,4 +1,4 @@
-﻿namespace MyGame.Api.Services;
+﻿namespace MyGame.Security.Contracts.Services;
 
 public interface IPasswordHasher
 {

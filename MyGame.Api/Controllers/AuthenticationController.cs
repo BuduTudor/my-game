@@ -1,45 +1,26 @@
+using Mediator;
 using Microsoft.AspNetCore.Mvc;
-using MyGame.Api.Commands;
-using MyGame.Api.DataAccess;
-using MyGame.Api.Models;
-using MyGame.Api.Services;
+using MyGame.Security.Contracts.Commands;
+using MyGame.Security.Contracts.Responses;
 
 namespace MyGame.Api.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-public class AuthenticationController : ControllerBase
+public class AuthenticationController(IMediator mediator) : ApiControllerBase(mediator)
 {
-    private readonly IAuthenticationService _authenticationService;
-    private readonly MyGameContext _myGameContext;
-
-    public AuthenticationController(IAuthenticationService authenticationService, MyGameContext myGameContext)
-    {
-        _authenticationService = authenticationService;
-        _myGameContext = myGameContext;
-    }
-
     [HttpPost("login")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesDefaultResponseType]
-    public async Task<ActionResult<AuthenticationResult>> Login([FromBody] UserCredentials userCredentials, CancellationToken cancellationToken)
+    public async Task<ActionResult<AuthenticationResult>> Login([FromBody] LoginCommand loginCommand, CancellationToken cancellationToken)
     {
-        if (userCredentials == null)
-        {
-            return BadRequest();
-        }
-
-        return await _authenticationService.AuthenticateAsync(userCredentials, cancellationToken).ConfigureAwait(false);
+        return await Mediator.Send(loginCommand, cancellationToken);
     }
 
     [HttpPost("register")]
     public async Task<ActionResult<AuthenticationResult>> RegisterUser([FromBody] CreateUserCommand command, CancellationToken cancellationToken)
     {
-        if (command == null)
-        {
-            return BadRequest();
-        }
-        return await _authenticationService.RegisterAsync(command, cancellationToken).ConfigureAwait(false);
+        return await Mediator.Send(command, cancellationToken);
     }
 }

@@ -2,12 +2,12 @@
 using Microsoft.EntityFrameworkCore;
 using MyGame.Api.Actions;
 using MyGame.Api.Commands;
-using MyGame.Api.DataAccess;
-using MyGame.Api.Entities;
 using MyGame.Api.Extensions;
 using MyGame.Api.Hubs;
 using MyGame.Api.Models;
 using MyGame.Api.Operations;
+using MyGame.Database;
+using MyGame.Database.Entities;
 using Newtonsoft.Json;
 using System.Collections.Concurrent;
 
@@ -53,6 +53,7 @@ public class GameCoordinator : IGameCoordinator
 
         if (showman == null || package == null) throw new Exception("Prerequisite details not found");
 
+        var packageContent = JsonConvert.DeserializeObject<Package>(package.PackageJson);
         var session = new GameSession
         {
             Id = Guid.NewGuid(),
@@ -69,7 +70,7 @@ public class GameCoordinator : IGameCoordinator
                 IsDisconnected = false,
                 IsReady = false
             },
-            Rounds = package.Package.Rounds.Select((x, i) => _gameRoundCreator.Create(x, i, package.Id)).ToList(),
+            Rounds = packageContent!.Rounds.Select((x, i) => _gameRoundCreator.Create(x, i, package.Id)).ToList(),
             CurrentQuestion = null,
             Rules = showman.ToGameSessionRules()
         };
@@ -80,7 +81,7 @@ public class GameCoordinator : IGameCoordinator
             CreatedOn = session.CreatedOn,
             MaximumNumberOfPlayers = command.MaximumNumberOfPlayers,
             CurrentRound = 1,
-            TotalRounds = package.Package.Rounds.Count,
+            TotalRounds = packageContent!.Rounds.Count,
             ShowmanId = command.ShowmanId,
             PackageId = command.PackageId,
             State = new SessionStateEntity
@@ -233,7 +234,9 @@ public class GameCoordinator : IGameCoordinator
 
             if (session == null) return null;
 
-            _gameSessions.TryAdd(sessionId, session.State.State);
+            var sessionState = JsonConvert.DeserializeObject<GameSession>(session.State.StateJson);
+
+            _gameSessions.TryAdd(sessionId, sessionState!);
         }
 
         return _gameSessions[sessionId];

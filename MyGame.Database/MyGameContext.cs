@@ -1,14 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using MyGame.Api.Entities;
+using MyGame.Database.Entities;
 
-namespace MyGame.Api.DataAccess;
+namespace MyGame.Database;
 
-public class MyGameContext : DbContext
+public class MyGameContext(DbContextOptions<MyGameContext> options) : DbContext(options)
 {
-    public MyGameContext(DbContextOptions<MyGameContext> options) : base(options)
-    {
-    }
-
     public DbSet<UserEntity> Users { get; set; }
     public DbSet<PackageEntity> Packages { get; set; }
     public DbSet<SessionEntity> Sessions { get; set; }
@@ -29,7 +25,6 @@ public class MyGameContext : DbContext
                 .HasMaxLength(128);
             entity.Property(x => x.PackageJson)
                 .IsRequired();
-            entity.Ignore(x => x.Package);
             entity.HasOne(x => x.UploadedByUser)
                 .WithMany(x => x.Packages)
                 .HasForeignKey(x => x.UploadedByUserId);
@@ -71,7 +66,6 @@ public class MyGameContext : DbContext
             entity.HasOne(x => x.Session).WithOne(x => x.State)
                 .HasForeignKey<SessionStateEntity>(x => x.SessionId)
                 .OnDelete(DeleteBehavior.Cascade);
-            entity.Ignore(x => x.State);
         });
 
         modelBuilder.Entity<UserEntity>(entity =>
@@ -85,7 +79,6 @@ public class MyGameContext : DbContext
             entity.Property(x => x.Password)
                 .IsRequired()
                 .HasMaxLength(1024);
-            entity.Ignore(x => x.DisplayName);
             entity.Property(x => x.Language)
                 .IsRequired()
                 .HasMaxLength(8);

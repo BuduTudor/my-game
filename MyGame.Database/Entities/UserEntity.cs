@@ -1,4 +1,4 @@
-﻿namespace MyGame.Api.Entities;
+﻿namespace MyGame.Database.Entities;
 
 public class UserEntity
 {
@@ -15,6 +15,7 @@ public class UserEntity
     public int TimeToSelectFinalTheme { get; set; } = 30;
     public int TimeToThinkOnFinalQuestion { get; set; } = 30;
     public bool NoPenaltyForWrongAnswer { get; set; } = false;
+
     public ICollection<SessionEntity> ShowmanSessions { get; set; } = new List<SessionEntity>();
     public ICollection<SessionEntity> PlayerSessions { get; set; } = new List<SessionEntity>();
     public ICollection<PackageEntity> Packages { get; set; } = new List<PackageEntity>();
