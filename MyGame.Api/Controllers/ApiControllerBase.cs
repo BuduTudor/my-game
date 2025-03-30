@@ -1,6 +1,7 @@
 ﻿using Mediator;
 using Microsoft.AspNetCore.Mvc;
-using MyGame.Api.Extensions;
+using MyGame.Infrastructure.Extensions;
+using MyGame.Infrastructure.Queries;
 
 namespace MyGame.Api.Controllers;
 
@@ -16,5 +17,15 @@ public abstract class ApiControllerBase(IMediator mediator) : ControllerBase
         Response.Headers.Append("X-Pagination", result.TotalItemsCount.ToString());
 
         return result.Items.Select(x => mapper(x)).ToList();
+    }
+
+    protected async Task<ActionResult<ICollection<TResult>>> PaginateAsync<TResult>(IPaginatedQuery<TResult> query, CancellationToken cancellationToken = default)
+    {
+        var result = await Mediator.Send(query, cancellationToken);
+
+        Response.Headers.Append("Access-Control-Expose-Headers", "X-Pagination");
+        Response.Headers.Append("X-Pagination", result.TotalItemsCount.ToString());
+
+        return Ok(result.Items);
     }
 }

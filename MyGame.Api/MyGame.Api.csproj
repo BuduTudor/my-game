@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
@@ -33,6 +33,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MyGame.Database\MyGame.Database.csproj" />
+    <ProjectReference Include="..\MyGame.Packages\MyGame.Packages.csproj" />
     <ProjectReference Include="..\MyGame.Security.Contracts\MyGame.Security.Contracts.csproj" />
     <ProjectReference Include="..\MyGame.Security\MyGame.Security.csproj" />
   </ItemGroup>

@@ -16,9 +16,9 @@ public class UserEntity
     public int TimeToThinkOnFinalQuestion { get; set; } = 30;
     public bool NoPenaltyForWrongAnswer { get; set; } = false;
 
-    public ICollection<SessionEntity> ShowmanSessions { get; set; } = new List<SessionEntity>();
-    public ICollection<SessionEntity> PlayerSessions { get; set; } = new List<SessionEntity>();
-    public ICollection<PackageEntity> Packages { get; set; } = new List<PackageEntity>();
+    public ICollection<SessionEntity> ShowmanSessions { get; set; } = [];
+    public ICollection<SessionEntity> PlayerSessions { get; set; } = [];
+    public ICollection<PackageEntity> Packages { get; set; } = [];
 
     public string DisplayName => NickName ?? Username;
 }

@@ -61,5 +61,6 @@ public class Module : DependencyModule
 
         services.AddTransient<IValidator<CreateUserCommand>, CreateUserCommandValidator>();
         services.AddTransient<IValidator<LoginCommand>, LoginCommandValidator>();
+        services.AddTransient<IUserContext, UserContext>();
     }
 }

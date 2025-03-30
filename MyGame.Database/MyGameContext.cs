@@ -17,17 +17,16 @@ public class MyGameContext(DbContextOptions<MyGameContext> options) : DbContext(
         {
             entity.ToTable("Packages");
             entity.Property(x => x.Id).ValueGeneratedNever();
-            entity.Property(x => x.Checksum)
-                .IsRequired()
-                .HasMaxLength(1024);
             entity.Property(x => x.Name)
                 .IsRequired()
                 .HasMaxLength(128);
-            entity.Property(x => x.PackageJson)
-                .IsRequired();
-            entity.HasOne(x => x.UploadedByUser)
+            entity.Property(x => x.Checksum)
+                .IsRequired()
+                .HasMaxLength(1024);
+
+            entity.HasOne(x => x.User)
                 .WithMany(x => x.Packages)
-                .HasForeignKey(x => x.UploadedByUserId);
+                .HasForeignKey(x => x.UserId);
         });
 
         modelBuilder.Entity<SessionEntity>(entity =>

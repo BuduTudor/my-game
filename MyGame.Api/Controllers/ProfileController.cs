@@ -1,49 +1,31 @@
 ﻿using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using MyGame.Api.Extensions;
-using MyGame.Api.Models;
-using MyGame.Database;
+using MyGame.Security.Contracts.Commands;
+using MyGame.Security.Contracts.Queries;
+using MyGame.Security.Contracts.Responses;
 
 namespace MyGame.Api.Controllers;
 
 [Route("api/profile")]
 [ApiController]
 [Authorize]
-public class ProfileController : ApiControllerBase
+public class ProfileController(IMediator mediator) : ApiControllerBase(mediator)
 {
-    private readonly MyGameContext _myGameContext;
-
-    public ProfileController(MyGameContext myGameContext, IMediator mediator) : base(mediator)
-    {
-        _myGameContext = myGameContext;
-    }
-
     [HttpGet]
-    public async Task<IActionResult> GetProfile(CancellationToken cancellationToken)
+    public async Task<ActionResult<ProfileInfo>> GetProfile(CancellationToken cancellationToken)
     {
-        var id = User.GetId();
-        if (id == null) return Unauthorized();
-
-        var user = await _myGameContext.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, cancellationToken).ConfigureAwait(false);
+        var user = await Mediator.Send(new GetProfileInfoQuery(), cancellationToken);
         if (user == null) return Unauthorized();
 
-        return Ok(user.ToProfileInfo());
+        return user;
     }
-    
+
     [HttpPost]
-    public async Task<IActionResult> UpdateProfile([FromBody] ProfileInfo profileInfo, CancellationToken cancellationToken)
+    public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileCommand command, CancellationToken cancellationToken)
     {
-        var id = User.GetId();
-        if (id == null) return Unauthorized();
+        await Mediator.Send(command, cancellationToken);
 
-        var user = await _myGameContext.Users.FirstOrDefaultAsync(x => x.Id == id, cancellationToken).ConfigureAwait(false);
-        if (user == null) return Unauthorized();
-
-        user.Apply(profileInfo);
-        await _myGameContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-
-        return Ok();
+        return NoContent();
     }
 }

@@ -1,4 +1,5 @@
 ﻿using MyGame.Api.Models;
+using MyGame.Packages.Models;
 
 namespace MyGame.Api.Services;
 

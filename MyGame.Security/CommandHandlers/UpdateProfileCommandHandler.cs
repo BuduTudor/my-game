@@ -1,0 +1,48 @@
+﻿using Mediator;
+using Microsoft.EntityFrameworkCore;
+using MyGame.Database;
+using MyGame.Infrastructure.Extensions;
+using MyGame.Infrastructure.Services;
+using MyGame.Security.Contracts.Commands;
+using MyGame.Security.Contracts.Services;
+
+namespace MyGame.Security.CommandHandlers;
+
+public class UpdateProfileCommandHandler(MyGameContext myGameContext, IUserContext userContext, IStorageService storageService) : ICommandHandler<UpdateProfileCommand>
+{
+    public async ValueTask<Unit> Handle(UpdateProfileCommand command, CancellationToken cancellationToken)
+    {
+        var user = await myGameContext
+            .Users
+            .Where(x => x.Id == userContext.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (user == null) return Unit.Value;
+
+        user.NickName = command.NickName;
+        user.Language = command.Language;
+        user.NoPenaltyForWrongAnswer = command.NoPenaltyForWrongAnswer;
+        user.TimeToAnswerQuestion = command.TimeToAnswerQuestion;
+        user.TimeToChooseQuestionByPlayers = command.TimeToChooseQuestionByPlayers;
+        user.TimeToGiveSecretQuestionAway = command.TimeToGiveSecretQuestionAway;
+        user.TimeToMakeABet = command.TimeToMakeABet;
+        user.TimeToSelectFinalTheme = command.TimeToSelectFinalTheme;
+        user.TimeToThinkOnFinalQuestion = command.TimeToThinkOnFinalQuestion;
+
+        if (command.Avatar != null && command.Avatar.Contains(','))
+        {
+            var avatar = command.Avatar?.Split(',')[1]?.DeserializeBase64();
+
+            if (avatar != null)
+            {
+                using var stream = new MemoryStream(avatar);
+                var fileName = $"{user.Id}.jpg";
+                await storageService.SaveFileAsync("Avatars", fileName, stream);
+                user.Avatar = $"avatars/{fileName}";
+            }
+        }
+
+        await myGameContext.SaveChangesAsync(cancellationToken);
+
+        return Unit.Value;
+    }
+}

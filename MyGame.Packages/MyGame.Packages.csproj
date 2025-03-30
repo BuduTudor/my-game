@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Quartz" />
+    <PackageReference Include="ProDotNetZip" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MyGame.Database\MyGame.Database.csproj" />
+    <ProjectReference Include="..\MyGame.Infrastructure\MyGame.Infrastructure.csproj" />
+    <ProjectReference Include="..\MyGame.Packages.Contracts\MyGame.Packages.Contracts.csproj" />
+    <ProjectReference Include="..\MyGame.Security.Contracts\MyGame.Security.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

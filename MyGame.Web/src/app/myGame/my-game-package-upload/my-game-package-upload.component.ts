@@ -80,11 +80,9 @@ export class MyGamePackageUploadComponent implements OnInit, OnDestroy {
         error: (err: HttpErrorResponse) => {
           this.uploadErrorParams.set({});
           if (err.status === 409) {
-            if (err.error.pacckageChecksumConflict) {
+            if (err.error.entityId) {
               this.uploadError.set('Portal.PackageUploadContentAlreadyExists');
-              this.uploadErrorParams.set({ name: err.error.packageName });
-            } else if (err.error.packageNameConflict) {
-              this.uploadError.set('Portal.PackageUploadNameAlreadyExists');
+              this.uploadErrorParams.set({ name: err.error.entityName });
             } else {
               this.uploadError.set('Portal.PackageUploadGenericError');
             }

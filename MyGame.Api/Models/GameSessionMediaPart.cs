@@ -1,4 +1,6 @@
-﻿namespace MyGame.Api.Models;
+﻿using MyGame.Packages.Models;
+
+namespace MyGame.Api.Models;
 
 public class GameSessionMediaPart
 {

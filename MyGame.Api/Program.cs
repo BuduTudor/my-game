@@ -8,6 +8,8 @@ using MyGame.Api.Services;
 using MyGame.Database;
 using MyGame.Infrastructure;
 using MyGame.Infrastructure.Configuration;
+using MyGame.Infrastructure.Middlewares;
+using MyGame.Packages.Hubs;
 using Quartz;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -40,9 +42,10 @@ builder.Services.AddSignalR();
 builder.Services.AddMediator(config =>
 {
     config.Namespace = "MyGame.Mediator";
+    config.ServiceLifetime = ServiceLifetime.Transient;
 });
 
-var connectionString = builder.Configuration.GetConnectionString("Database");
+var connectionString = builder.Configuration.GetConnectionString("MyGameDatabase");
 
 builder.Services.AddDbContext<MyGameContext>(options => options.UseNpgsql(connectionString));
 
@@ -70,7 +73,9 @@ builder.Host.ConfigureContainer<ContainerBuilder>(builder =>
 
 var modules = new List<DependencyModule>
 {
-    new MyGame.Security.Module()
+    new MyGame.Infrastructure.Module(),
+    new MyGame.Security.Module(),
+    new MyGame.Packages.Module()
 };
 
 foreach (var module in modules)
@@ -103,12 +108,19 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseStaticFiles(new StaticFileOptions
 {
-    FileProvider = new PhysicalFileProvider(storageOptions.Path),
+    FileProvider = new PhysicalFileProvider(Path.Combine(storageOptions.Path, "Packages")),
     RequestPath = new PathString("/package/assets")
+});
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(Path.Combine(storageOptions.Path, "Avatars")),
+    RequestPath = new PathString("/avatars")
 });
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseMiddleware<ExceptionMiddleware>();
 
 app.MapControllers();
 

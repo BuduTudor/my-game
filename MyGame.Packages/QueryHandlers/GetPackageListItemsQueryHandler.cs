@@ -1,0 +1,45 @@
+﻿using Mediator;
+using Microsoft.EntityFrameworkCore;
+using MyGame.Database;
+using MyGame.Infrastructure.Extensions;
+using MyGame.Infrastructure.Responses;
+using MyGame.Packages.Contracts.Queries;
+using MyGame.Packages.Contracts.Responses;
+using MyGame.Packages.Models;
+using System.Text.Json;
+
+namespace MyGame.Packages.QueryHandlers;
+
+public class GetPackageListItemsQueryHandler(MyGameContext myGameContext) : IQueryHandler<GetPackageListItemsQuery, PaginatedResult<PackageListItem>>
+{
+    public async ValueTask<PaginatedResult<PackageListItem>> Handle(GetPackageListItemsQuery query, CancellationToken cancellationToken)
+    {
+        var items = await myGameContext
+            .Packages
+            .AsNoTracking()
+            .Include(x => x.User)
+            .OrderByDescending(x => x.UploadedOn)
+            .PaginateAsync(query.PageSize, query.Page, cancellationToken);
+
+        return new PaginatedResult<PackageListItem>
+        {
+            Items = [..items.Items.Select(x =>
+            {
+                if (x.PackageJson == null) return null;
+
+                var package = JsonSerializer.Deserialize<Package>(x.PackageJson);
+                return new PackageListItem
+                {
+                    Id = x.Id,
+                    Name = x.Name,
+                    UploadedOn = x.UploadedOn,
+                    UploadedBy = x.User.DisplayName,
+                    Rounds = package!.Rounds.Select(x => x.Name).ToList()
+                };
+            })
+            .Where(x => x != null)
+            .Select(x => x!)],
+            TotalItemsCount = items.TotalItemsCount
+        };
+    }
+}

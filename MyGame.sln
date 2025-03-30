@@ -21,7 +21,14 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution", "Solution", "{2A
 	ProjectSection(SolutionItems) = preProject
 		create-docker-image.cmd = create-docker-image.cmd
 		Directory.Packages.props = Directory.Packages.props
+		..\docker-compose.yml = ..\docker-compose.yml
 	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Packages", "Packages", "{ED21E78D-A711-441C-9651-47BE03001A36}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyGame.Packages", "MyGame.Packages\MyGame.Packages.csproj", "{9F70FE8F-3121-4346-89FC-4776EE4A4106}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyGame.Packages.Contracts", "MyGame.Packages.Contracts\MyGame.Packages.Contracts.csproj", "{9539C072-F9AF-411D-82C8-84E6745060C3}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -49,6 +56,14 @@ Global
 		{8AF2F529-324A-49EA-9D7A-B11EDCF2F510}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8AF2F529-324A-49EA-9D7A-B11EDCF2F510}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8AF2F529-324A-49EA-9D7A-B11EDCF2F510}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9F70FE8F-3121-4346-89FC-4776EE4A4106}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9F70FE8F-3121-4346-89FC-4776EE4A4106}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9F70FE8F-3121-4346-89FC-4776EE4A4106}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9F70FE8F-3121-4346-89FC-4776EE4A4106}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9539C072-F9AF-411D-82C8-84E6745060C3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9539C072-F9AF-411D-82C8-84E6745060C3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9539C072-F9AF-411D-82C8-84E6745060C3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9539C072-F9AF-411D-82C8-84E6745060C3}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -57,6 +72,8 @@ Global
 		{EF39DE02-9658-4DD1-8A91-2A0F249F196B} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{A28F8D7A-7BC5-4713-92CA-A1172A13266A} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{561CBECE-55AF-4A6D-9AF0-12AFBE0166A9} = {D00BF460-17C3-4219-81C2-868C6AA53818}
+		{9F70FE8F-3121-4346-89FC-4776EE4A4106} = {ED21E78D-A711-441C-9651-47BE03001A36}
+		{9539C072-F9AF-411D-82C8-84E6745060C3} = {ED21E78D-A711-441C-9651-47BE03001A36}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {241B45D0-D63D-4004-A6D2-2B45328C3018}

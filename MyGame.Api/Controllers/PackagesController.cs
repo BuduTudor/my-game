@@ -1,144 +1,56 @@
 ﻿using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using MyGame.Api.Exceptions;
-using MyGame.Api.Extensions;
-using MyGame.Api.Jobs;
-using MyGame.Api.Models;
-using MyGame.Database;
-using MyGame.Infrastructure.Configuration;
-using Quartz;
+using MyGame.Packages.Contracts.Commands;
+using MyGame.Packages.Contracts.Queries;
+using MyGame.Packages.Contracts.Responses;
 
 namespace MyGame.Api.Controllers;
 
 [Route("api/packages")]
 [ApiController]
 [Authorize]
-public class PackagesController(
-    ILogger<PackagesController> logger,
-    ISchedulerFactory schedulerFactory,
-    MyGameContext myGameContext,
-    IMediator mediator,
-    IOptions<StorageOptions>? storageOptions = null) : ApiControllerBase(mediator)
+public class PackagesController(IMediator mediator) : ApiControllerBase(mediator)
 {
-    private readonly ILogger<PackagesController> _logger = logger;
-    private readonly ISchedulerFactory _schedulerFactory = schedulerFactory;
-    private readonly MyGameContext _myGameContext = myGameContext;
-    private readonly StorageOptions _storageOptions = storageOptions?.Value ?? new StorageOptions();
-
     [HttpPost]
     [DisableRequestSizeLimit, RequestFormLimits(MultipartBodyLengthLimit = int.MaxValue, ValueLengthLimit = int.MaxValue)]
-    public async Task<IActionResult> ImportPackage(CancellationToken cancellationToken)
+    public async Task<ActionResult<Guid>> ImportPackage(CancellationToken cancellationToken)
     {
-        var userId = User.GetId();
-        if (userId == null) return Unauthorized();
+        var form = await Request.ReadFormAsync(cancellationToken);
+        if (!form.Files.Any()) return BadRequest();
 
-        var filePath = Path.GetTempFileName();
-
-        try
+        var command = new ImportPackageCommand
         {
-            var form = await Request.ReadFormAsync().ConfigureAwait(false);
-            if (!form.Files.Any()) return BadRequest();
+            Name = form["name"].ToString(),
+            File = form.Files[0]
+        };
 
-            var packageName = form["name"].ToString();
-
-            if (string.IsNullOrWhiteSpace(packageName)) return BadRequest();
-
-            using (var stream = System.IO.File.Create(filePath))
-            {
-                await form.Files[0].CopyToAsync(stream, cancellationToken).ConfigureAwait(false);
-            }
-
-            await CheckExistingPackageAsync(packageName, filePath, cancellationToken).ConfigureAwait(false);
-
-            var packageId = Guid.NewGuid();
-            var job = JobBuilder.Create<ImportPackageJob>()
-                .WithIdentity("name", packageId.ToString())
-                .UsingJobData("packageId", packageId)
-                .UsingJobData("packageName", packageName)
-                .UsingJobData("packagePath", filePath)
-                .UsingJobData("userId", userId.Value)
-                .Build();
-            var trigger = TriggerBuilder.Create()
-                .WithIdentity("name", packageId.ToString())
-                .WithSimpleSchedule()
-                .StartNow()
-                .Build();
-
-            var scheduler = await _schedulerFactory.GetScheduler();
-            await scheduler.ScheduleJob(job, trigger).ConfigureAwait(false);
-
-            return Ok(packageId);
-        }
-        catch (PackageNameAlreadyExistsException)
-        {
-            return StatusCode(StatusCodes.Status409Conflict, new { PackageNameConflict = true });
-        }
-        catch (PackageChecksumAlreadyExistsException ex)
-        {
-            return StatusCode(StatusCodes.Status409Conflict, new { PacckageChecksumConflict = true, PackageName = ex.Name });
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Could not import a new package");
-            return StatusCode(StatusCodes.Status500InternalServerError);
-        }
+        return await Mediator.Send(command, cancellationToken);
     }
 
     [HttpGet]
-    public async Task<ActionResult<ICollection<PackageListInfo>>> GetPackages(CancellationToken cancellationToken, [FromQuery] int pageSize = 10, [FromQuery] int page = 1)
+    public async Task<ActionResult<ICollection<PackageListItem>>> GetPackages(CancellationToken cancellationToken, [FromQuery] int pageSize = 10, [FromQuery] int page = 1)
     {
-        var baseQuery = _myGameContext
-            .Packages
-            .AsNoTracking()
-            .Include(x => x.UploadedByUser)
-            .OrderByDescending(x => x.UploadedOn);
-
-        return await PaginateAsync(baseQuery, x => x.ToPackageListInfo(), pageSize, page, cancellationToken);
+        return await PaginateAsync(new GetPackageListItemsQuery(page, pageSize), cancellationToken);
     }
 
     [HttpGet("{packageId}")]
-    public async Task<ActionResult<PackageDetailsInfo>> GetPackageByIdAsync([FromRoute] Guid packageId, CancellationToken cancellationToken)
+    public async Task<ActionResult<PackageDetails>> GetPackageByIdAsync([FromRoute] Guid packageId, CancellationToken cancellationToken)
     {
-        var package = await _myGameContext.Packages
-            .Include(x => x.UploadedByUser)
-            .FirstOrDefaultAsync(x => x.Id == packageId, cancellationToken)
-            .ConfigureAwait(false);
+        var package = await Mediator.Send(new GetPackageDetailsQuery(packageId), cancellationToken);
         if (package == null)
         {
             return NotFound();
         }
 
-        return Ok(package.ToPackageDetailsInfo());
+        return package;
     }
 
     [HttpDelete("{packageId}")]
     public async Task<IActionResult> DeletePackage(Guid packageId, CancellationToken cancellationToken)
     {
-        var package = await _myGameContext.Packages.FirstOrDefaultAsync(x => x.Id == packageId, cancellationToken).ConfigureAwait(false);
-        if (package != null)
-        {
-            var path = Path.Combine(_storageOptions.Path, package.Id.ToString());
-            if (Directory.Exists(path))
-            {
-                Directory.Delete(path, true);
-            }
+        await Mediator.Send(new DeletePackageCommand(packageId), cancellationToken);
 
-            _myGameContext.Remove(package);
-            await _myGameContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        }
-        return Ok();
-    }
-
-    private async Task CheckExistingPackageAsync(string packageName, string packagePath, CancellationToken cancellationToken)
-    {
-        var existingPackageByName = await _myGameContext.Packages.FirstOrDefaultAsync(x => x.Name == packageName, cancellationToken).ConfigureAwait(false);
-        if (existingPackageByName != null) throw new PackageNameAlreadyExistsException();
-
-        var checksum = packagePath.ComputeHash();
-        var existingPackage = await _myGameContext.Packages.FirstOrDefaultAsync(x => x.Checksum == checksum, cancellationToken).ConfigureAwait(false);
-        if (existingPackage != null) throw new PackageChecksumAlreadyExistsException(existingPackage.Name);
+        return NoContent();
     }
 }
