@@ -1,0 +1,17 @@
+﻿namespace MyGame.Sessions.Contracts.Models;
+
+public class GameStateParticipant
+{
+    public Guid Id { get; set; }
+    public int CurrentScore { get; set; } = 0;
+    public string NickName { get; set; } = string.Empty;
+    public bool IsDisconnected { get; set; }
+    public bool IsReady { get; set; }
+    public int? BetPrice { get; set; }
+    public bool BetHidden { get; set; }
+    public bool IsFullSend { get; set; }
+    public bool PassOnBet { get; set; }
+    public bool MustFullSend { get; set; }
+    public bool MustMakeABet { get; set; }
+    public string? Answer { get; set; } = string.Empty;
+}

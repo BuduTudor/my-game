@@ -1,9 +1,9 @@
 ﻿using Mediator;
 using Microsoft.EntityFrameworkCore;
 using MyGame.Database;
+using MyGame.Packages.Contracts.Models;
 using MyGame.Packages.Contracts.Queries;
 using MyGame.Packages.Contracts.Responses;
-using MyGame.Packages.Models;
 using System.Text.Json;
 
 namespace MyGame.Packages.QueryHandlers;

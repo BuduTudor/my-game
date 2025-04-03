@@ -18,7 +18,7 @@ public class LoginCommandHandler(MyGameContext myGameContext, IOptions<SecurityO
 {
     public async ValueTask<AuthenticationResult> Handle(LoginCommand command, CancellationToken cancellationToken)
     {
-        var user = await FindUserAsync(command.Username, cancellationToken).ConfigureAwait(false);
+        var user = await FindUserAsync(command.Username, cancellationToken);
         if (user == null)
         {
             return AuthenticationResult.Failed();
@@ -43,8 +43,7 @@ public class LoginCommandHandler(MyGameContext myGameContext, IOptions<SecurityO
             .Include(x => x.Claims)
             .AsNoTracking()
             .Where(x => x.Username == username)
-            .FirstOrDefaultAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     private string GenerateAuthenticationToken(UserEntity user)

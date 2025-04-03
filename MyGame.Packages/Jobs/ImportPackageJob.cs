@@ -7,6 +7,7 @@ using MyGame.Database;
 using MyGame.Database.Entities;
 using MyGame.Infrastructure.Configuration;
 using MyGame.Packages.Contracts.Messages;
+using MyGame.Packages.Contracts.Models;
 using MyGame.Packages.Extensions;
 using MyGame.Packages.Hubs;
 using MyGame.Packages.Models;
@@ -129,7 +130,7 @@ public partial class ImportPackageJob(
 
         foreach (var xmlRound in xmlPackage.Rounds.Round)
         {
-            var round = await CreateRound(package.Id, xmlRound).ConfigureAwait(false);
+            var round = await CreateRound(package.Id, xmlRound);
             package.Rounds.Add(round);
         }
 
@@ -138,7 +139,7 @@ public partial class ImportPackageJob(
 
     private async Task<PackageRound> CreateRound(Guid packageId, XmlPackageRound xmlRound)
     {
-        await SendUploadProgress(packageId, "Portal.ProcessingRound", new { name = xmlRound.Name }).ConfigureAwait(false);
+        await SendUploadProgress(packageId, "Portal.ProcessingRound", new { name = xmlRound.Name });
 
         var round = new PackageRound
         {
@@ -149,7 +150,7 @@ public partial class ImportPackageJob(
 
         foreach (var xmlTheme in xmlRound.Themes.Theme)
         {
-            var theme = await CreateTheme(packageId, xmlTheme).ConfigureAwait(false);
+            var theme = await CreateTheme(packageId, xmlTheme);
             round.Themes.Add(theme);
         }
 
@@ -158,7 +159,7 @@ public partial class ImportPackageJob(
 
     private async Task<PackageTheme> CreateTheme(Guid packageId, XmlPackageRoundTheme xmlTheme)
     {
-        await SendUploadProgress(packageId, "Portal.ProcessingTheme", new { name = xmlTheme.Name }).ConfigureAwait(false);
+        await SendUploadProgress(packageId, "Portal.ProcessingTheme", new { name = xmlTheme.Name });
 
         var theme = new PackageTheme
         {
@@ -169,7 +170,7 @@ public partial class ImportPackageJob(
 
         foreach (var xmlQuestion in xmlTheme.Questions.Question)
         {
-            var question = await CreateQuestion(packageId, xmlQuestion).ConfigureAwait(false);
+            var question = await CreateQuestion(packageId, xmlQuestion);
             theme.Questions.Add(question);
         }
 
@@ -194,7 +195,7 @@ public partial class ImportPackageJob(
             Comments = xmlQuestion.Info?.Comments
         };
 
-        await AddQuestionParts(packageId, question, xmlQuestion).ConfigureAwait(false);
+        await AddQuestionParts(packageId, question, xmlQuestion);
 
         return question;
     }
@@ -220,7 +221,7 @@ public partial class ImportPackageJob(
                 continue;
             }
 
-            var (content, length) = await LoadContent(atom, packageId).ConfigureAwait(false);
+            var (content, length) = await LoadContent(atom, packageId);
             var part = new PackageQuestionPart
             {
                 Content = content,
@@ -267,7 +268,7 @@ public partial class ImportPackageJob(
         var mediaPath = Path.Combine(storageOptions.Value.Path, packageId.ToString(), folder, atom.Text);
         if (!File.Exists(mediaPath)) return (null, null);
 
-        await SendUploadProgress(packageId, "Portal.DurationLookup", new { mediaType = mediaType.ToString() }).ConfigureAwait(false);
+        await SendUploadProgress(packageId, "Portal.DurationLookup", new { mediaType = mediaType.ToString() });
 
         var duration = GetDuration(mediaPath) ?? 20;
 

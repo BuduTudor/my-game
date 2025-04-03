@@ -12,7 +12,7 @@ public class RegisterUserCommandHandler(IMediator mediator, MyGameContext myGame
 {
     public async ValueTask<AuthenticationResult> Handle(CreateUserCommand command, CancellationToken cancellationToken)
     {
-        var existingUser = await FindUserAsync(command.Username, cancellationToken).ConfigureAwait(false);
+        var existingUser = await FindUserAsync(command.Username, cancellationToken);
         if (existingUser != null)
         {
             return AuthenticationResult.Failed();
@@ -38,7 +38,6 @@ public class RegisterUserCommandHandler(IMediator mediator, MyGameContext myGame
             .Users
             .AsNoTracking()
             .Where(x => x.Username == username)
-            .FirstOrDefaultAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .FirstOrDefaultAsync(cancellationToken);
     }
 }

@@ -1,15 +1,13 @@
-using Autofac;
-using Autofac.Extensions.DependencyInjection;
 using FluentValidation.AspNetCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
-using MyGame.Api.Hubs;
-using MyGame.Api.Services;
 using MyGame.Database;
 using MyGame.Infrastructure;
 using MyGame.Infrastructure.Configuration;
 using MyGame.Infrastructure.Middlewares;
 using MyGame.Packages.Hubs;
+using MyGame.Sessions.Hubs;
+using MyGame.Sessions.Services;
 using Quartz;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -64,18 +62,12 @@ builder.Services.AddQuartzHostedService(x =>
     x.WaitForJobsToComplete = true;
 });
 
-builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
-builder.Host.ConfigureContainer<ContainerBuilder>(builder =>
-{
-    builder.RegisterType<GameCoordinator>().As<IGameCoordinator>();
-    builder.RegisterType<GameRoundCreator>().As<IGameRoundCreator>();
-});
-
 var modules = new List<DependencyModule>
 {
     new MyGame.Infrastructure.Module(),
     new MyGame.Security.Module(),
-    new MyGame.Packages.Module()
+    new MyGame.Packages.Module(),
+    new MyGame.Sessions.Module()
 };
 
 foreach (var module in modules)

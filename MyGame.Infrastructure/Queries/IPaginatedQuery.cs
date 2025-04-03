@@ -3,8 +3,8 @@ using MyGame.Infrastructure.Responses;
 
 namespace MyGame.Infrastructure.Queries;
 
-public interface IPaginatedQuery<TResult> : IQuery<PaginatedResult<TResult>>
+public abstract class PaginatedQuery<TResult>(int page, int pageSize) : IQuery<PaginatedResult<TResult>>
 {
-    int Page { get; }
-    int PageSize { get; }
+    public int Page { get; } = page;
+    public int PageSize { get; } = pageSize;
 }

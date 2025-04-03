@@ -19,7 +19,7 @@ public abstract class ApiControllerBase(IMediator mediator) : ControllerBase
         return result.Items.Select(x => mapper(x)).ToList();
     }
 
-    protected async Task<ActionResult<ICollection<TResult>>> PaginateAsync<TResult>(IPaginatedQuery<TResult> query, CancellationToken cancellationToken = default)
+    protected async Task<ActionResult<ICollection<TResult>>> PaginateAsync<TResult>(PaginatedQuery<TResult> query, CancellationToken cancellationToken = default)
     {
         var result = await Mediator.Send(query, cancellationToken);
 

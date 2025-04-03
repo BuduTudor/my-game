@@ -1,4 +1,4 @@
-﻿using MyGame.Packages.Models;
+﻿using MyGame.Packages.Contracts.Models;
 using MyGame.Packages.Models.Xml;
 
 namespace MyGame.Packages.Extensions;

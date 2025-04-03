@@ -7,7 +7,7 @@ public static class QueryableExtensions
 {
     public static async Task<PaginatedResult<T>> PaginateAsync<T>(this IQueryable<T> source, int pageSize, int page, CancellationToken cancellationToken = default)
     {
-        var totalItemsCount = await source.CountAsync(cancellationToken).ConfigureAwait(false);
+        var totalItemsCount = await source.CountAsync(cancellationToken);
 
         var lastPossiblePage = (totalItemsCount / pageSize) + 1;
         var currentPage = Math.Min(Math.Max(1, page), lastPossiblePage);

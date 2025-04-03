@@ -4,6 +4,19 @@
     <TargetFramework>net9.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <UserSecretsId>e4fda21d-fb8e-4e08-bd74-9650fab627c6</UserSecretsId>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="Mediator.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MyGame.Database\MyGame.Database.csproj" />
+    <ProjectReference Include="..\MyGame.Security.Contracts\MyGame.Security.Contracts.csproj" />
+    <ProjectReference Include="..\MyGame.Sessions.Contracts\MyGame.Sessions.Contracts.csproj" />
+  </ItemGroup>
 
 </Project>
