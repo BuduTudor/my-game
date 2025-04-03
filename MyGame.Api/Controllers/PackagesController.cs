@@ -1,6 +1,7 @@
 ﻿using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MyGame.Database.Models;
 using MyGame.Packages.Contracts.Commands;
 using MyGame.Packages.Contracts.Queries;
 using MyGame.Packages.Contracts.Responses;
@@ -47,6 +48,7 @@ public class PackagesController(IMediator mediator) : ApiControllerBase(mediator
     }
 
     [HttpDelete("{packageId}")]
+    [Authorize(Policy = Policies.AdministratorPrivileges)]
     public async Task<IActionResult> DeletePackage(Guid packageId, CancellationToken cancellationToken)
     {
         await Mediator.Send(new DeletePackageCommand(packageId), cancellationToken);

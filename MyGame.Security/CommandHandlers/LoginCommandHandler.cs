@@ -40,6 +40,7 @@ public class LoginCommandHandler(MyGameContext myGameContext, IOptions<SecurityO
     {
         return await myGameContext
             .Users
+            .Include(x => x.Claims)
             .AsNoTracking()
             .Where(x => x.Username == username)
             .FirstOrDefaultAsync(cancellationToken)
@@ -55,7 +56,8 @@ public class LoginCommandHandler(MyGameContext myGameContext, IOptions<SecurityO
             Subject = new ClaimsIdentity(
             [
                 new Claim(ClaimTypes.Name, user.Username.ToString()),
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString())
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                ..user.Claims.Select(x => new Claim("permission", x.Value)),
             ]),
             Expires = DateTime.UtcNow.AddMinutes(securityOptions.Value.JwtExpiry),
             SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)

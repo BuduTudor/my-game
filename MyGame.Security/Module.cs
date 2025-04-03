@@ -1,12 +1,15 @@
 ﻿using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using MyGame.Database.Models;
 using MyGame.Infrastructure;
 using MyGame.Security.Contracts.Commands;
 using MyGame.Security.Contracts.Configuration;
 using MyGame.Security.Contracts.Services;
+using MyGame.Security.Requirements;
 using MyGame.Security.Services;
 using MyGame.Security.Validation;
 using System.Text;
@@ -57,10 +60,14 @@ public class Module : DependencyModule
             };
         });
 
+        services.AddAuthorizationBuilder()
+            .AddPolicy(Policies.AdministratorPrivileges, policy => policy.AddRequirements(new RequireAllPermissionRequirement(Permissions.Admin)));
+
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
 
         services.AddTransient<IValidator<CreateUserCommand>, CreateUserCommandValidator>();
         services.AddTransient<IValidator<LoginCommand>, LoginCommandValidator>();
         services.AddTransient<IUserContext, UserContext>();
+        services.AddSingleton<IAuthorizationHandler, RequireAllPermissionRequirementHandler>();
     }
 }

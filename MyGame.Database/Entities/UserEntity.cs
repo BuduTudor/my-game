@@ -19,6 +19,7 @@ public class UserEntity
     public ICollection<SessionEntity> ShowmanSessions { get; set; } = [];
     public ICollection<SessionEntity> PlayerSessions { get; set; } = [];
     public ICollection<PackageEntity> Packages { get; set; } = [];
+    public ICollection<UserPermissionEntity> Claims { get; set; } = [];
 
     public string DisplayName => NickName ?? Username;
 }

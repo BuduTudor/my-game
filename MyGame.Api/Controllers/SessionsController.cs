@@ -8,6 +8,7 @@ using MyGame.Api.Models;
 using MyGame.Api.Operations;
 using MyGame.Api.Services;
 using MyGame.Database;
+using MyGame.Database.Models;
 
 namespace MyGame.Api.Controllers;
 
@@ -239,6 +240,7 @@ public class SessionsController : ApiControllerBase
     }
 
     [HttpDelete("{sessionId}")]
+    [Authorize(Policy = Policies.AdministratorPrivileges)]
     public async Task<IActionResult> Delete(Guid sessionId)
     {
         await _gameCoordinator.DeleteSessionAsync(sessionId).ConfigureAwait(false);

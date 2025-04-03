@@ -173,7 +173,27 @@ namespace MyGame.Database.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
+                });
+
+            modelBuilder.Entity("MyGame.Database.Entities.UserPermissionEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserPermissions", (string)null);
                 });
 
             modelBuilder.Entity("SessionPlayers", b =>
@@ -232,6 +252,17 @@ namespace MyGame.Database.Migrations
                     b.Navigation("Session");
                 });
 
+            modelBuilder.Entity("MyGame.Database.Entities.UserPermissionEntity", b =>
+                {
+                    b.HasOne("MyGame.Database.Entities.UserEntity", "User")
+                        .WithMany("Claims")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("SessionPlayers", b =>
                 {
                     b.HasOne("MyGame.Database.Entities.UserEntity", null)
@@ -260,6 +291,8 @@ namespace MyGame.Database.Migrations
 
             modelBuilder.Entity("MyGame.Database.Entities.UserEntity", b =>
                 {
+                    b.Navigation("Claims");
+
                     b.Navigation("Packages");
 
                     b.Navigation("ShowmanSessions");

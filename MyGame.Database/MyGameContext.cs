@@ -69,6 +69,7 @@ public class MyGameContext(DbContextOptions<MyGameContext> options) : DbContext(
 
         modelBuilder.Entity<UserEntity>(entity =>
         {
+            entity.ToTable("Users");
             entity.HasKey(x => x.Id);
             entity.Property(x => x.Id).ValueGeneratedNever();
             entity.Property(x => x.NickName).HasMaxLength(128);
@@ -81,6 +82,18 @@ public class MyGameContext(DbContextOptions<MyGameContext> options) : DbContext(
             entity.Property(x => x.Language)
                 .IsRequired()
                 .HasMaxLength(8);
+        });
+
+        modelBuilder.Entity<UserPermissionEntity>(entity =>
+        {
+            entity.ToTable("UserPermissions");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedNever();
+            entity.Property(x => x.Value).HasMaxLength(256);
+            entity.HasOne(x => x.User)
+                .WithMany(x => x.Claims)
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }
