@@ -16,6 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="..\MyGame.Database\MyGame.Database.csproj" />
     <ProjectReference Include="..\MyGame.Security.Contracts\MyGame.Security.Contracts.csproj" />
+    <ProjectReference Include="..\MyGame.Security\MyGame.Security.csproj" />
     <ProjectReference Include="..\MyGame.Sessions.Contracts\MyGame.Sessions.Contracts.csproj" />
   </ItemGroup>
 

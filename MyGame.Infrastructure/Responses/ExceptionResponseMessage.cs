@@ -2,6 +2,8 @@
 
 namespace MyGame.Infrastructure.Responses;
 
+[JsonDerivedType(typeof(ConflictExceptionResponseMessage))]
+[JsonDerivedType(typeof(NotFoundExceptionResponseMessage))]
 public class ExceptionResponseMessage
 {
     [JsonPropertyName("reference")]

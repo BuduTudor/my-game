@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
 import { environment } from 'src/environments/environment';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { MyGamePackageListInfo } from './models/my-game-package-list-info';
 import { MyGamePackageUpload } from './models/my-game-package-upload';
 import { MyGameSessionListInfo } from './models/my-game-session-list-info';
@@ -11,7 +11,7 @@ import { MyGameBetCommand } from './models/my-game-bet-command';
 import { MyGameFinaleAnswerCommand } from './models/my-game-finale-answer-command';
 import { MyGameChangePlayerScoreCommand } from './models/my-game-change-player-score-command';
 import { MyGameFinaleBetCommand } from './models/my-game-finale-bet-command';
-import { map } from 'rxjs/operators';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import { MyGamePagination } from './models/my-game-pagination';
 import { MyGamePackageDetailsInfo } from './models/my-game-package-details-info';
 
@@ -79,8 +79,8 @@ export class MyGameService {
     return this.httpClient.post<string>(`${environment.apiUrl}sessions`, command);
   }
 
-  canJoin(sessionId: string) {
-    return this.httpClient.get(`${environment.apiUrl}sessions/${sessionId}/join`);
+  join(sessionId: string) {
+    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/join`, {});
   }
 
   ready(sessionId: string): Observable<boolean> {

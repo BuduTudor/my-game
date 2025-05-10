@@ -7,7 +7,6 @@ using MyGame.Infrastructure.Configuration;
 using MyGame.Infrastructure.Middlewares;
 using MyGame.Packages.Hubs;
 using MyGame.Sessions.Hubs;
-using MyGame.Sessions.Services;
 using Quartz;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,8 +30,6 @@ builder.Services.AddCors(options =>
                 .AllowAnyHeader()
                 .WithOrigins("http://localhost:4200"));
 });
-
-builder.Services.AddHostedService<GameLogicBackgroundService>();
 
 builder.Services.AddSignalR();
 

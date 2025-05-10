@@ -1,47 +1,47 @@
-﻿using MyGame.Database;
+﻿using Mediator;
+using MyGame.Security.Contracts.Services;
 using MyGame.Sessions.Contracts.Commands;
 using MyGame.Sessions.Contracts.Models;
 using MyGame.Sessions.Services;
 
-namespace MyGame.Sessions.Operations;
+namespace MyGame.Sessions.CommandHandlers;
 
-public class SubmitBetOperation : IGameSessionOperation
+public class SubmitBetCommandHandler(
+    IGameSessionStorage gameSessionStorage,
+    IGameCoordinator gameCoordinator,
+    IUserContext userContext) : ICommandHandler<SubmitBetCommand>
 {
-    public SubmitBetOperation(GameSessionBetCommand command)
+    public async ValueTask<Unit> Handle(SubmitBetCommand command, CancellationToken cancellationToken)
     {
-        Command = command;
-    }
+        var session = gameSessionStorage.Get(command.SessionId);
+        if (session == null ||
+            session.CurrentQuestion == null ||
+            session.PausedAt != null ||
+            session.UserMakingABet == null ||
+            session.UserMakingABet != userContext.Id) return Unit.Value;
 
-    public GameSessionBetCommand Command { get; }
-
-    public async Task Execute(GameSession session, MyGameContext context, IGameCoordinator coordinator)
-    {
-        if (session.CurrentQuestion == null || session.PausedAt != null) return;
-
-        if (session.UserMakingABet == null || session.UserMakingABet != Command.UserId) return;
-
-        var player = session.Players.First(x => x.Id == Command.UserId);
-        if (Command.IsFullSend)
+        var player = session.Players.First(x => x.Id == userContext.Id);
+        if (command.IsFullSend)
         {
-            if (player.CurrentScore < session.CurrentQuestion.Price && !player.MustMakeABet) return;
+            if (player.CurrentScore < session.CurrentQuestion.Price && !player.MustMakeABet) return Unit.Value;
 
             player.BetPrice = Math.Max(session.CurrentQuestion.NextBetPrice, player.CurrentScore);
             player.IsFullSend = true;
             session.CurrentQuestion.Price = player.BetPrice.Value;
             session.Players.ForEach(x => x.MustFullSend = true);
         }
-        else if (Command.IsPass)
+        else if (command.IsPass)
         {
-            if (player.MustMakeABet) return;
+            if (player.MustMakeABet) return Unit.Value;
 
             player.PassOnBet = true;
         }
         else
         {
-            if (player.MustFullSend || Command.Amount < session.CurrentQuestion.Price || Command.Amount > player.CurrentScore && !player.MustMakeABet) return;
+            if (player.MustFullSend || command.Amount < session.CurrentQuestion.Price || command.Amount > player.CurrentScore && !player.MustMakeABet) return Unit.Value;
 
-            player.BetPrice = Command.Amount;
-            session.CurrentQuestion.Price = Command.Amount;
+            player.BetPrice = command.Amount;
+            session.CurrentQuestion.Price = command.Amount;
         }
 
         player.MustMakeABet = false;
@@ -54,7 +54,7 @@ public class SubmitBetOperation : IGameSessionOperation
             .Where(x => !x.PassOnBet)
             .Where(x => x.CurrentScore >= session.CurrentQuestion.NextBetPrice)
             .ToList();
-        if (!usersWhoCanMakeABet.Any() || usersWhoCanMakeABet.Count == 1 && session.Players.Where(x => x.Id != usersWhoCanMakeABet[0].Id).All(x => x.PassOnBet || x.BetPrice < usersWhoCanMakeABet[0].BetPrice))
+        if (usersWhoCanMakeABet.Count == 0 || usersWhoCanMakeABet.Count == 1 && session.Players.Where(x => x.Id != usersWhoCanMakeABet[0].Id).All(x => x.PassOnBet || x.BetPrice < usersWhoCanMakeABet[0].BetPrice))
         {
             var maxBet = session.Players.Where(x => !x.IsDisconnected && x.BetPrice != null).Max(x => x.BetPrice);
             var playerWithTheBiggestBet = session.Players.First(x => x.BetPrice == maxBet);
@@ -95,7 +95,7 @@ public class SubmitBetOperation : IGameSessionOperation
             : new GameSessionTimer(session.Rules.TimeToMakeABet);
         session.RequiresSave = true;
 
-        await coordinator.SendPartialUpdateAsync(session.Id, (state) => new
+        await gameCoordinator.SendPartialUpdateAsync(session.Id, (state) => new
         {
             state.Players,
             state.UserMakingABet,
@@ -103,5 +103,7 @@ public class SubmitBetOperation : IGameSessionOperation
             state.BetPrice,
             state.UserAnsweringQuestion
         });
+
+        return Unit.Value;
     }
 }

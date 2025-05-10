@@ -16,7 +16,6 @@ import { ProfileService } from 'src/app/authentication/profile.service';
 export class MyGamePlayerComponent implements OnInit {
   @Input() player!: MyGameStateParticipant;
   @Input() state!: MyGameState;
-  @Input() avatars!: Map<string, string>;
 
   userId!: string;
 
@@ -35,9 +34,7 @@ export class MyGamePlayerComponent implements OnInit {
   }
 
   get avatar(): string {
-    return this.avatars.has(this.player.id)
-      ? (this.avatars.get(this.player.id) || '')
-      : 'https://static.wikia.nocookie.net/siivagunner/images/4/40/Gachimuchi.jpg';
+    return this.player.avatar || 'https://static.wikia.nocookie.net/siivagunner/images/4/40/Gachimuchi.jpg';
   }
 
   get isSelecting(): boolean {

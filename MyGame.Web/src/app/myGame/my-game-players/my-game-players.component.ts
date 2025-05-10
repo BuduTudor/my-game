@@ -1,5 +1,4 @@
 import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
-import { AuthenticationService } from 'src/app/authentication/authentication.service';
 import { MyGameState, MyGameStateParticipant } from '../models/my-game-state';
 import { MyGameService } from '../my-game.service';
 import { NgFor, NgIf } from '@angular/common';
@@ -14,14 +13,12 @@ import { ProfileService } from 'src/app/authentication/profile.service';
 })
 export class MyGamePlayersComponent implements OnInit, OnChanges {
   @Input() state!: MyGameState;
-  @Input() avatars!: Map<string, string>;
 
   players: MyGameStateParticipant[] = [];
 
   userId!: string;
 
   constructor(
-    private authenticationService: AuthenticationService,
     private profileService: ProfileService,
     private myGameService: MyGameService
   ) { }

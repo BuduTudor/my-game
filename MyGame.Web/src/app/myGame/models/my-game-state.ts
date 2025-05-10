@@ -31,6 +31,7 @@ export interface MyGameState {
 export interface MyGameStateParticipant {
   id: string;
   currentScore: number;
+  avatar?: string;
   nickName: string;
   isDisconnected: boolean;
   isReady: boolean;

@@ -1,6 +1,6 @@
 ﻿using System.Security.Claims;
 
-namespace MyGame.Security.Contracts;
+namespace MyGame.Security.Contracts.Extensions;
 
 public static class ClaimsExtensions
 {

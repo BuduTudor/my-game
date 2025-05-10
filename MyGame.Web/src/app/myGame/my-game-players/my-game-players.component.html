@@ -1,6 +1,6 @@
 <div class="my-game-main-grid-players-container">
   <div class="my-game-main-grid-players">
-    <app-my-game-player *ngFor="let player of players" [player]="player" [state]="state" [avatars]="avatars">
+    <app-my-game-player *ngFor="let player of players" [player]="player" [state]="state">
     </app-my-game-player>
   </div>
   <div class="add-player-box" *ngIf="canAddPlayers">

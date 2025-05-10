@@ -1,5 +1,5 @@
 <div class="my-game-main-grid" *ngIf="state">
-  <app-my-game-sidebar [state]="state" [avatars]="avatars"></app-my-game-sidebar>
+  <app-my-game-sidebar [state]="state"></app-my-game-sidebar>
   <div class="my-game-main-grid-view">
     <div class="my-game-main-grid-view-content" *ngIf="!state.isFinished">
       <app-my-game-round-grid *ngIf="questionGridCanBeDisplayed" [state]="state" [selectedQuestionObservable]="selectedQuestionSubject">
@@ -18,5 +18,5 @@
       </app-my-game-timer>
     </div>
   </div>
-  <app-my-game-players [state]="state" [avatars]="avatars"></app-my-game-players>
+  <app-my-game-players [state]="state"></app-my-game-players>
 </div>

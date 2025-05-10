@@ -46,6 +46,7 @@ public static class SessionsExtensions
             {
                 Id = x.Id,
                 NickName = x.NickName,
+                Avatar = x.Avatar,
                 IsDisconnected = x.IsDisconnected,
                 IsReady = x.IsReady,
                 CurrentScore = x.CurrentScore,
@@ -110,15 +111,6 @@ public static class SessionsExtensions
         }
 
         return state;
-    }
-
-    public static GameStateParticipantAvatar ToParticipantAvatar(this GameSessionParticipant participant)
-    {
-        return new GameStateParticipantAvatar
-        {
-            Id = participant.Id,
-            Avatar = participant.Avatar,
-        };
     }
 
     public static GameSessionCurrentQuestion ToCurrentQuestion(this GameSessionQuestion question, GameSessionTheme theme, Guid userId)

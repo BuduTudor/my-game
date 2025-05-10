@@ -1,4 +1,6 @@
-﻿using MyGame.Sessions.Contracts.Commands;
+﻿using MyGame.Security.Contracts.Services;
+using MyGame.Security.Services;
+using MyGame.Sessions.Contracts.Commands;
 using MyGame.Sessions.Contracts.Models;
 using MyGame.Sessions.Operations;
 using MyGame.Sessions.Services;
@@ -15,24 +17,26 @@ public class SubmitPlayerBetAction : IGameAction
 
     public async Task ExecuteAsync(GameSession session, IGameCoordinator coordinator)
     {
-        var command = new GameSessionBetCommand
-        {
-            UserId = session.UserMakingABet!.Value
-        };
-
-        var player = session.Players.FirstOrDefault(x => x.Id == command.UserId);
+        var player = session.Players.FirstOrDefault(x => x.Id == session.UserMakingABet!.Value);
         if (player == null) return;
 
-        if (player.MustMakeABet)
+        using (new UserImpersonator(new(player.Id, player.NickName)))
         {
-            command.Amount = session.CurrentQuestion!.NextBetPrice;
-        }
-        else
-        {
-            command.IsPass = true;
-        }
+            var command = new SubmitBetCommand
+            {
+                SessionId = session.Id,
+            };
 
-        await coordinator
-            .ExecuteOperationAsync(session.Id, new SubmitBetOperation(command));
+            if (player.MustMakeABet)
+            {
+                command.Amount = session.CurrentQuestion!.NextBetPrice;
+            }
+            else
+            {
+                command.IsPass = true;
+            }
+
+            await coordinator.ExecuteCommandAsync(command);
+        }
     }
 }

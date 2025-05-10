@@ -23,6 +23,21 @@ public class ExceptionMiddleware(ILogger<ExceptionMiddleware> logger) : IMiddlew
                 Message = ex.Message
             });
         }
+        catch (UnauthorizedException ex)
+        {
+            await WriteResult(ex, context, StatusCodes.Status401Unauthorized, new ExceptionResponseMessage
+            {
+                Message = "Unauthorized"
+            });
+        }
+        catch (NotFoundException ex)
+        {
+            await WriteResult(ex, context, StatusCodes.Status404NotFound, new NotFoundExceptionResponseMessage
+            {
+                Message = "Not found",
+                EntityId = ex.EntityId
+            });
+        }
         catch (Exception ex)
         {
             await WriteResult(ex, context, StatusCodes.Status500InternalServerError, new ExceptionResponseMessage

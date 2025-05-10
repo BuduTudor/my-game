@@ -1,20 +1,23 @@
-﻿using Microsoft.AspNetCore.SignalR;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
-using MyGame.Security.Contracts;
-using MyGame.Sessions.Operations;
+using MyGame.Security.Contracts.Extensions;
 using MyGame.Sessions.Services;
 
 namespace MyGame.Sessions.Hubs;
 
+[Authorize]
 public class SessionHub : Hub
 {
     private readonly IGameCoordinator _gameCoordinator;
     private readonly ILogger<IGameCoordinator> _logger;
+    private readonly IGameSessionStorage _gameSessionStorage;
 
-    public SessionHub(IGameCoordinator gameCoordinator, ILogger<IGameCoordinator> logger)
+    public SessionHub(IGameCoordinator gameCoordinator, ILogger<IGameCoordinator> logger, IGameSessionStorage gameSessionStorage)
     {
         _gameCoordinator = gameCoordinator;
         _logger = logger;
+        _gameSessionStorage = gameSessionStorage;
     }
 
     public async Task JoinSession(Guid sessionId)
@@ -22,15 +25,12 @@ public class SessionHub : Hub
         var id = Context.User?.GetId();
         if (id == null) return;
 
-        if (!await _gameCoordinator.CanJoinAsync(sessionId, id.Value))
-        {
-            _logger.LogWarning("{UserId} cannot join {SessionId}", id.Value, sessionId);
-            return;
-        }
+        var session = _gameSessionStorage.Get(sessionId);
+        if (session == null) return;
+
+        if (session.Showman.Id != id && !session.Players.Any(x => x.Id == id)) return;
 
         await Groups.AddToGroupAsync(Context.ConnectionId, sessionId.ToString());
-
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new JoinSessionOperation(id.Value));
     }
 
     public override async Task OnDisconnectedAsync(Exception? exception)

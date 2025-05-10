@@ -1,18 +1,28 @@
 ﻿using Microsoft.AspNetCore.Http;
+using MyGame.Infrastructure.Exceptions;
 using MyGame.Security.Contracts.Services;
 using System.Security.Claims;
 
 namespace MyGame.Security.Services;
 
-public class UserContext : IUserContext
+internal class UserContext : IUserContext
 {
     public UserContext(IHttpContextAccessor httpContextAccessor)
     {
-        Id = Guid.TryParse(GetClaim(httpContextAccessor, ClaimTypes.NameIdentifier), out var id)
-            ? id
-            : Guid.Empty;
+        var impersonatedUser = UserImpersonator.Value;
+        if (impersonatedUser != null)
+        {
+            Id = impersonatedUser.Id;
+            Username = impersonatedUser.Username;
+        }
+        else
+        {
+            Id = Guid.TryParse(GetClaim(httpContextAccessor, ClaimTypes.NameIdentifier), out var id)
+               ? id
+               : throw new UnauthorizedException();
 
-        Username = GetClaim(httpContextAccessor, ClaimTypes.Name) ?? string.Empty;
+            Username = GetClaim(httpContextAccessor, ClaimTypes.Name) ?? throw new UnauthorizedException();
+        }
     }
 
     public Guid Id { get; }

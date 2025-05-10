@@ -3,7 +3,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { MyGameService } from '../my-game.service';
 import { HubConnection } from '@microsoft/signalr';
 import { MyGameState } from '../models/my-game-state';
-import { MyGameParticipantAvatar } from '../models/my-game-participant-avatar';
 import { Subscription, fromEvent, BehaviorSubject, Subject } from 'rxjs';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { MyGameBetComponent } from '../my-game-bet/my-game-bet.component';
@@ -32,7 +31,6 @@ export class MyGameSessionComponent implements OnInit, OnDestroy {
   private hubConnection!: HubConnection;
   state!: MyGameState;
   userId!: string;
-  avatars: Map<string, string> = new Map();
   spaceSubscription?: Subscription;
   betModal?: BsModalRef | null;
   finalRoundBetModal?: BsModalRef | null;
@@ -108,7 +106,7 @@ export class MyGameSessionComponent implements OnInit, OnDestroy {
   }
 
   private joinSession() {
-    this.myGameService.canJoin(this.sessionId)
+    this.myGameService.join(this.sessionId)
       .subscribe({
         next: async () => {
           try {
@@ -137,13 +135,7 @@ export class MyGameSessionComponent implements OnInit, OnDestroy {
       this.handleFinalRoundBetModal();
       this.handleFinalRoundAnswerModal();
     });
-    this.hubConnection.on('Avatars', (value: MyGameParticipantAvatar[]) => {
-      for (let avatar of value) {
-        if (!!avatar.avatar) {
-          this.avatars.set(avatar.id, avatar.avatar);
-        }
-      }
-    });
+
     this.hubConnection.on('PartialUpdate', value => {
       this.state = { ...this.state, ...value };
       this.pauseSubject.next(this.state.isPaused);

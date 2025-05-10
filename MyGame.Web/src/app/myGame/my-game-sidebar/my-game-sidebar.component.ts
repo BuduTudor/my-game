@@ -18,7 +18,6 @@ import { ProfileService } from 'src/app/authentication/profile.service';
 })
 export class MyGameSidebarComponent implements OnInit {
   @Input() state!: MyGameState;
-  @Input() avatars!: Map<string, string>;
 
   userId!: string;
 

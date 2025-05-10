@@ -5,7 +5,7 @@
     </svg>
   </div>
   <div class="my-game-main-grid-sidebar-showman">
-    <app-my-game-player [player]="state.showman" [avatars]="avatars" [state]="state">
+    <app-my-game-player [player]="state.showman" [state]="state">
     </app-my-game-player>
   </div>
   <div class="my-game-main-grid-sidebar-round-state" *ngIf="state.isStarted && !state.presentingRound">
