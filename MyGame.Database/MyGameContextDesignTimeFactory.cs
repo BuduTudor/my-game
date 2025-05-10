@@ -8,8 +8,11 @@ public class MyGameContextDesignTimeFactory : IDesignTimeDbContextFactory<MyGame
 {
     public MyGameContext CreateDbContext(string[] args)
     {
+        var environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Development";
         var configuration = new ConfigurationBuilder()
             .AddEnvironmentVariables()
+            .AddJsonFile("../MyGame.Api/appsettings.json", optional: true)
+            .AddJsonFile($"../MyGame.Api/appsettings.{environment}.json", optional: true)
             .Build();
 
         var optionsBuilder = new DbContextOptionsBuilder<MyGameContext>();
