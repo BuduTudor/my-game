@@ -22,6 +22,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution", "Solution", "{2A
 		create-docker-image.cmd = create-docker-image.cmd
 		Directory.Packages.props = Directory.Packages.props
 		..\docker-compose.yml = ..\docker-compose.yml
+		nuget.config = nuget.config
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Packages", "Packages", "{ED21E78D-A711-441C-9651-47BE03001A36}"

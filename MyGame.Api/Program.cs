@@ -29,8 +29,7 @@ builder.Services.AddCors(options =>
             builder
                 .AllowAnyMethod()
                 .AllowAnyHeader()
-                .SetIsOriginAllowed(origin => true)
-                .AllowCredentials());
+                .WithOrigins("http://localhost:4200"));
 });
 
 builder.Services.AddHostedService<GameLogicBackgroundService>();
