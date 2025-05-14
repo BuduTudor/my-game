@@ -1,15 +1,16 @@
 ﻿using Mediator;
 using MyGame.Security.Contracts.Services;
 using MyGame.Sessions.Contracts.Commands;
-using MyGame.Sessions.Operations;
+using MyGame.Sessions.GameLogicCommands;
 using MyGame.Sessions.Services;
 
 namespace MyGame.Sessions.CommandHandlers;
 
 public class SubmitFinaleAnswerCommandHandler(
     IGameSessionStorage gameSessionStorage,
-    IGameCoordinator gameCoordinator,
-    IUserContext userContext) : ICommandHandler<SubmitFinaleAnswerCommand>
+    IGameStateSender gameStateSender,
+    IUserContext userContext,
+    IMediator mediator) : ICommandHandler<SubmitFinaleAnswerCommand>
 {
     public async ValueTask<Unit> Handle(SubmitFinaleAnswerCommand command, CancellationToken cancellationToken)
     {
@@ -26,7 +27,7 @@ public class SubmitFinaleAnswerCommandHandler(
         player.FinalRoundAnswer = command.Answer;
         session.RequiresSave = true;
 
-        await gameCoordinator.SendPartialUpdateAsync(session.Id, (state) => new
+        await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {
             state.Players
         });
@@ -36,7 +37,7 @@ public class SubmitFinaleAnswerCommandHandler(
 
         if (eligiblePlayers.Count == submittedPlayers.Count)
         {
-            await gameCoordinator.ExecuteOperationAsync(session.Id, new StartCheckingFinaleAnswersOperation());
+            await mediator.Send(new StartCheckingFinaleAnswersCommand(session.Id), cancellationToken);
         }
 
         return Unit.Value;

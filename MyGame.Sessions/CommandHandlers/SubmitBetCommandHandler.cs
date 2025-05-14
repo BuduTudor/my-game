@@ -8,7 +8,7 @@ namespace MyGame.Sessions.CommandHandlers;
 
 public class SubmitBetCommandHandler(
     IGameSessionStorage gameSessionStorage,
-    IGameCoordinator gameCoordinator,
+    IGameStateSender gameStateSender,
     IUserContext userContext) : ICommandHandler<SubmitBetCommand>
 {
     public async ValueTask<Unit> Handle(SubmitBetCommand command, CancellationToken cancellationToken)
@@ -95,7 +95,7 @@ public class SubmitBetCommandHandler(
             : new GameSessionTimer(session.Rules.TimeToMakeABet);
         session.RequiresSave = true;
 
-        await gameCoordinator.SendPartialUpdateAsync(session.Id, (state) => new
+        await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {
             state.Players,
             state.UserMakingABet,

@@ -4,18 +4,18 @@ namespace MyGame.Security.Services;
 
 public class UserImpersonator : IDisposable
 {
-    private static readonly AsyncLocal<ImpersonatedUserContext?> ImpersoantedUser = new();
+    private static readonly AsyncLocal<ImpersonatedUserContext?> ImpersonatedUser = new();
 
-    public UserImpersonator(ImpersonatedUserContext userContext)
+    public UserImpersonator(ImpersonatedUserContext? userContext)
     {
-        ImpersoantedUser.Value = userContext;
+        ImpersonatedUser.Value = userContext;
     }
 
-    public static ImpersonatedUserContext? Value => ImpersoantedUser.Value;
+    public static ImpersonatedUserContext? Value => ImpersonatedUser.Value;
 
     public void Dispose()
     {
-        ImpersoantedUser.Value = null;
+        ImpersonatedUser.Value = null;
         GC.SuppressFinalize(this);
     }
 }

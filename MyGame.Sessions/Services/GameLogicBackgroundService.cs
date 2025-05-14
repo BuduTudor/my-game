@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Mediator;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -10,7 +10,7 @@ namespace MyGame.Sessions.Services;
 internal class GameLogicBackgroundService(
     ILogger<GameLogicBackgroundService> logger,
     IGameSessionStorage gameSessionStorage,
-    IServiceProvider serviceProvider,
+    IMediator mediator,
     IOptions<SessionOptions> sessionOptions) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -30,21 +30,21 @@ internal class GameLogicBackgroundService(
     {
         logger.LogInformation("Started game logic worker {@Id}", workerId);
 
-        IGameAction[] actions = [
-            new PresentingRoundAction(),
-            new DisplaySponsoredQuestionAction(),
-            new UserSelectingPlayerAction(),
-            new SelectNextQuestionAction(),
-            new SendCurrentQuestionAction(),
-            new NextQuestionTransitionAction(),
-            new RemoveRandomFinaleThemeAction(),
-            new StartCollectingFinaleAnswersAction(),
-            new StartCheckingFinaleAnswersAction(),
-            new SubmitFinaleAnswerCorrectnessAction(),
-            new SessionFinishedAction(),
-            new SubmitPlayerBetAction(),
-            new ShowmanDecidingAction(),
-            new SubmitAnswerCorrectnessAction()
+        IGameLogicAction[] actions = [
+            new PresentingRoundLogicAction(),
+            new DisplaySponsoredQuestionLogicAction(),
+            new UserSelectingPlayerLogicAction(),
+            new SelectNextQuestionLogicAction(),
+            new SendCurrentQuestionLogicAction(),
+            new NextQuestionTransitionLogicAction(),
+            new RemoveRandomFinaleThemeLogicAction(),
+            new StartCollectingFinaleAnswersLogicAction(),
+            new StartCheckingFinaleAnswersLogicAction(),
+            new SubmitFinaleAnswerCorrectnessLogicAction(),
+            new SessionFinishedLogicAction(),
+            new SubmitPlayerBetLogicAction(),
+            new ShowmanDecidingLogicAction(),
+            new SubmitAnswerCorrectnessLogicAction()
         ];
 
         while (!cancellationToken.IsCancellationRequested)
@@ -61,10 +61,7 @@ internal class GameLogicBackgroundService(
                 var action = actions.FirstOrDefault(x => x.CanBePerformed(session));
                 if (action == null) continue;
 
-                using var scope = serviceProvider.CreateScope();
-
-                var gameCoordinator = scope.ServiceProvider.GetRequiredService<IGameCoordinator>();
-                await action.ExecuteAsync(session, gameCoordinator);
+                await action.ExecuteAsync(mediator, session, cancellationToken);
             }
         }
     }

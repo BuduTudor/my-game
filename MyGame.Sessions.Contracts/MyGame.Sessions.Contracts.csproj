@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MyGame.Packages.Contracts\MyGame.Packages.Contracts.csproj" />
+    <ProjectReference Include="..\MyGame.Security.Contracts\MyGame.Security.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

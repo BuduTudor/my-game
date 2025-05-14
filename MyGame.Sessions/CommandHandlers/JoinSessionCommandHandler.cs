@@ -14,7 +14,7 @@ public class JoinSessionCommandHandler(
     MyGameContext myGameContext,
     IGameSessionStorage gameSessionStorage,
     IUserContext userContext,
-    IGameCoordinator coordinator) : ICommandHandler<JoinSessionCommand, bool>
+    IGameStateSender stateSender) : ICommandHandler<JoinSessionCommand, bool>
 {
     public async ValueTask<bool> Handle(JoinSessionCommand command, CancellationToken cancellationToken)
     {
@@ -58,7 +58,7 @@ public class JoinSessionCommandHandler(
         participant.Avatar = user.Avatar;
         participant.IsDisconnected = false;
 
-        await coordinator.SendGameStateAsync(session.Id);
+        await stateSender.SendGameStateAsync(session.Id);
 
         return false;
     }

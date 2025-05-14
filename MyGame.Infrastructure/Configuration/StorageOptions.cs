@@ -2,6 +2,6 @@
 
 public class StorageOptions
 {
-    public string Path { get; set; } = "/usr/mygame/packages/";
-    public string FfProbePath { get; set; } = "/usr/bin/ffmpeg/ffprobe";
+    public string Path { get; init; } = string.Empty;
+    public string FfProbePath { get; init; } = string.Empty;
 }

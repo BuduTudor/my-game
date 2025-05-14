@@ -1,3 +1,3 @@
 ﻿namespace MyGame.Sessions.Hubs;
 
-internal record SessionHubMessage(Guid SessionId, string Name, object Message);
+public record SessionHubMessage(Guid SessionId, string Name, object Message);

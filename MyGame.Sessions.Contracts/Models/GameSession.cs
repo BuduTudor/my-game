@@ -1,4 +1,6 @@
-﻿namespace MyGame.Sessions.Contracts.Models;
+﻿using MyGame.Security.Contracts.Services;
+
+namespace MyGame.Sessions.Contracts.Models;
 
 public class GameSession
 {
@@ -36,20 +38,17 @@ public class GameSession
     public Guid? UserAwaitingFinaleDecision { get; set; }
     public bool IsFinalRound => Rounds[CurrentRound - 1].IsFinal;
 
-    public (GameSessionTheme, GameSessionQuestion) FindQuestion(Guid questionId)
+    public (GameSessionTheme?, GameSessionQuestion?) FindQuestion(Guid questionId)
     {
         foreach (var theme in Rounds[CurrentRound - 1].Themes)
         {
-            foreach (var question in theme.Questions)
+            foreach (var question in theme.Questions.Where(question => question.Id == questionId))
             {
-                if (question.Id == questionId)
-                {
-                    return (theme, question);
-                }
+                return (theme, question);
             }
         }
 
-        throw new ArgumentException($"Could not find question {questionId}");
+        return (null, null);
     }
 
     public void MarkCurrentQuestionAsComplete()
@@ -76,5 +75,13 @@ public class GameSession
 
         players[0].DecisionTakenInFinale = true;
         return players[0].Id;
+    }
+
+    public ImpersonatedUserContext? GetImpersonatedUser(Guid userId)
+    {
+        var user = Showman.Id == userId ? Showman : Players.FirstOrDefault(x => x.Id == userId);
+        return user != null
+            ? new(user.Id, user.NickName)
+            : null;
     }
 }

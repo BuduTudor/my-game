@@ -2,32 +2,20 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MyGame.Database.Models;
-using MyGame.Security.Contracts.Services;
 using MyGame.Sessions.Contracts.Commands;
 using MyGame.Sessions.Contracts.Queries;
 using MyGame.Sessions.Contracts.Responses;
-using MyGame.Sessions.Operations;
-using MyGame.Sessions.Services;
 
 namespace MyGame.Api.Controllers;
 
 [Route("api/sessions")]
 [ApiController]
 [Authorize]
-public class SessionsController : ApiControllerBase
+public class SessionsController(IMediator mediator)
+    : ApiControllerBase(mediator)
 {
-    private readonly IGameCoordinator _gameCoordinator;
-    private readonly IUserContext _userContext;
-
-    public SessionsController(IGameCoordinator gameCoordinator, IMediator mediator, IUserContext userContext)
-        : base(mediator)
-    {
-        _gameCoordinator = gameCoordinator;
-        _userContext = userContext;
-    }
-
     [HttpPost]
-    public async Task<ActionResult<Guid>> CreateSession([FromBody] CreateGameSessionCommand command, CancellationToken cancellationToken)
+    public async Task<ActionResult<Guid>> CreateSession([FromBody] CreateGameSessionCommand command, CancellationToken cancellationToken = default)
     {
         return await Mediator.Send(command, cancellationToken);
     }
@@ -38,121 +26,104 @@ public class SessionsController : ApiControllerBase
         return await PaginateAsync(new GetSessionListItemsQuery(page, pageSize), cancellationToken);
     }
 
-    [HttpPut("{sessionId}/join")]
+    [HttpPut("{sessionId:guid}/join")]
     public async Task<IActionResult> Join([FromRoute] Guid sessionId, CancellationToken cancellationToken = default)
     {
         var joined = await Mediator.Send(new JoinSessionCommand(sessionId), cancellationToken);
-        if (!joined)
-            return StatusCode(StatusCodes.Status412PreconditionFailed);
+        return !joined ? StatusCode(StatusCodes.Status412PreconditionFailed) : NoContent();
+    }
 
+    [HttpPut("{sessionId:guid}/readiness")]
+    public async Task<IActionResult> ReadinessCheck([FromRoute] Guid sessionId, CancellationToken cancellationToken = default)
+    {
+        await Mediator.Send(new ChangeUserReadinessCommand(sessionId), cancellationToken);
+        
         return NoContent();
     }
 
-    [HttpPut("{sessionId}/readiness")]
-    public async Task<IActionResult> ReadinessCheck(Guid sessionId)
+    [HttpPut("{sessionId:guid}/questions/{questionId:guid}/select")]
+    public async Task<IActionResult> SelectQuestion([FromRoute] Guid sessionId, [FromRoute] Guid questionId, CancellationToken cancellationToken = default)
     {
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new ChangeUserReadinessOperation(_userContext.Id));
-        return Ok();
+        await Mediator.Send(new SelectQuestionCommand(sessionId, questionId), cancellationToken);
+        
+        return NoContent();
     }
 
-    [HttpPut("{sessionId}/questions/{questionId}/select")]
-    public async Task<IActionResult> SelectQuestion(Guid sessionId, Guid questionId)
+    [HttpPut("{sessionId:guid}/players/{playerId:guid}/select")]
+    public async Task<IActionResult> SelectPlayer([FromRoute] Guid sessionId, [FromRoute] Guid playerId, CancellationToken cancellationToken = default)
     {
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new SelectQuestionOperation(_userContext.Id, questionId));
-        return Ok();
+        await Mediator.Send(new SelectPlayerCommand(sessionId, playerId), cancellationToken);
+        
+        return NoContent();
     }
 
-    [HttpPut("{sessionId}/players/{playerId}/select")]
-    public async Task<IActionResult> SelectPlayer(Guid sessionId, Guid playerId)
+    [HttpPut("{sessionId:guid}/pause")]
+    public async Task<IActionResult> PauseGame([FromRoute] Guid sessionId, CancellationToken cancellationToken = default)
     {
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new SelectPlayerOperation(_userContext.Id, playerId));
-        return Ok();
+        await Mediator.Send(new PauseGameCommand(sessionId), cancellationToken);
+        
+        return NoContent();
     }
 
-    [HttpPut("{sessionId}/pause")]
-    public async Task<IActionResult> PauseGame(Guid sessionId)
+    [HttpPut("{sessionId:guid}/start")]
+    public async Task<IActionResult> StartGame([FromRoute] Guid sessionId, CancellationToken cancellationToken = default)
     {
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new PauseGameOperation());
-        return Ok();
+        await Mediator.Send(new StartGameCommand(sessionId), cancellationToken);
+        
+        return NoContent();
     }
 
-    [HttpPut("{sessionId}/start")]
-    public async Task<IActionResult> StartGame(Guid sessionId)
+    [HttpPut("{sessionId:guid}/restart")]
+    public async Task<IActionResult> ResetGame([FromRoute] Guid sessionId, CancellationToken cancellationToken = default)
     {
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new StartGameOperation(_userContext.Id));
-        return Ok();
+        await Mediator.Send(new RestartGameCommand(sessionId), cancellationToken);
+        
+        return NoContent();
     }
 
-    [HttpPut("{sessionId}/restart")]
-    public async Task<IActionResult> ResetGame(Guid sessionId)
+    [HttpPut("{sessionId:guid}/answer")]
+    public async Task<IActionResult> PlayerWantsToAnswer([FromRoute] Guid sessionId, CancellationToken cancellationToken = default)
     {
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new RestartGameOperation(_userContext.Id));
-        return Ok();
+        await Mediator.Send(new SubmitPlayerAnswerRequestCommand(sessionId), cancellationToken);
+        
+        return NoContent();
     }
 
-    [HttpPut("{sessionId}/answer")]
-    public async Task<IActionResult> PlayerWantsToAnswer(Guid sessionId)
+    [HttpPut("{sessionId:guid}/answer/correctness/{value:bool}")]
+    public async Task<IActionResult> AnswerCorrectness([FromRoute] Guid sessionId, [FromRoute] bool value, CancellationToken cancellationToken = default)
     {
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new PlayerWantsToAnswerOperation(_userContext.Id));
-        return Ok();
+        await Mediator.Send(new SubmitAnswerCorrectnessCommand(sessionId, value), cancellationToken);
+        
+        return NoContent();
     }
 
-    [HttpPut("{sessionId}/answer/correctness/{value}")]
-    public async Task<IActionResult> AnswerCorrectness(Guid sessionId, bool value)
-    {
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new SubmitAnswerCorrectnessOperation(_userContext.Id, value));
-        return Ok();
-    }
-
-    [HttpPut("{sessionId}/bet")]
-    public async Task<IActionResult> SubmitPlayerBet(Guid sessionId, SubmitBetCommand command, CancellationToken cancellationToken)
+    [HttpPut("{sessionId:guid}/bet")]
+    public async Task<IActionResult> SubmitPlayerBet([FromRoute] Guid sessionId, [FromBody] SubmitBetCommand command, CancellationToken cancellationToken = default)
     {
         command.SessionId = sessionId;
         await Mediator.Send(command, cancellationToken);
+        
         return NoContent();
     }
 
-    [HttpPut("{sessionId}/nextRound")]
-    public async Task<IActionResult> NextRound(Guid sessionId)
+    [HttpPut("{sessionId:guid}/nextRound")]
+    public async Task<IActionResult> NextRound([FromRoute] Guid sessionId, CancellationToken cancellationToken = default)
     {
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new SelectNextRoundOperation(_userContext.Id));
-        return Ok();
-    }
-
-    [HttpPut("{sessionId}/themes/{themeId}/remove")]
-    public async Task<IActionResult> RemoveTheme(Guid sessionId, Guid themeId)
-    {
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new RemoveThemeOperation(_userContext.Id, themeId));
-        return Ok();
-    }
-
-    [HttpPut("{sessionId}/bet/finale")]
-    public async Task<IActionResult> SubmitFinaleBet(Guid sessionId, SubmitFinaleBetCommand command, CancellationToken cancellationToken)
-    {
-        command.SessionId = sessionId;
-        await Mediator.Send(command, cancellationToken);
-
+        await Mediator.Send(new SelectNextRoundCommand(sessionId), cancellationToken);
+        
         return NoContent();
     }
 
-    [HttpPut("{sessionId}/answer/finale")]
-    public async Task<IActionResult> SubmitFinaleAnswer(Guid sessionId, SubmitFinaleAnswerCommand command, CancellationToken cancellationToken)
+    [HttpPut("{sessionId:guid}/themes/{themeId:guid}/remove")]
+    public async Task<IActionResult> RemoveTheme([FromRoute] Guid sessionId, [FromRoute] Guid themeId, CancellationToken cancellationToken = default)
     {
-        command.SessionId = sessionId;
-        await Mediator.Send(command, cancellationToken);
-
+        await Mediator.Send(new RemoveFinaleThemeCommand(sessionId, themeId), cancellationToken);
+        
         return NoContent();
     }
 
-    [HttpPut("{sessionId}/questions/skip")]
-    public async Task<IActionResult> SkipQuestion(Guid sessionId)
-    {
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new SkipCurrentQuestionOperation(_userContext.Id));
-        return Ok();
-    }
-
-    [HttpPut("{sessionId}/players/score")]
-    public async Task<IActionResult> ChangePlayerScore(Guid sessionId, ChangePlayerScoreCommand command, CancellationToken cancellationToken)
+    [HttpPut("{sessionId:guid}/bet/finale")]
+    public async Task<IActionResult> SubmitFinaleBet([FromRoute] Guid sessionId, [FromBody] SubmitFinaleBetCommand command, CancellationToken cancellationToken = default)
     {
         command.SessionId = sessionId;
         await Mediator.Send(command, cancellationToken);
@@ -160,16 +131,43 @@ public class SessionsController : ApiControllerBase
         return NoContent();
     }
 
-    [HttpPut("{sessionId}/players/add")]
-    public async Task<IActionResult> AddPlayer(Guid sessionId)
+    [HttpPut("{sessionId:guid}/answer/finale")]
+    public async Task<IActionResult> SubmitFinaleAnswer([FromRoute] Guid sessionId, [FromBody] SubmitFinaleAnswerCommand command, CancellationToken cancellationToken = default)
     {
-        await _gameCoordinator.ExecuteOperationAsync(sessionId, new AddPlayerOperation(_userContext.Id));
-        return Ok();
+        command.SessionId = sessionId;
+        await Mediator.Send(command, cancellationToken);
+
+        return NoContent();
     }
 
-    [HttpDelete("{sessionId}")]
+    [HttpPut("{sessionId:guid}/questions/skip")]
+    public async Task<IActionResult> SkipQuestion([FromRoute] Guid sessionId, CancellationToken cancellationToken = default)
+    {
+        await Mediator.Send(new SkipCurrentQuestionCommand(sessionId), cancellationToken);
+        
+        return NoContent();
+    }
+
+    [HttpPut("{sessionId:guid}/players/score")]
+    public async Task<IActionResult> ChangePlayerScore([FromRoute] Guid sessionId, [FromBody] ChangePlayerScoreCommand command, CancellationToken cancellationToken = default)
+    {
+        command.SessionId = sessionId;
+        await Mediator.Send(command, cancellationToken);
+
+        return NoContent();
+    }
+
+    [HttpPut("{sessionId:guid}/players/add")]
+    public async Task<IActionResult> AddPlayer([FromRoute] Guid sessionId, CancellationToken cancellationToken = default)
+    {
+        await Mediator.Send(new AddPlayerCommand(sessionId), cancellationToken);
+        
+        return NoContent();
+    }
+
+    [HttpDelete("{sessionId:guid}")]
     [Authorize(Policy = Policies.AdministratorPrivileges)]
-    public async Task<IActionResult> Delete(Guid sessionId, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Delete([FromRoute] Guid sessionId, CancellationToken cancellationToken = default)
     {
         await Mediator.Send(new DeleteSessionCommand(sessionId), cancellationToken);
 

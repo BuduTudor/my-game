@@ -1,31 +1,27 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Mediator;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
 using MyGame.Security.Contracts.Extensions;
+using MyGame.Sessions.Contracts.Commands;
 using MyGame.Sessions.Services;
 
 namespace MyGame.Sessions.Hubs;
 
 [Authorize]
-public class SessionHub : Hub
+public class SessionHub(
+    IGameStateSender gameStateSender,
+    IGameSessionStorage gameSessionStorage,
+    IMediator mediator)
+    : Hub
 {
-    private readonly IGameCoordinator _gameCoordinator;
-    private readonly ILogger<IGameCoordinator> _logger;
-    private readonly IGameSessionStorage _gameSessionStorage;
-
-    public SessionHub(IGameCoordinator gameCoordinator, ILogger<IGameCoordinator> logger, IGameSessionStorage gameSessionStorage)
-    {
-        _gameCoordinator = gameCoordinator;
-        _logger = logger;
-        _gameSessionStorage = gameSessionStorage;
-    }
 
     public async Task JoinSession(Guid sessionId)
     {
         var id = Context.User?.GetId();
         if (id == null) return;
 
-        var session = _gameSessionStorage.Get(sessionId);
+        var session = gameSessionStorage.Get(sessionId);
         if (session == null) return;
 
         if (session.Showman.Id != id && !session.Players.Any(x => x.Id == id)) return;
@@ -42,7 +38,7 @@ public class SessionHub : Hub
             return;
         }
 
-        await _gameCoordinator.DisconnectUserAsync(id.Value);
+        await mediator.Send(new DisconnectUserCommand(id.Value));
 
         await base.OnDisconnectedAsync(exception);
     }

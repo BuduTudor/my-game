@@ -7,7 +7,7 @@ namespace MyGame.Sessions.CommandHandlers;
 
 public class ChangePlayerScoreCommandHandler(
     IGameSessionStorage gameSessionStorage,
-    IGameCoordinator gameCoordinator,
+    IGameStateSender gameStateSender,
     IUserContext userContext) : ICommandHandler<ChangePlayerScoreCommand>
 {
     public async ValueTask<Unit> Handle(ChangePlayerScoreCommand command, CancellationToken cancellationToken)
@@ -21,7 +21,7 @@ public class ChangePlayerScoreCommandHandler(
         player.CurrentScore = command.Score;
         session.RequiresSave = true;
 
-        await gameCoordinator.SendPartialUpdateAsync(session.Id, (state) => new
+        await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {
             state.Players
         });

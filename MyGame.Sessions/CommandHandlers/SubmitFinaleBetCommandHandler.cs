@@ -1,15 +1,16 @@
 ﻿using Mediator;
 using MyGame.Security.Contracts.Services;
 using MyGame.Sessions.Contracts.Commands;
-using MyGame.Sessions.Operations;
+using MyGame.Sessions.GameLogicCommands;
 using MyGame.Sessions.Services;
 
 namespace MyGame.Sessions.CommandHandlers;
 
 public class SubmitFinaleBetCommandHandler(
     IGameSessionStorage gameSessionStorage,
-    IGameCoordinator gameCoordinator,
-    IUserContext userContext) : ICommandHandler<SubmitFinaleBetCommand>
+    IGameStateSender gameStateSender,
+    IUserContext userContext,
+    IMediator mediator) : ICommandHandler<SubmitFinaleBetCommand>
 {
     public async ValueTask<Unit> Handle(SubmitFinaleBetCommand command, CancellationToken cancellationToken)
     {
@@ -26,16 +27,16 @@ public class SubmitFinaleBetCommandHandler(
         player.BetHidden = true;
         session.RequiresSave = true;
 
-        await gameCoordinator.SendPartialUpdateAsync(session.Id, (state) => new
+        await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {
             state.Players
         });
 
-        var eligiblePlayers = session.Players.Where(x => x.CurrentScore > 0 && !x.IsDisconnected).ToList();
-        var submittedPlayers = eligiblePlayers.Where(x => x.FinalRoundBet != null && !x.IsDisconnected).ToList();
+        var eligiblePlayers = session.Players.Where(x => x is { CurrentScore: > 0, IsDisconnected: false }).ToList();
+        var submittedPlayers = eligiblePlayers.Where(x => x is { FinalRoundBet: not null, IsDisconnected: false }).ToList();
         if (eligiblePlayers.Count == submittedPlayers.Count)
         {
-            await gameCoordinator.ExecuteOperationAsync(session.Id, new StartCollectingFinaleAnswersOperation());
+            await mediator.Send(new StartCollectingFinaleAnswersCommand(session.Id), cancellationToken);
         }
 
         return Unit.Value;
