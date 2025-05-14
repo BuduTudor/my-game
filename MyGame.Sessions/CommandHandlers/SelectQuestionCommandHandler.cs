@@ -9,7 +9,6 @@ namespace MyGame.Sessions.CommandHandlers;
 
 public class SelectQuestionCommandHandler(
     IGameSessionStorage gameSessionStorage,
-    IGameStateSender gameStateSender,
     ISessionMessageChannel sessionMessageChannel,
     IUserContext userContext) : ICommandHandler<SelectQuestionCommand>
 {

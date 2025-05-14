@@ -1,14 +1,16 @@
 using Mediator;
 using MyGame.Security.Contracts.Services;
+using MyGame.Security.Services;
 using MyGame.Sessions.Contracts.Commands;
+using MyGame.Sessions.GameLogicCommands;
 using MyGame.Sessions.Services;
 
 namespace MyGame.Sessions.CommandHandlers;
 
 public class SkipCurrentQuestionCommandHandler(
     IGameSessionStorage gameSessionStorage,
-    IGameStateSender gameStateSender,
-    IUserContext userContext) : ICommandHandler<SkipCurrentQuestionCommand>
+    IUserContext userContext,
+    IMediator mediator) : ICommandHandler<SkipCurrentQuestionCommand>
 {
     public async ValueTask<Unit> Handle(SkipCurrentQuestionCommand command, CancellationToken cancellationToken)
     {
@@ -18,14 +20,17 @@ public class SkipCurrentQuestionCommandHandler(
             session.CurrentQuestion == null ||
             session.Showman.Id != userContext.Id) return Unit.Value;
         
-        if (session.UserAnsweringQuestion == null && session.DisplayingCorrectAnswer && !session.IsFinalRound)
+        if (session.UserAnsweringQuestion == null && session is { DisplayingCorrectAnswer: true, IsFinalRound: false })
         {
-            // await new NextQuestionTransitionAction().ExecuteAsync(session, coordinator);
+            await mediator.Send(new TransitionToNextQuestionCommand(session.Id), cancellationToken);
             return Unit.Value;
         }
         session.UserAnsweringQuestion = null;
-        
-        // await coordinator.ExecuteOperationAsync(session.Id, new SubmitAnswerCorrectnessOperation(UserId, false));
+
+        using (new UserImpersonator(session.GetImpersonatedUser(session.Showman.Id)))
+        {
+            await mediator.Send(new SubmitAnswerCorrectnessCommand(session.Id, false), cancellationToken);
+        }
         return Unit.Value;
     }
 }

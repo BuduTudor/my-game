@@ -1,13 +1,13 @@
 ﻿using System.Xml.Serialization;
 
-namespace MyGame.Packages.Models.Xml;
+namespace MyGame.Packages.Xml;
 
 [XmlRoot(ElementName = "atom")]
 public class XmlPackageRoundThemeQuestionAtom
 {
     [XmlAttribute(AttributeName = "type")]
-    public string Type { get; set; }
+    public string Type { get; set; } = string.Empty;
 
     [XmlText]
-    public string Text { get; set; }
+    public string Text { get; set; } = string.Empty;
 }

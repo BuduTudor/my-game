@@ -16,7 +16,6 @@ public class SetShowmanDecidingStateCommandHandler(
         
         session.ShowmanDeciding = true;
         session.Timer = new GameSessionTimer(session.Rules.TimeToAnswerQuestion);
-        session.RequiresSave = true;
 
         await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {

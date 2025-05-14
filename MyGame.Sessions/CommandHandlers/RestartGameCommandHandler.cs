@@ -59,7 +59,6 @@ public class RestartGameCommandHandler(
             x.FinalRoundAnswer = null;
             x.DecisionTakenInFinale = false;
         });
-        session.RequiresSave = true;
 
         await gameStateSender.SendGameStateAsync(session.Id);
         

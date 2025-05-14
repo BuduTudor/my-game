@@ -88,8 +88,6 @@ public class SelectNextRoundCommandHandler(
             }
         }
 
-        session.RequiresSave = true;
-
         await gameStateSender.SendGameStateAsync(session.Id);
         
         return Unit.Value;

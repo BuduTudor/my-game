@@ -34,7 +34,7 @@ public class GetPackageListItemsQueryHandler(MyGameContext myGameContext) : IQue
                     Name = x.Name,
                     UploadedOn = x.UploadedOn,
                     UploadedBy = x.User.DisplayName,
-                    Rounds = package!.Rounds.Select(x => x.Name).ToList()
+                    Rounds = package!.Rounds.Select(round => round.Name).ToList()
                 };
             })
             .Where(x => x != null)

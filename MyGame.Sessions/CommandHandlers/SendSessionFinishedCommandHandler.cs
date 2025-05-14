@@ -16,7 +16,6 @@ public class SendSessionFinishedCommandHandler(
         session.DisplayingCorrectAnswer = false;
         session.FinishedOn = DateTime.UtcNow;
         session.Timer = null;
-        session.RequiresSave = true;
         session.CurrentQuestion = null;
 
         await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new

@@ -1,7 +1,6 @@
 ﻿using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.Extensions.Logging;
 using MyGame.Security.Contracts.Extensions;
 using MyGame.Sessions.Contracts.Commands;
 using MyGame.Sessions.Services;
@@ -10,7 +9,6 @@ namespace MyGame.Sessions.Hubs;
 
 [Authorize]
 public class SessionHub(
-    IGameStateSender gameStateSender,
     IGameSessionStorage gameSessionStorage,
     IMediator mediator)
     : Hub
@@ -24,7 +22,7 @@ public class SessionHub(
         var session = gameSessionStorage.Get(sessionId);
         if (session == null) return;
 
-        if (session.Showman.Id != id && !session.Players.Any(x => x.Id == id)) return;
+        if (session.Showman.Id != id && session.Players.All(x => x.Id != id)) return;
 
         await Groups.AddToGroupAsync(Context.ConnectionId, sessionId.ToString());
     }

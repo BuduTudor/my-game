@@ -27,8 +27,6 @@ public class PauseGameCommandHandler(
             session.Timer?.Unpause();
         }
 
-        session.RequiresSave = true;
-
         await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {
             state.IsPaused,

@@ -30,7 +30,6 @@ public class TransitionToNextQuestionCommandHandler(
         session.CurrentQuestion = null;
         session.DisplayingCorrectAnswer = false;
         session.Timer = new GameSessionTimer(session.Rules.TimeToChooseQuestionByPlayers);
-        session.RequiresSave = true;
 
         await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {

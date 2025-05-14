@@ -93,7 +93,6 @@ public class SubmitBetCommandHandler(
         session.Timer = session.UserMakingABet == null
             ? new GameSessionTimer(session.Rules.TimeToAnswerQuestion)
             : new GameSessionTimer(session.Rules.TimeToMakeABet);
-        session.RequiresSave = true;
 
         await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {

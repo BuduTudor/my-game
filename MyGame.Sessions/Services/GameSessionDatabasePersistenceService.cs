@@ -10,8 +10,8 @@ using System.Text.Json;
 
 namespace MyGame.Sessions.Services;
 
-internal class GameSessionDatabasePersistanceService(
-    ILogger<GameSessionDatabasePersistanceService> logger,
+internal class GameSessionDatabasePersistenceService(
+    ILogger<GameSessionDatabasePersistenceService> logger,
     IServiceProvider serviceProvider,
     IGameSessionStorage gameSessionStorage,
     IOptions<SessionOptions> sessionOptions) : BackgroundService
@@ -29,8 +29,6 @@ internal class GameSessionDatabasePersistanceService(
             {
                 foreach (var session in gameSessionStorage.GetWorkerSessions(i))
                 {
-                    if (!session.RequiresSave) continue;
-
                     await SaveSessionAsync(myGameContext, session, stoppingToken);
 
                     if (session.FinishedOn != null || (DateTime.UtcNow - session.LastSavedOn).TotalMinutes > 60)
@@ -47,7 +45,7 @@ internal class GameSessionDatabasePersistanceService(
 
             sessionsToRemove.Clear();
 
-            await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
+            await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
         }
     }
 
@@ -55,7 +53,6 @@ internal class GameSessionDatabasePersistanceService(
     {
         try
         {
-            session.RequiresSave = false;
             session.LastSavedOn = DateTime.UtcNow;
 
             var entity = await myGameContext
@@ -71,7 +68,7 @@ internal class GameSessionDatabasePersistanceService(
 
             foreach (var player in session.Players)
             {
-                if (!entity.Players.Any(x => x.Id == player.Id))
+                if (entity.Players.All(x => x.Id != player.Id))
                 {
                     var user = await myGameContext.Users.Where(x => x.Id == player.Id).FirstOrDefaultAsync(cancellationToken);
                     if (user == null) continue;

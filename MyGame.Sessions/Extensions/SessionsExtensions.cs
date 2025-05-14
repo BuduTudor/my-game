@@ -17,7 +17,8 @@ public static class SessionsExtensions
                 CurrentScore = 0,
                 IsDisconnected = session.Showman.IsDisconnected,
                 IsReady = session.Showman.IsReady,
-                NickName = session.Showman.NickName
+                NickName = session.Showman.NickName,
+                Username = session.Showman.Username
             },
             IsStarted = session.IsStarted,
             IsPaused = session.PausedAt != null,
@@ -32,11 +33,11 @@ public static class SessionsExtensions
                     Id = x.Id,
                     Name = x.Name,
                     IsRemoved = x.IsRemoved,
-                    Questions = x.Questions.Select(x => new GameStateRoundThemeQuestion
+                    Questions = x.Questions.Select(question => new GameStateRoundThemeQuestion
                     {
-                        Id = x.Id,
-                        IsComplete = x.IsComplete,
-                        Price = x.DisplayPrice
+                        Id = question.Id,
+                        IsComplete = question.IsComplete,
+                        Price = question.DisplayPrice
                     }).ToList()
                 }).ToList()
             },
@@ -46,6 +47,7 @@ public static class SessionsExtensions
             {
                 Id = x.Id,
                 NickName = x.NickName,
+                Username = x.Username,
                 Avatar = x.Avatar,
                 IsDisconnected = x.IsDisconnected,
                 IsReady = x.IsReady,

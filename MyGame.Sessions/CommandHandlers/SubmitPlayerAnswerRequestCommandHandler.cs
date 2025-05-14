@@ -31,7 +31,6 @@ public class SubmitPlayerAnswerRequestCommandHandler(
             if (session.UserAnsweringQuestion == null)
             {
                 session.UserAnsweringQuestion = userContext.Id;
-                session.RequiresSave = true;
             }
         }
         finally
@@ -44,7 +43,6 @@ public class SubmitPlayerAnswerRequestCommandHandler(
         session.Timer?.Pause();
         session.PreviousTimer = session.Timer;
         session.Timer = new GameSessionTimer(session.Rules.TimeToAnswerQuestion);
-        session.RequiresSave = true;
 
         await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {

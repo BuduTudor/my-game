@@ -19,7 +19,6 @@ public class ChangePlayerScoreCommandHandler(
         if (player == null) return Unit.Value;
 
         player.CurrentScore = command.Score;
-        session.RequiresSave = true;
 
         await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {

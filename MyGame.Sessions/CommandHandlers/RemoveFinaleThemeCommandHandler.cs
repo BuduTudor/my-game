@@ -44,8 +44,6 @@ public class RemoveFinaleThemeCommandHandler(
             session.Timer = new GameSessionTimer(session.Rules.TimeToSelectFinalTheme);
         }
 
-        session.RequiresSave = true;
-
         await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {
             state.UserRemovingTheme,

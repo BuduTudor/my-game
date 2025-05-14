@@ -28,7 +28,6 @@ public class StartPresentingRoundCommandHandler(
         {
             session.Timer = new GameSessionTimer(session.Rules.TimeToChooseQuestionByPlayers);
         }
-        session.RequiresSave = true;
 
         await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {

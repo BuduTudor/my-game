@@ -32,6 +32,7 @@ internal class GameSessionStorage : IGameSessionStorage
         }
 
         _workerBags[minimumSessionsIndex].TryAdd(session.Id, session);
+        _gameSessions.TryAdd(session.Id, session);
     }
 
     public void Delete(Guid sessionId)
@@ -54,8 +55,6 @@ internal class GameSessionStorage : IGameSessionStorage
 
     public GameSession? Get(Guid sessionId)
     {
-        if (_gameSessions.TryGetValue(sessionId, out var session)) return session;
-
-        return null;
+        return _gameSessions.GetValueOrDefault(sessionId);
     }
 }

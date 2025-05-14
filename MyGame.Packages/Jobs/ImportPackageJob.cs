@@ -10,8 +10,6 @@ using MyGame.Packages.Contracts.Messages;
 using MyGame.Packages.Contracts.Models;
 using MyGame.Packages.Extensions;
 using MyGame.Packages.Hubs;
-using MyGame.Packages.Models;
-using MyGame.Packages.Models.Xml;
 using Quartz;
 using System.Diagnostics;
 using System.Globalization;
@@ -20,6 +18,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Serialization;
+using MyGame.Packages.Xml;
 
 namespace MyGame.Packages.Jobs;
 
@@ -30,8 +29,8 @@ public partial class ImportPackageJob(
     IOptions<StorageOptions> storageOptions) : IJob
 {
     private const string ContentFileName = "content.xml";
-    private static readonly Regex _folderRegex = FolderRegex();
-    private static readonly Regex _durationRegex = DurationRegex();
+    private static readonly Regex FolderRegex = CreateFolderRegex();
+    private static readonly Regex DurationRegex = CreateDurationRegex();
 
     public async Task Execute(IJobExecutionContext context)
     {
@@ -46,10 +45,8 @@ public partial class ImportPackageJob(
             await myGameContext.SaveChangesAsync();
 
             var serializer = new XmlSerializer(typeof(XmlPackage));
-            using var xmlReader = new XmlTextReader(UnzipPackageContents(package))
-            {
-                Namespaces = false
-            };
+            using var xmlReader = new XmlTextReader(UnzipPackageContents(package));
+            xmlReader.Namespaces = false;
 
             if (serializer.Deserialize(xmlReader) is not XmlPackage xmlPackage)
             {
@@ -83,7 +80,7 @@ public partial class ImportPackageJob(
         var contentFile = files.FirstOrDefault(x => x.FileName == ContentFileName);
         if (contentFile == null)
         {
-            // send message
+            // send a message
             throw new Exception("No content file");
         }
 
@@ -98,7 +95,7 @@ public partial class ImportPackageJob(
         {
             try
             {
-                var matches = _folderRegex.Match(zip.FileName);
+                var matches = FolderRegex.Match(zip.FileName);
                 if (!matches.Success) continue;
 
                 var prefix = matches.Groups[1].Value;
@@ -165,7 +162,7 @@ public partial class ImportPackageJob(
         {
             Id = Guid.NewGuid(),
             Name = xmlTheme.Name,
-            Comments = xmlTheme.Info?.Comments
+            Comments = xmlTheme.Info.Comments
         };
 
         foreach (var xmlQuestion in xmlTheme.Questions.Question)
@@ -183,16 +180,16 @@ public partial class ImportPackageJob(
         {
             Id = Guid.NewGuid(),
             Answer = string.Join(", ", xmlQuestion.Right.Answer.Select(x => x.Trim())),
-            Price = int.TryParse(xmlQuestion.Type?.Param?.FirstOrDefault(x => x.Name == "cost")?.Value, out var priceOverride)
+            Price = int.TryParse(xmlQuestion.Type.Param.FirstOrDefault(x => x.Name == "cost")?.Value, out var priceOverride)
                 ? priceOverride
                 : xmlQuestion.Price,
             DisplayPrice = xmlQuestion.Price,
-            IsAuction = xmlQuestion.Type?.Name?.ToLower() == "auction",
-            IsSponsored = xmlQuestion.Type?.Name?.ToLower() == "sponsored",
-            IsSecretQuestion = string.Equals(xmlQuestion.Type?.Name, "cat", StringComparison.InvariantCultureIgnoreCase) ||
-                string.Equals(xmlQuestion.Type?.Name, "bagcat", StringComparison.InvariantCultureIgnoreCase),
-            SecretQuestionTheme = xmlQuestion.Type?.Param.FirstOrDefault(x => x.Name == "theme")?.Value,
-            Comments = xmlQuestion.Info?.Comments
+            IsAuction = xmlQuestion.Type.Name.ToLower() == "auction",
+            IsSponsored = xmlQuestion.Type.Name.ToLower() == "sponsored",
+            IsSecretQuestion = string.Equals(xmlQuestion.Type.Name, "cat", StringComparison.InvariantCultureIgnoreCase) ||
+                string.Equals(xmlQuestion.Type.Name, "bagcat", StringComparison.InvariantCultureIgnoreCase),
+            SecretQuestionTheme = xmlQuestion.Type.Param.FirstOrDefault(x => x.Name == "theme")?.Value,
+            Comments = xmlQuestion.Info.Comments
         };
 
         await AddQuestionParts(packageId, question, xmlQuestion);
@@ -206,8 +203,6 @@ public partial class ImportPackageJob(
 
         foreach (var atom in xmlQuestion.Scenario.Atom)
         {
-            if (atom == null) continue;
-
             var mediaType = atom.ToMediaType();
             if (mediaType == QuestionMediaType.Marker)
             {
@@ -289,7 +284,7 @@ public partial class ImportPackageJob(
             process.Start();
             process.WaitForExit();
             var output = process.StandardOutput.ReadToEnd();
-            var durationMatch = _durationRegex.Matches(output).Single();
+            var durationMatch = DurationRegex.Matches(output).Single();
             return (int)Math.Ceiling(double.Parse(durationMatch.Groups[1].Value, CultureInfo.InvariantCulture));
         }
         catch (Exception ex)
@@ -310,8 +305,8 @@ public partial class ImportPackageJob(
     }
 
     [GeneratedRegex("(Images|Video|Audio)/(.*)")]
-    private static partial Regex FolderRegex();
+    private static partial Regex CreateFolderRegex();
 
     [GeneratedRegex("duration=([0-9|\\.]+)")]
-    private static partial Regex DurationRegex();
+    private static partial Regex CreateDurationRegex();
 }

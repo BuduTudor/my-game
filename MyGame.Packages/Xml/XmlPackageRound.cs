@@ -1,16 +1,16 @@
 ﻿using System.Xml.Serialization;
 
-namespace MyGame.Packages.Models.Xml;
+namespace MyGame.Packages.Xml;
 
 [XmlRoot(ElementName = "round")]
 public class XmlPackageRound
 {
     [XmlElement(ElementName = "themes")]
-    public XmlPackageRoundThemes Themes { get; set; }
+    public XmlPackageRoundThemes Themes { get; set; } = new();
 
     [XmlAttribute(AttributeName = "name")]
-    public string Name { get; set; }
+    public string Name { get; set; } = string.Empty;
 
     [XmlAttribute(AttributeName = "type")]
-    public string Type { get; set; }
+    public string Type { get; set; } = string.Empty;
 }

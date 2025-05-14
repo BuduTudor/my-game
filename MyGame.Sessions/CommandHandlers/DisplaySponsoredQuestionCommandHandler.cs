@@ -18,7 +18,6 @@ public class DisplaySponsoredQuestionCommandHandler(
 
         session.DisplayingSponsoredMessage = false;
         session.Timer = new GameSessionTimer(session.Rules.TimeToAnswerQuestion + extraTime);
-        session.RequiresSave = true;
 
         await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {

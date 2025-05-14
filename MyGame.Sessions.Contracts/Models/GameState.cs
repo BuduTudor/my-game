@@ -3,9 +3,9 @@
 public class GameState
 {
     public Guid Id { get; set; }
-    public GameStateParticipant Showman { get; set; }
-    public GameStateRound Round { get; set; }
-    public List<GameStateParticipant> Players { get; set; } = new List<GameStateParticipant>();
+    public GameStateParticipant Showman { get; init; } = new();
+    public GameStateRound Round { get; set; } = new();
+    public List<GameStateParticipant> Players { get; set; } = [];
     public int MaximumNumberOfPlayers { get; set; } = 1;
     public int CurrentRound { get; set; } = 1;
     public int TotalRounds { get; set; } = 1;
@@ -26,5 +26,5 @@ public class GameState
     public Guid? UserRemovingTheme { get; set; }
     public bool BettingOnFinalRound { get; set; }
     public bool AnsweringFinalRound { get; set; }
-    public Guid? UserAwaitingFinaleDecision { get; set; }
+    public Guid? UserAwaitingFinaleDecision { get; init; }
 }

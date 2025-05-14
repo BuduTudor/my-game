@@ -6,19 +6,21 @@ using MyGame.Packages.Contracts.Models;
 using MyGame.Sessions.Contracts.Commands;
 using MyGame.Sessions.Contracts.Models;
 using System.Text.Json;
+using MyGame.Packages.Contracts.Queries;
 
 namespace MyGame.Sessions.CommandHandlers;
 
-public class CreateGameSessionCommandHandler(MyGameContext myGameContext) : ICommandHandler<CreateGameSessionCommand, Guid>
+public class CreateGameSessionCommandHandler(
+    MyGameContext myGameContext,
+    IMediator mediator) : ICommandHandler<CreateGameSessionCommand, Guid>
 {
     public async ValueTask<Guid> Handle(CreateGameSessionCommand command, CancellationToken cancellationToken)
     {
+        var package = await mediator.Send(new GetPackageQuery(command.PackageId), cancellationToken);
         var showman = await myGameContext.Users.AsNoTracking().Where(x => x.Id == command.ShowmanId).FirstOrDefaultAsync(cancellationToken);
-        var package = await myGameContext.Packages.AsNoTracking().Where(x => x.Id == command.PackageId).FirstOrDefaultAsync(cancellationToken);
 
         if (showman == null || package == null) throw new Exception("Prerequisite details not found");
 
-        var packageContent = JsonSerializer.Deserialize<Package>(package.PackageJson ?? string.Empty) ?? throw new Exception("Package not found");
         var session = new GameSession
         {
             Id = Guid.NewGuid(),
@@ -32,10 +34,11 @@ public class CreateGameSessionCommandHandler(MyGameContext myGameContext) : ICom
                 Avatar = showman.Avatar,
                 CurrentScore = 0,
                 NickName = showman.NickName ?? showman.Username,
+                Username = showman.Username,
                 IsDisconnected = false,
                 IsReady = false
             },
-            Rounds = packageContent!.Rounds.Select((x, i) => Create(x, i, package.Id)).ToList(),
+            Rounds = package.Rounds.Select(Create).ToList(),
             CurrentQuestion = null,
             Rules = new()
             {
@@ -55,7 +58,7 @@ public class CreateGameSessionCommandHandler(MyGameContext myGameContext) : ICom
             CreatedOn = session.CreatedOn,
             MaximumNumberOfPlayers = command.MaximumNumberOfPlayers,
             CurrentRound = 1,
-            TotalRounds = packageContent!.Rounds.Count,
+            TotalRounds = package.Rounds.Count,
             ShowmanId = command.ShowmanId,
             PackageId = command.PackageId,
             State = new SessionStateEntity
@@ -71,7 +74,7 @@ public class CreateGameSessionCommandHandler(MyGameContext myGameContext) : ICom
         return session.Id;
     }
 
-    private GameSessionRound Create(PackageRound round, int index, Guid packageId)
+    private GameSessionRound Create(PackageRound round, int index)
     {
         return new GameSessionRound
         {
@@ -84,12 +87,12 @@ public class CreateGameSessionCommandHandler(MyGameContext myGameContext) : ICom
                 Name = theme.Name,
                 Comments = theme.Comments,
                 IsRemoved = false,
-                Questions = theme.Questions.Select(question => ToQuestion(question, packageId)).ToList()
+                Questions = theme.Questions.Select(ToQuestion).ToList()
             }).ToList()
         };
     }
 
-    private GameSessionQuestion ToQuestion(PackageQuestion question, Guid packageId)
+    private static GameSessionQuestion ToQuestion(PackageQuestion question)
     {
         var result = new GameSessionQuestion
         {

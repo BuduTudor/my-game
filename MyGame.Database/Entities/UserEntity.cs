@@ -14,7 +14,7 @@ public class UserEntity
     public int TimeToMakeABet { get; set; } = 30;
     public int TimeToSelectFinalTheme { get; set; } = 30;
     public int TimeToThinkOnFinalQuestion { get; set; } = 30;
-    public bool NoPenaltyForWrongAnswer { get; set; } = false;
+    public bool NoPenaltyForWrongAnswer { get; set; }
 
     public ICollection<SessionEntity> ShowmanSessions { get; set; } = [];
     public ICollection<SessionEntity> PlayerSessions { get; set; } = [];

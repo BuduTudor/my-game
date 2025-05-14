@@ -20,7 +20,7 @@ public class Module : DependencyModule
 
         services.AddHostedService<GameLogicBackgroundService>();
         services.AddHostedService<GameSessionMessageSenderService>();
-        services.AddHostedService<GameSessionDatabasePersistanceService>();
+        services.AddHostedService<GameSessionDatabasePersistenceService>();
 
         services.Configure<SessionOptions>(configuration.GetSection(nameof(SessionOptions)));
     }

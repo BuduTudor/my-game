@@ -1,5 +1,5 @@
 ﻿using MyGame.Packages.Contracts.Models;
-using MyGame.Packages.Models.Xml;
+using MyGame.Packages.Xml;
 
 namespace MyGame.Packages.Extensions;
 
@@ -7,7 +7,7 @@ internal static class PackageExtensions
 {
     public static QuestionMediaType ToMediaType(this XmlPackageRoundThemeQuestionAtom? atom)
     {
-        return atom?.Type?.ToLower() switch
+        return atom?.Type.ToLower() switch
         {
             "image" => QuestionMediaType.Image,
             "video" => QuestionMediaType.Video,

@@ -17,7 +17,6 @@ public class AddPlayerCommandHandler(
             return Unit.Value;
 
         ++session.MaximumNumberOfPlayers;
-        session.RequiresSave = true;
 
         await gameStateSender.SendPartialUpdateAsync(session.Id, state => new
         {

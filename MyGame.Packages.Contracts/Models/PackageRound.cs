@@ -8,11 +8,11 @@ public class PackageRound
     public Guid Id { get; set; }
 
     [JsonPropertyName("name")]
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; init; } = string.Empty;
 
     [JsonPropertyName("themes")]
-    public List<PackageTheme> Themes { get; set; } = [];
+    public List<PackageTheme> Themes { get; } = [];
 
     [JsonPropertyName("isFinal")]
-    public bool IsFinal { get; set; }
+    public bool IsFinal { get; init; }
 }

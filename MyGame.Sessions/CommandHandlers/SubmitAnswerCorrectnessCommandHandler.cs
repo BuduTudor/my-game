@@ -63,7 +63,6 @@ public class SubmitAnswerCorrectnessCommandHandler(
             session.Timer = new GameSessionTimer(10 + (session.CurrentQuestion?.AnswerParts.Select(x => x.Length).Sum() ?? 0));
         }
 
-        session.RequiresSave = true;
         await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {
             state.Timer,
@@ -81,7 +80,6 @@ public class SubmitAnswerCorrectnessCommandHandler(
         session.Timer = new GameSessionTimer(5 + (session.CurrentQuestion?.AnswerParts.Select(x => x.Length).Sum() ?? 0));
         session.DisplayingCorrectAnswer = true;
         session.WrongAnswers.Clear();
-        session.RequiresSave = true;
 
         await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {
@@ -115,7 +113,6 @@ public class SubmitAnswerCorrectnessCommandHandler(
         }
 
         session.UserAnsweringQuestion = null;
-        session.RequiresSave = true;
 
         await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {

@@ -35,7 +35,6 @@ public class DisconnectUserCommandHandler(
             {
                 session.Showman.IsDisconnected = true;
             }
-            session.RequiresSave = true;
 
             await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
             {

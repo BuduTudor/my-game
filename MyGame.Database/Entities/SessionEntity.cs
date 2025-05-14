@@ -4,7 +4,7 @@ public class SessionEntity
 {
     public Guid Id { get; set; }
     public Guid PackageId { get; set; }
-    public PackageEntity Package { get; set; }
+    public PackageEntity Package { get; set; } = null!;
     public string Name { get; set; } = string.Empty;
     public DateTime CreatedOn { get; set; }
     public DateTime? FinishedOn { get; set; }
@@ -12,7 +12,7 @@ public class SessionEntity
     public int CurrentRound { get; set; }
     public int TotalRounds { get; set; }
     public Guid ShowmanId { get; set; }
-    public UserEntity Showman { get; set; }
+    public UserEntity Showman { get; set; } = new();
     public ICollection<UserEntity> Players { get; set; } = new List<UserEntity>();
-    public SessionStateEntity State { get; set; }
+    public SessionStateEntity State { get; set; } = new();
 }

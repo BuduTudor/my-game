@@ -24,6 +24,16 @@ public class MyGameContext(DbContextOptions<MyGameContext> options) : DbContext(
                 .IsRequired()
                 .HasMaxLength(1024);
 
+            entity.Property(x => x.UploadedPath)
+                .IsRequired()
+                .HasMaxLength(512);
+            
+            entity.Property(x => x.ProcessedPath)
+                .HasMaxLength(512);
+            
+            entity.Property(x => x.ProcessingMessage)
+                .HasMaxLength(256);
+
             entity.HasOne(x => x.User)
                 .WithMany(x => x.Packages)
                 .HasForeignKey(x => x.UserId);
@@ -82,6 +92,9 @@ public class MyGameContext(DbContextOptions<MyGameContext> options) : DbContext(
             entity.Property(x => x.Language)
                 .IsRequired()
                 .HasMaxLength(8);
+
+            entity.Property(x => x.Avatar)
+                .HasMaxLength(512);
         });
 
         modelBuilder.Entity<UserPermissionEntity>(entity =>

@@ -5,19 +5,18 @@ namespace MyGame.Sessions.Contracts.Models;
 public class GameSession
 {
     public Guid Id { get; set; }
-    public string Name { get; set; }
-    public bool RequiresSave { get; set; }
+    public string Name { get; set; } = string.Empty;
     public DateTime CreatedOn { get; set; }
     public DateTime? FinishedOn { get; set; }
     public DateTime? PausedAt { get; set; }
     public DateTime LastSavedOn { get; set; }
     public bool IsStarted { get; set; }
-    public GameSessionRules Rules { get; set; }
-    public GameSessionParticipant Showman { get; set; }
+    public GameSessionRules Rules { get; set; } = new();
+    public GameSessionParticipant Showman { get; set; } = new();
     public int MaximumNumberOfPlayers { get; set; }
-    public List<GameSessionParticipant> Players { get; set; } = new List<GameSessionParticipant>();
-    public List<GameSessionRound> Rounds { get; set; } = new List<GameSessionRound>();
-    public List<Guid> WrongAnswers { get; set; } = new List<Guid>();
+    public List<GameSessionParticipant> Players { get; set; } = [];
+    public List<GameSessionRound> Rounds { get; set; } = [];
+    public List<Guid> WrongAnswers { get; set; } = [];
     public int CurrentRound { get; set; } = 1;
     public GameSessionCurrentQuestion? CurrentQuestion { get; set; }
     public Guid? LastQuestionSelectedBy { get; set; }
@@ -81,7 +80,7 @@ public class GameSession
     {
         var user = Showman.Id == userId ? Showman : Players.FirstOrDefault(x => x.Id == userId);
         return user != null
-            ? new(user.Id, user.NickName)
+            ? new(user.Id, user.Username)
             : null;
     }
 }

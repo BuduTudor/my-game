@@ -6,6 +6,7 @@ public class GameSessionParticipant
     public int CurrentScore { get; set; } = 0;
     public string? Avatar { get; set; }
     public string NickName { get; set; } = string.Empty;
+    public string Username { get; set; } = string.Empty;
     public bool IsDisconnected { get; set; }
     public bool IsReady { get; set; }
     public int? BetPrice { get; set; }

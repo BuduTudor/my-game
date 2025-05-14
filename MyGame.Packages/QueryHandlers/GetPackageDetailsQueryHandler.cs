@@ -18,7 +18,7 @@ public class GetPackageDetailsQueryHandler(MyGameContext myGameContext) : IQuery
             .Include(x => x.User)
             .Where(x => x.Id == query.PackageId)
             .FirstOrDefaultAsync(cancellationToken);
-        if (package == null || package.PackageJson == null) return null;
+        if (package?.PackageJson == null) return null;
 
         var packageDetails = JsonSerializer.Deserialize<Package>(package.PackageJson);
         if (packageDetails == null) return null;
@@ -30,7 +30,7 @@ public class GetPackageDetailsQueryHandler(MyGameContext myGameContext) : IQuery
             Rounds = [..packageDetails.Rounds.Select(x => new PackageRoundDetails
             {
                 Name = x.Name,
-                Themes = [..x.Themes.Select(x => x.Name)]
+                Themes = [..x.Themes.Select(theme => theme.Name)]
             })],
             UploadedOn = package.UploadedOn,
             UploadedBy = package.User.DisplayName,

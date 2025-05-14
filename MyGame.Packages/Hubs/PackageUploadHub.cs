@@ -4,6 +4,4 @@ using Microsoft.AspNetCore.SignalR;
 namespace MyGame.Packages.Hubs;
 
 [Authorize]
-public class PackageUploadHub : Hub
-{
-}
+public class PackageUploadHub : Hub;

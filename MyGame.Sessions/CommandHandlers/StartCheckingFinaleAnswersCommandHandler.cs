@@ -17,7 +17,6 @@ public class StartCheckingFinaleAnswersCommandHandler(
         session.AnsweringFinalRound = false;
         session.Timer = new GameSessionTimer(session.Rules.TimeToAnswerQuestion);
         session.UserAwaitingFinaleDecision = session.GetNextFinaleUser();
-        session.RequiresSave = true;
 
         await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {

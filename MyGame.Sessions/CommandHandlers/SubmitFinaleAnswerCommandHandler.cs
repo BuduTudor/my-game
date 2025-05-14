@@ -25,7 +25,6 @@ public class SubmitFinaleAnswerCommandHandler(
         if (player == null || !string.IsNullOrEmpty(player.FinalRoundAnswer) || player.CurrentScore <= 0) return Unit.Value;
 
         player.FinalRoundAnswer = command.Answer;
-        session.RequiresSave = true;
 
         await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {

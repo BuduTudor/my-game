@@ -8,11 +8,11 @@ public class PackageTheme
     public Guid Id { get; set; }
 
     [JsonPropertyName("name")]
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; init; } = string.Empty;
 
     [JsonPropertyName("comments")]
-    public string? Comments { get; set; }
+    public string? Comments { get; init; }
 
     [JsonPropertyName("questions")]
-    public List<PackageQuestion> Questions { get; set; } = [];
+    public List<PackageQuestion> Questions { get; } = [];
 }

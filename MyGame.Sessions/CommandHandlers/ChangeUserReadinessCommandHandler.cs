@@ -1,5 +1,6 @@
 using Mediator;
 using MyGame.Security.Contracts.Services;
+using MyGame.Security.Services;
 using MyGame.Sessions.Contracts.Commands;
 using MyGame.Sessions.Services;
 
@@ -8,7 +9,8 @@ namespace MyGame.Sessions.CommandHandlers;
 public class ChangeUserReadinessCommandHandler(
     IGameSessionStorage gameSessionStorage,
     IGameStateSender gameStateSender,
-    IUserContext userContext) : ICommandHandler<ChangeUserReadinessCommand>
+    IUserContext userContext,
+    IMediator mediator) : ICommandHandler<ChangeUserReadinessCommand>
 {
     public async ValueTask<Unit> Handle(ChangeUserReadinessCommand command, CancellationToken cancellationToken)
     {
@@ -19,17 +21,20 @@ public class ChangeUserReadinessCommandHandler(
         if (player == null) return Unit.Value;
         
         player.IsReady = !player.IsReady;
-        session.RequiresSave = true;
 
         await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {
             state.Players
         });
 
+        if (session.Players.All(x => x.IsReady))
+        {
+            using (new UserImpersonator(session.GetImpersonatedUser(session.Showman.Id)))
+            {
+                await mediator.Send(new StartGameCommand(session.Id), cancellationToken);
+            }
+        }
+        
         return Unit.Value;
-        // if (session.Players.All(x => x.IsReady))
-        // {
-        //     await coordinator.ExecuteOperationAsync(session.Id, new StartGameOperation(UserId));
-        // }
     }
 }

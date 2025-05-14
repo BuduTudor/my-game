@@ -21,7 +21,6 @@ public class StartGameCommandHandler(
         session.IsStarted = true;
         session.PresentingRound = true;
         session.Timer = new GameSessionTimer(8);
-        session.RequiresSave = true;
 
         await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {

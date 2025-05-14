@@ -25,7 +25,6 @@ public class StartCollectingFinaleAnswersCommandHandler(
         session.UserRemovingTheme = null;
         var extraTime = session.CurrentQuestion.QuestionParts.Select(x => x.Length ?? 0).Sum();
         session.Timer = new GameSessionTimer(session.Rules.TimeToThinkOnFinalQuestion + extraTime);
-        session.RequiresSave = true;
 
         await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {

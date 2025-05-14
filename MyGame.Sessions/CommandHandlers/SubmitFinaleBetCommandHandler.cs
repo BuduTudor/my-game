@@ -25,7 +25,6 @@ public class SubmitFinaleBetCommandHandler(
 
         player.FinalRoundBet = command.BetPrice < 1 ? 1 : command.BetPrice > player.CurrentScore ? player.CurrentScore : command.BetPrice;
         player.BetHidden = true;
-        session.RequiresSave = true;
 
         await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
         {
