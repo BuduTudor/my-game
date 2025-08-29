@@ -1,0 +1,187 @@
+using System.Xml;
+using System.Xml.Serialization;
+using Mediator;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Options;
+using MyGame.Infrastructure.Configuration;
+using MyGame.Packages.Contracts.Messages;
+using MyGame.Packages.Contracts.Models;
+using MyGame.Packages.Contracts.Queries;
+using MyGame.Packages.Extensions;
+using MyGame.Packages.Hubs;
+
+namespace MyGame.Packages.Xml.Version4;
+
+internal class Version4PackageParser(
+    IOptions<StorageOptions> storageOptions,
+    IMediator mediator,
+    IHubContext<PackageUploadHub> packageUploadHub) : IPackageParser
+{
+    public async Task<Package?> ParseAsync(string contentFilePath)
+    {
+        var serializer = new XmlSerializer(typeof(XmlPackage));
+        using var xmlReader = new XmlTextReader(contentFilePath);
+        xmlReader.Namespaces = false;
+        
+        if (serializer.Deserialize(xmlReader) is not XmlPackage xmlPackage)
+        {
+            throw new ArgumentNullException(nameof(xmlPackage));
+        }
+
+        var package = new Package();
+
+        foreach (var xmlRound in xmlPackage.Rounds.Round)
+        {
+            var round = await CreateRound(package.Id, xmlRound);
+            package.Rounds.Add(round);
+        }
+
+        return package;
+    }
+    
+    private async Task<PackageRound> CreateRound(Guid packageId, XmlPackageRound xmlRound)
+    {
+        await SendUploadProgress(packageId, "Portal.ProcessingRound", new { name = xmlRound.Name });
+
+        var round = new PackageRound
+        {
+            Id = Guid.NewGuid(),
+            Name = xmlRound.Name,
+            IsFinal = string.Equals(xmlRound.Type, "final", StringComparison.InvariantCultureIgnoreCase)
+        };
+
+        foreach (var xmlTheme in xmlRound.Themes.Theme)
+        {
+            var theme = await CreateTheme(packageId, xmlTheme);
+            round.Themes.Add(theme);
+        }
+
+        return round;
+    }
+
+    private async Task<PackageTheme> CreateTheme(Guid packageId, XmlPackageRoundTheme xmlTheme)
+    {
+        await SendUploadProgress(packageId, "Portal.ProcessingTheme", new { name = xmlTheme.Name });
+
+        var theme = new PackageTheme
+        {
+            Id = Guid.NewGuid(),
+            Name = xmlTheme.Name,
+            Comments = xmlTheme.Info.Comments
+        };
+
+        foreach (var xmlQuestion in xmlTheme.Questions.Question)
+        {
+            var question = await CreateQuestion(packageId, xmlQuestion);
+            theme.Questions.Add(question);
+        }
+
+        return theme;
+    }
+
+    private async Task<PackageQuestion> CreateQuestion(Guid packageId, XmlPackageRoundThemeQuestion xmlQuestion)
+    {
+        var question = new PackageQuestion
+        {
+            Id = Guid.NewGuid(),
+            Answer = string.Join(", ", xmlQuestion.Right.Answer.Select(x => x.Trim())),
+            Price = int.TryParse(xmlQuestion.Type.Param.FirstOrDefault(x => x.Name == "cost")?.Value, out var priceOverride)
+                ? priceOverride
+                : xmlQuestion.Price,
+            DisplayPrice = xmlQuestion.Price,
+            IsAuction = xmlQuestion.Type.Name.ToLower() == "auction",
+            IsSponsored = xmlQuestion.Type.Name.ToLower() == "sponsored",
+            IsSecretQuestion = string.Equals(xmlQuestion.Type.Name, "cat", StringComparison.InvariantCultureIgnoreCase) ||
+                string.Equals(xmlQuestion.Type.Name, "bagcat", StringComparison.InvariantCultureIgnoreCase),
+            SecretQuestionTheme = xmlQuestion.Type.Param.FirstOrDefault(x => x.Name == "theme")?.Value,
+            Comments = xmlQuestion.Info.Comments
+        };
+
+        await AddQuestionParts(packageId, question, xmlQuestion);
+
+        return question;
+    }
+
+    private async Task AddQuestionParts(Guid packageId, PackageQuestion question, XmlPackageRoundThemeQuestion xmlQuestion)
+    {
+        var hasMarker = false;
+
+        foreach (var atom in xmlQuestion.Scenario.Atom)
+        {
+            var mediaType = atom.ToMediaType();
+            if (mediaType == QuestionMediaType.Marker)
+            {
+                hasMarker = true;
+                continue;
+            }
+
+            if (mediaType == QuestionMediaType.Say)
+            {
+                question.Comments = atom.Text;
+                continue;
+            }
+
+            var (content, length) = await LoadContent(atom, packageId);
+            var part = new PackageQuestionPart
+            {
+                Content = content,
+                Duration = length,
+                MediaType = mediaType
+            };
+
+            if (hasMarker)
+            {
+                question.AnswerParts.Add(part);
+            }
+            else
+            {
+                question.QuestionParts.Add(part);
+            }
+        }
+    }
+
+    private async Task<(string?, int?)> LoadContent(XmlPackageRoundThemeQuestionAtom? atom, Guid packageId)
+    {
+        if (atom == null) return (null, null);
+
+        var mediaType = atom.ToMediaType();
+        var folder = mediaType.ToFolder();
+
+        if (mediaType == QuestionMediaType.Marker || mediaType == QuestionMediaType.Say)
+        {
+            return (null, null);
+        }
+
+        if (mediaType == QuestionMediaType.Text)
+        {
+            return (atom.Text, null);
+        }
+
+        if (mediaType == QuestionMediaType.Image)
+        {
+            var path = Path.Combine(storageOptions.Value.Path, packageId.ToString(), folder, atom.Text);
+            if (!File.Exists(path)) return (null, null);
+
+            return ($"package/assets/{packageId}/{folder}/{atom.Text}", 3);
+        }
+
+        var mediaPath = Path.Combine(storageOptions.Value.Path, packageId.ToString(), folder, atom.Text);
+        if (!File.Exists(mediaPath)) return (null, null);
+
+        await SendUploadProgress(packageId, "Portal.DurationLookup", new { mediaType = mediaType.ToString() });
+
+        var duration = await mediator.Send(new GetFileDurationQuery(mediaPath)) ?? 20;
+
+        return ($"package/assets/{packageId}/{folder}/{atom.Text}", duration);
+    }
+
+    private async Task SendUploadProgress(Guid packageId, string message, object parameters)
+    {
+        await packageUploadHub.Clients.All.SendAsync("ProgressUpdate", new UploadProgressMessage
+        {
+            PackageId = packageId,
+            Message = message,
+            Parameters = parameters
+        });
+    }
+}

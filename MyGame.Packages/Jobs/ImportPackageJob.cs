@@ -19,6 +19,7 @@ using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Serialization;
 using MyGame.Packages.Xml;
+using MyGame.Packages.Xml.Version4;
 
 namespace MyGame.Packages.Jobs;
 
@@ -26,11 +27,11 @@ public partial class ImportPackageJob(
     ILogger<ImportPackageJob> logger,
     MyGameContext myGameContext,
     IHubContext<PackageUploadHub> packageUploadHub,
-    IOptions<StorageOptions> storageOptions) : IJob
+    IOptions<StorageOptions> storageOptions,
+    IPackageParserFactory packageParserFactory) : IJob
 {
     private const string ContentFileName = "content.xml";
     private static readonly Regex FolderRegex = CreateFolderRegex();
-    private static readonly Regex DurationRegex = CreateDurationRegex();
 
     public async Task Execute(IJobExecutionContext context)
     {
@@ -44,17 +45,33 @@ public partial class ImportPackageJob(
             package.ProcessingStatus = Database.Models.PackageProcessingStatus.InProgress;
             await myGameContext.SaveChangesAsync();
 
-            var serializer = new XmlSerializer(typeof(XmlPackage));
-            using var xmlReader = new XmlTextReader(UnzipPackageContents(package));
-            xmlReader.Namespaces = false;
-
-            if (serializer.Deserialize(xmlReader) is not XmlPackage xmlPackage)
+            var contentFilePath = UnzipPackageContents(package);
+            var packageParser = packageParserFactory.Create(contentFilePath);
+            if (packageParser == null)
             {
-                throw new ArgumentNullException(nameof(xmlPackage));
+                package.ProcessingMessage = "No package parser found";
+                package.ProcessedOn = DateTime.UtcNow;
+                package.ProcessingStatus = Database.Models.PackageProcessingStatus.Failed;
+                await myGameContext.SaveChangesAsync();
+                await SendUploadProgress(packageId, "Failed", new object());
+                return;
             }
 
-            package.PackageJson = JsonSerializer.Serialize(await GetPackage(package.Id, package.Name, xmlPackage));
+            var parsedPackage = await packageParser.ParseAsync(contentFilePath);
+            if (parsedPackage == null)
+            {
+                package.ProcessingMessage = "Could not parse package";
+                package.ProcessedOn = DateTime.UtcNow;
+                package.ProcessingStatus = Database.Models.PackageProcessingStatus.Failed;
+                await myGameContext.SaveChangesAsync();
+                await SendUploadProgress(packageId, "Failed", new object());
+                return;
+            }
 
+            parsedPackage.Id = packageId;
+            parsedPackage.Name = package.Name;
+            
+            package.PackageJson = JsonSerializer.Serialize(parsedPackage);
             package.ProcessedOn = DateTime.UtcNow;
             package.ProcessingStatus = Database.Models.PackageProcessingStatus.Completed;
             await myGameContext.SaveChangesAsync();
@@ -117,183 +134,6 @@ public partial class ImportPackageJob(
         return contentXmlPath;
     }
 
-    private async Task<Package> GetPackage(Guid packageId, string packageName, XmlPackage xmlPackage)
-    {
-        var package = new Package
-        {
-            Id = packageId,
-            Name = packageName,
-        };
-
-        foreach (var xmlRound in xmlPackage.Rounds.Round)
-        {
-            var round = await CreateRound(package.Id, xmlRound);
-            package.Rounds.Add(round);
-        }
-
-        return package;
-    }
-
-    private async Task<PackageRound> CreateRound(Guid packageId, XmlPackageRound xmlRound)
-    {
-        await SendUploadProgress(packageId, "Portal.ProcessingRound", new { name = xmlRound.Name });
-
-        var round = new PackageRound
-        {
-            Id = Guid.NewGuid(),
-            Name = xmlRound.Name,
-            IsFinal = string.Equals(xmlRound.Type, "final", StringComparison.InvariantCultureIgnoreCase)
-        };
-
-        foreach (var xmlTheme in xmlRound.Themes.Theme)
-        {
-            var theme = await CreateTheme(packageId, xmlTheme);
-            round.Themes.Add(theme);
-        }
-
-        return round;
-    }
-
-    private async Task<PackageTheme> CreateTheme(Guid packageId, XmlPackageRoundTheme xmlTheme)
-    {
-        await SendUploadProgress(packageId, "Portal.ProcessingTheme", new { name = xmlTheme.Name });
-
-        var theme = new PackageTheme
-        {
-            Id = Guid.NewGuid(),
-            Name = xmlTheme.Name,
-            Comments = xmlTheme.Info.Comments
-        };
-
-        foreach (var xmlQuestion in xmlTheme.Questions.Question)
-        {
-            var question = await CreateQuestion(packageId, xmlQuestion);
-            theme.Questions.Add(question);
-        }
-
-        return theme;
-    }
-
-    private async Task<PackageQuestion> CreateQuestion(Guid packageId, XmlPackageRoundThemeQuestion xmlQuestion)
-    {
-        var question = new PackageQuestion
-        {
-            Id = Guid.NewGuid(),
-            Answer = string.Join(", ", xmlQuestion.Right.Answer.Select(x => x.Trim())),
-            Price = int.TryParse(xmlQuestion.Type.Param.FirstOrDefault(x => x.Name == "cost")?.Value, out var priceOverride)
-                ? priceOverride
-                : xmlQuestion.Price,
-            DisplayPrice = xmlQuestion.Price,
-            IsAuction = xmlQuestion.Type.Name.ToLower() == "auction",
-            IsSponsored = xmlQuestion.Type.Name.ToLower() == "sponsored",
-            IsSecretQuestion = string.Equals(xmlQuestion.Type.Name, "cat", StringComparison.InvariantCultureIgnoreCase) ||
-                string.Equals(xmlQuestion.Type.Name, "bagcat", StringComparison.InvariantCultureIgnoreCase),
-            SecretQuestionTheme = xmlQuestion.Type.Param.FirstOrDefault(x => x.Name == "theme")?.Value,
-            Comments = xmlQuestion.Info.Comments
-        };
-
-        await AddQuestionParts(packageId, question, xmlQuestion);
-
-        return question;
-    }
-
-    private async Task AddQuestionParts(Guid packageId, PackageQuestion question, XmlPackageRoundThemeQuestion xmlQuestion)
-    {
-        var hasMarker = false;
-
-        foreach (var atom in xmlQuestion.Scenario.Atom)
-        {
-            var mediaType = atom.ToMediaType();
-            if (mediaType == QuestionMediaType.Marker)
-            {
-                hasMarker = true;
-                continue;
-            }
-
-            if (mediaType == QuestionMediaType.Say)
-            {
-                question.Comments = atom.Text;
-                continue;
-            }
-
-            var (content, length) = await LoadContent(atom, packageId);
-            var part = new PackageQuestionPart
-            {
-                Content = content,
-                Duration = length,
-                MediaType = mediaType
-            };
-
-            if (hasMarker)
-            {
-                question.AnswerParts.Add(part);
-            }
-            else
-            {
-                question.QuestionParts.Add(part);
-            }
-        }
-    }
-
-    private async Task<(string?, int?)> LoadContent(XmlPackageRoundThemeQuestionAtom? atom, Guid packageId)
-    {
-        if (atom == null) return (null, null);
-
-        var mediaType = atom.ToMediaType();
-        var folder = mediaType.ToFolder();
-
-        if (mediaType == QuestionMediaType.Marker || mediaType == QuestionMediaType.Say)
-        {
-            return (null, null);
-        }
-
-        if (mediaType == QuestionMediaType.Text)
-        {
-            return (atom.Text, null);
-        }
-
-        if (mediaType == QuestionMediaType.Image)
-        {
-            var path = Path.Combine(storageOptions.Value.Path, packageId.ToString(), folder, atom.Text);
-            if (!File.Exists(path)) return (null, null);
-
-            return ($"package/assets/{packageId}/{folder}/{atom.Text}", 3);
-        }
-
-        var mediaPath = Path.Combine(storageOptions.Value.Path, packageId.ToString(), folder, atom.Text);
-        if (!File.Exists(mediaPath)) return (null, null);
-
-        await SendUploadProgress(packageId, "Portal.DurationLookup", new { mediaType = mediaType.ToString() });
-
-        var duration = GetDuration(mediaPath) ?? 20;
-
-        return ($"package/assets/{packageId}/{folder}/{atom.Text}", duration);
-    }
-
-    private int? GetDuration(string path)
-    {
-        try
-        {
-            using var process = new Process();
-
-            process.StartInfo = new ProcessStartInfo(storageOptions.Value.FfProbePath, $"-i {path} -show_format")
-            {
-                UseShellExecute = false,
-                RedirectStandardOutput = true
-            };
-            process.Start();
-            process.WaitForExit();
-            var output = process.StandardOutput.ReadToEnd();
-            var durationMatch = DurationRegex.Matches(output).Single();
-            return (int)Math.Ceiling(double.Parse(durationMatch.Groups[1].Value, CultureInfo.InvariantCulture));
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Could not get duration for {Path}", storageOptions.Value.FfProbePath);
-            return null;
-        }
-    }
-
     private async Task SendUploadProgress(Guid packageId, string message, object parameters)
     {
         await packageUploadHub.Clients.All.SendAsync("ProgressUpdate", new UploadProgressMessage
@@ -307,6 +147,4 @@ public partial class ImportPackageJob(
     [GeneratedRegex("(Images|Video|Audio)/(.*)")]
     private static partial Regex CreateFolderRegex();
 
-    [GeneratedRegex("duration=([0-9|\\.]+)")]
-    private static partial Regex CreateDurationRegex();
 }

@@ -1,5 +1,6 @@
 ﻿using MyGame.Packages.Contracts.Models;
 using MyGame.Packages.Xml;
+using MyGame.Packages.Xml.Version4;
 
 namespace MyGame.Packages.Extensions;
 

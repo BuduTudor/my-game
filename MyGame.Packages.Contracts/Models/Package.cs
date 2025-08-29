@@ -5,10 +5,10 @@ namespace MyGame.Packages.Contracts.Models;
 public class Package
 {
     [JsonPropertyName("id")]
-    public Guid Id { get; init; }
+    public Guid Id { get; set; }
 
     [JsonPropertyName("name")]
-    public string Name { get; init; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
 
     [JsonPropertyName("rounds")]
     public List<PackageRound> Rounds { get; init; } = [];
