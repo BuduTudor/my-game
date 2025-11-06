@@ -49,7 +49,12 @@ internal class GameLogicBackgroundService(
 
         while (!cancellationToken.IsCancellationRequested)
         {
-            var sessions = gameSessionStorage.GetWorkerSessions(workerId);
+            var sessions = gameSessionStorage.GetWorkerSessions(workerId).ToArray();
+            if (sessions.Length == 0)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
+                continue;
+            }
 
             foreach (var session in sessions)
             {
