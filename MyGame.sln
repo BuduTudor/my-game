@@ -37,6 +37,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyGame.Sessions.Contracts",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyGame.Sessions", "MyGame.Sessions\MyGame.Sessions.csproj", "{14031423-22DB-4881-8FB1-60F5BA7AF4EF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyGame.Packages.Tests", "MyGame.Packages.Tests\MyGame.Packages.Tests.csproj", "{30BEE64B-4938-4A1E-9827-E9AF41F84749}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -79,6 +81,10 @@ Global
 		{14031423-22DB-4881-8FB1-60F5BA7AF4EF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{14031423-22DB-4881-8FB1-60F5BA7AF4EF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{14031423-22DB-4881-8FB1-60F5BA7AF4EF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{30BEE64B-4938-4A1E-9827-E9AF41F84749}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{30BEE64B-4938-4A1E-9827-E9AF41F84749}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{30BEE64B-4938-4A1E-9827-E9AF41F84749}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{30BEE64B-4938-4A1E-9827-E9AF41F84749}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -91,6 +97,7 @@ Global
 		{9539C072-F9AF-411D-82C8-84E6745060C3} = {ED21E78D-A711-441C-9651-47BE03001A36}
 		{56E60486-09E7-40B9-90BD-BA5C1DBEB657} = {D55F8ABF-7312-4BF9-9FFC-5F70BF84140D}
 		{14031423-22DB-4881-8FB1-60F5BA7AF4EF} = {D55F8ABF-7312-4BF9-9FFC-5F70BF84140D}
+		{30BEE64B-4938-4A1E-9827-E9AF41F84749} = {ED21E78D-A711-441C-9651-47BE03001A36}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {241B45D0-D63D-4004-A6D2-2B45328C3018}
