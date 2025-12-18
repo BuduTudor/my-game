@@ -5,35 +5,44 @@ namespace MyGame.Packages.Contracts.Models;
 public class PackageQuestion
 {
     [JsonPropertyName("id")]
-    public Guid Id { get; set; }
+    public Guid Id { get; set; } = Guid.NewGuid();
 
-    [JsonPropertyName("answer")]
-    public string Answer { get; init; } = string.Empty;
+    [JsonPropertyName("questionType")]
+    public QuestionType QuestionType { get; set; }
+    
+    [JsonPropertyName("answerType")]
+    public AnswerType AnswerType { get; set; } = AnswerType.Text;
+    
+    [JsonPropertyName("answerDeviation")]
+    public int? AnswerDeviation { get; set; }
 
-    [JsonPropertyName("price")]
-    public int Price { get; init; }
+    [JsonPropertyName("selectionType")]
+    public QuestionSelectionMode SelectionMode { get; set; } = QuestionSelectionMode.ExceptCurrent;
+    
+    [JsonPropertyName("answerOptions")]
+    public ICollection<AnswerOption> AnswerOptions { get; set; } = [];
 
     [JsonPropertyName("displayPrice")]
     public int DisplayPrice { get; init; }
-
-    [JsonPropertyName("isAuction")]
-    public bool IsAuction { get; init; }
-
-    [JsonPropertyName("isSponsored")]
-    public bool IsSponsored { get; init; }
-
-    [JsonPropertyName("isSecretQuestion")]
-    public bool IsSecretQuestion { get; init; }
-
-    [JsonPropertyName("secretQuestionTheme")]
-    public string? SecretQuestionTheme { get; init; }
-
+    
+    [JsonPropertyName("priceNumberSetCalculation")]
+    public QuestionPriceNumberSet? PriceNumberSet { get; init; }
+    
+    [JsonPropertyName("theme")]
+    public string? Theme { get; init; }
+    
     [JsonPropertyName("comments")]
     public string? Comments { get; set; }
-
+    
     [JsonPropertyName("questionParts")]
-    public List<PackageQuestionPart> QuestionParts { get; } = [];
-
+    public List<QuestionItem> QuestionItems { get; set; } = [];
+    
     [JsonPropertyName("answerParts")]
-    public List<PackageQuestionPart> AnswerParts { get; } = [];
+    public List<QuestionItem> AnswerItems { get; set; } = [];
+
+    [JsonPropertyName("rightAnswerSource")]
+    public RightAnswerSource RightAnswerSource { get; set; } = RightAnswerSource.RightAnswerValue;
+    
+    [JsonPropertyName("rightAnswer")]
+    public string? RightAnswer { get; set; }
 }

@@ -16,5 +16,5 @@ public class XmlParam
     [XmlElement(ElementName = "param")] public List<XmlParam> Params { get; set; } = [];
 
     [XmlElement(ElementName = "numberSet")]
-    public XmlNumberSet NumberSet { get; set; } = new();
+    public XmlNumberSet? NumberSet { get; set; }
 }

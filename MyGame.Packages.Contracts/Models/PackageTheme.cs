@@ -5,7 +5,7 @@ namespace MyGame.Packages.Contracts.Models;
 public class PackageTheme
 {
     [JsonPropertyName("id")]
-    public Guid Id { get; set; }
+    public Guid Id { get; set; } = Guid.NewGuid();
 
     [JsonPropertyName("name")]
     public string Name { get; init; } = string.Empty;

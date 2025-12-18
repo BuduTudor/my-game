@@ -1,10 +1,10 @@
 ﻿using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MyGame.Database.Models;
 using MyGame.Packages.Contracts.Commands;
 using MyGame.Packages.Contracts.Queries;
 using MyGame.Packages.Contracts.Responses;
+using MyGame.Security.Contracts.Models;
 
 namespace MyGame.Api.Controllers;
 

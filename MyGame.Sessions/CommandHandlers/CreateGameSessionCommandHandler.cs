@@ -97,24 +97,24 @@ public class CreateGameSessionCommandHandler(
         var result = new GameSessionQuestion
         {
             Id = Guid.NewGuid(),
-            Answer = question.Answer,
-            Price = question.Price,
+            Answer = question.RightAnswer,
+            Price = question.DisplayPrice,
             DisplayPrice = question.DisplayPrice,
-            IsAuction = question.IsAuction,
-            IsSponsored = question.IsSponsored,
-            IsSecretQuestion = question.IsSecretQuestion,
-            SecretQuestionTheme = question.SecretQuestionTheme,
+            IsAuction = question.QuestionType is QuestionType.WithStake,
+            IsSponsored = question.QuestionType is QuestionType.NoRisk,
+            IsSecretQuestion = question.QuestionType is QuestionType.WithSecret or QuestionType.WithSecretAndCostAnnouncedBeforeGiving or QuestionType.WithSecretWithoutQuestion,
+            SecretQuestionTheme = question.Theme,
             IsComplete = false,
             Comments = question.Comments,
-            AnswerParts = question.AnswerParts.Select(x => new GameSessionMediaPart
+            AnswerParts = question.AnswerItems.Select(x => new GameSessionMediaPart
             {
-                Content = x.Content,
+                Content = x.Value,
                 Length = x.Duration,
                 MediaType = x.MediaType
             }).ToList(),
-            QuestionParts = question.QuestionParts.Select(x => new GameSessionMediaPart
+            QuestionParts = question.QuestionItems.Select(x => new GameSessionMediaPart
             {
-                Content = x.Content,
+                Content = x.Value,
                 Length = x.Duration,
                 MediaType = x.MediaType
             }).ToList()

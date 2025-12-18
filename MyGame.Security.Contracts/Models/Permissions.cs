@@ -1,4 +1,4 @@
-﻿namespace MyGame.Database.Models;
+﻿namespace MyGame.Security.Contracts.Models;
 
 public static class Permissions
 {

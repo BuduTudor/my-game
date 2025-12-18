@@ -84,16 +84,19 @@ internal class Version4PackageParser(
         var question = new PackageQuestion
         {
             Id = Guid.NewGuid(),
-            Answer = string.Join(", ", xmlQuestion.Right.Answer.Select(x => x.Trim())),
-            Price = int.TryParse(xmlQuestion.Type.Param.FirstOrDefault(x => x.Name == "cost")?.Value, out var priceOverride)
-                ? priceOverride
-                : xmlQuestion.Price,
+            RightAnswer = string.Join(", ", xmlQuestion.Right.Answer.Select(x => x.Trim())),
+            PriceNumberSet = int.TryParse(xmlQuestion.Type.Param.FirstOrDefault(x => x.Name == "cost")?.Value, out var priceOverride)
+                ? new QuestionPriceNumberSet { Minimum = priceOverride, Maximum = priceOverride, Step = 0 }
+                : null,
             DisplayPrice = xmlQuestion.Price,
-            IsAuction = xmlQuestion.Type.Name.ToLower() == "auction",
-            IsSponsored = xmlQuestion.Type.Name.ToLower() == "sponsored",
-            IsSecretQuestion = string.Equals(xmlQuestion.Type.Name, "cat", StringComparison.InvariantCultureIgnoreCase) ||
-                string.Equals(xmlQuestion.Type.Name, "bagcat", StringComparison.InvariantCultureIgnoreCase),
-            SecretQuestionTheme = xmlQuestion.Type.Param.FirstOrDefault(x => x.Name == "theme")?.Value,
+            QuestionType = xmlQuestion.Type.Name.ToLower() switch
+            {
+                "auction" => QuestionType.WithStake,
+                "sponsored" => QuestionType.NoRisk,
+                "cat" or "bagcat" => QuestionType.WithSecret,
+                _ => QuestionType.Standard
+            },
+            Theme = xmlQuestion.Type.Param.FirstOrDefault(x => x.Name == "theme")?.Value,
             Comments = xmlQuestion.Info.Comments
         };
 
@@ -122,20 +125,26 @@ internal class Version4PackageParser(
             }
 
             var (content, length) = await LoadContent(atom, packageId);
-            var part = new PackageQuestionPart
+            var item = new QuestionItem
             {
-                Content = content,
+                Value = content,
                 Duration = length,
-                MediaType = mediaType
+                MediaType = mediaType switch
+                {
+                    QuestionMediaType.Image => MediaType.Image,
+                    QuestionMediaType.Video => MediaType.Video,
+                    QuestionMediaType.Audio => MediaType.Audio,
+                    _ => MediaType.Text
+                }
             };
 
             if (hasMarker)
             {
-                question.AnswerParts.Add(part);
+                question.AnswerItems.Add(item);
             }
             else
             {
-                question.QuestionParts.Add(part);
+                question.QuestionItems.Add(item);
             }
         }
     }
@@ -147,7 +156,7 @@ internal class Version4PackageParser(
         var mediaType = atom.ToMediaType();
         var folder = mediaType.ToFolder();
 
-        if (mediaType == QuestionMediaType.Marker || mediaType == QuestionMediaType.Say)
+        if (mediaType is QuestionMediaType.Marker or QuestionMediaType.Say)
         {
             return (null, null);
         }

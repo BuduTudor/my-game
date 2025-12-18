@@ -1,0 +1,373 @@
+<package xmlns="https://github.com/VladimirKhil/SI/blob/master/assets/siq_5.xsd" name="TestPackage" version="5" id="d5b71cc1-f550-42f7-b1dd-b3b1d6cdf2c5" date="17.12.2025" difficulty="5" language="en-US">
+    <info>
+        <authors>
+            <author>Test</author>
+        </authors>
+    </info>
+    <rounds>
+        <round name="1">
+            <themes>
+                <theme name="Standard Questions">
+                    <questions>
+                        <question price="100">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>How much is 1km in meters?</item>
+                                </param>
+                            </params>
+                            <right>
+                                <answer>1000 meters</answer>
+                            </right>
+                        </question>
+                        <question price="200">
+                            <params>
+                                <param name="question" type="content">
+                                    <item placement="replic">How much is 1km in meters? (oral question)</item>
+                                </param>
+                            </params>
+                            <right>
+                                <answer>1000 meters</answer>
+                            </right>
+                        </question>
+                        <question price="300">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>Whose cat is this?</item>
+                                    <item type="image" isRef="True">20251105_003728.jpg</item>
+                                </param>
+                            </params>
+                            <right>
+                                <answer>Nikita's</answer>
+                            </right>
+                        </question>
+                        <question price="400">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>What is this audio clip?</item>
+                                    <item type="audio" isRef="True" placement="background">sample-3s.mp3</item>
+                                </param>
+                            </params>
+                            <right>
+                                <answer>Test clip</answer>
+                            </right>
+                        </question>
+                        <question price="500">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>What is this video?</item>
+                                    <item type="video" isRef="True">sample-5.mp4</item>
+                                </param>
+                            </params>
+                            <right>
+                                <answer>Test video</answer>
+                            </right>
+                        </question>
+                        <question price="600">
+                            <params>
+                                <param name="question" type="content">
+                                    <item type="html" isRef="True">Test.html</item>
+                                </param>
+                            </params>
+                            <right>
+                                <answer>Nothing</answer>
+                            </right>
+                        </question>
+                    </questions>
+                </theme>
+                <theme name="Secret Questions">
+                    <questions>
+                        <question price="100" type="secret">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>How many days are in a normal year?</item>
+                                </param>
+                                <param name="selectionMode">exceptCurrent</param>
+                                <param name="price" type="numberSet">
+                                    <numberSet minimum="1000" maximum="1000" step="0"/>
+                                </param>
+                                <param name="theme"/>
+                            </params>
+                            <right>
+                                <answer>365</answer>
+                            </right>
+                        </question>
+                        <question price="200" type="secret">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>How many days are in a normal February?</item>
+                                </param>
+                                <param name="selectionMode">any</param>
+                                <param name="price" type="numberSet">
+                                    <numberSet minimum="0" maximum="0" step="0"/>
+                                </param>
+                                <param name="theme"/>
+                            </params>
+                            <right>
+                                <answer>28</answer>
+                            </right>
+                        </question>
+                        <question price="300" type="secret">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>Is Earth the third planet is the solar system?</item>
+                                </param>
+                                <param name="selectionMode">exceptCurrent</param>
+                                <param name="price" type="numberSet">
+                                    <numberSet minimum="400" maximum="5000" step="0"/>
+                                </param>
+                                <param name="theme"/>
+                            </params>
+                            <right>
+                                <answer>Yes</answer>
+                            </right>
+                        </question>
+                        <question price="400" type="secret">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>Is cheese good?</item>
+                                </param>
+                                <param name="selectionMode">exceptCurrent</param>
+                                <param name="price" type="numberSet">
+                                    <numberSet minimum="100" maximum="500" step="100"/>
+                                </param>
+                                <param name="theme"/>
+                            </params>
+                            <right>
+                                <answer>Of course</answer>
+                            </right>
+                        </question>
+                        <question price="500" type="secretPublicPrice">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>Has the cost been announced?</item>
+                                </param>
+                                <param name="selectionMode">exceptCurrent</param>
+                                <param name="price" type="numberSet">
+                                    <numberSet minimum="900" maximum="900" step="0"/>
+                                </param>
+                                <param name="theme"/>
+                            </params>
+                            <right>
+                                <answer>Maybe</answer>
+                            </right>
+                        </question>
+                        <question price="600" type="secret">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>Is there such a thing as too many oleds?</item>
+                                </param>
+                                <param name="selectionMode">exceptCurrent</param>
+                                <param name="price" type="numberSet">
+                                    <numberSet minimum="1000" maximum="1000" step="0"/>
+                                </param>
+                                <param name="theme"/>
+                            </params>
+                            <right>
+                                <answer>No</answer>
+                            </right>
+                        </question>
+                        <question price="700" type="secretNoQuestion">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>How can there be a secret without a question?</item>
+                                </param>
+                                <param name="selectionMode">exceptCurrent</param>
+                                <param name="price" type="numberSet">
+                                    <numberSet minimum="500" maximum="500" step="0"/>
+                                </param>
+                            </params>
+                            <right>
+                                <answer>We'll find out</answer>
+                            </right>
+                        </question>
+                    </questions>
+                </theme>
+                <theme name="Other special questions">
+                    <questions>
+                        <question price="100" type="simple">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>How does a question with a button work?</item>
+                                </param>
+                            </params>
+                            <right>
+                                <answer>I guess you click something?</answer>
+                            </right>
+                        </question>
+                        <question price="200" type="stake">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>Is the earth flat?</item>
+                                </param>
+                            </params>
+                            <right>
+                                <answer>No</answer>
+                            </right>
+                        </question>
+                        <question price="300" type="noRisk">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>Are you happy?</item>
+                                </param>
+                            </params>
+                            <right>
+                                <answer>Any answer is correct</answer>
+                            </right>
+                        </question>
+                        <question price="400" type="forAll">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>What type of animal are the skavens based on?</item>
+                                </param>
+                            </params>
+                            <right>
+                                <answer>Rats</answer>
+                            </right>
+                        </question>
+                        <question price="500" type="stakeAll">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>WAAAAAAAAGH?</item>
+                                </param>
+                            </params>
+                            <right>
+                                <answer>Yes</answer>
+                            </right>
+                        </question>
+                        <question price="600" type="?">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>Other type of question?</item>
+                                </param>
+                            </params>
+                            <right>
+                                <answer>Any answer is correct</answer>
+                            </right>
+                        </question>
+                    </questions>
+                </theme>
+                <theme name="Different answer types">
+                    <questions>
+                        <question price="100">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>How many times has Lenny played Witcher 3?</item>
+                                </param>
+                                <param name="answerType">number</param>
+                                <param name="answerDeviation">5</param>
+                            </params>
+                            <right>
+                                <answer>30</answer>
+                            </right>
+                        </question>
+                        <question price="200">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>What is the year in which Denis was born?</item>
+                                </param>
+                                <param name="answerType">select</param>
+                                <param name="answerOptions" type="group">
+                                    <param name="A" type="content">
+                                        <item>5000BC</item>
+                                    </param>
+                                    <param name="B" type="content">
+                                        <item>69BC</item>
+                                    </param>
+                                    <param name="C" type="content">
+                                        <item>0</item>
+                                    </param>
+                                    <param name="D" type="content">
+                                        <item>1991</item>
+                                    </param>
+                                </param>
+                            </params>
+                            <right>
+                                <answer>B</answer>
+                            </right>
+                        </question>
+                        <question price="300">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>Name at least 3 porsches</item>
+                                </param>
+                                <param name="answer" type="content">
+                                    <item>911, Cayenne, Cayman</item>
+                                    <item type="image" isRef="True">2025-porsche-911-gts-coupe-410761234.jpg</item>
+                                    <item type="image" isRef="True">
+                                        porsche-cayenne-turbo-gt-front-3_4-angle-1999464161.jpg
+                                    </item>
+                                    <item type="image" isRef="True">
+                                        2023-porsche-718-cayman-front-angle-view-carbuzz-501664-1600-4205718402.jpg
+                                    </item>
+                                </param>
+                            </params>
+                            <right>
+                                <answer/>
+                            </right>
+                        </question>
+                        <question price="400" type="forAll">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>How many wheels does a car have?</item>
+                                </param>
+                                <param name="answer" type="content">
+                                    <item/>
+                                </param>
+                                <param name="answerType">select</param>
+                                <param name="answerOptions" type="group">
+                                    <param name="A" type="content">
+                                        <item>1</item>
+                                    </param>
+                                    <param name="B" type="content">
+                                        <item>2</item>
+                                    </param>
+                                    <param name="C" type="content">
+                                        <item>3</item>
+                                    </param>
+                                    <param name="D" type="content">
+                                        <item>4</item>
+                                    </param>
+                                </param>
+                            </params>
+                            <right>
+                                <answer>D</answer>
+                            </right>
+                        </question>
+                    </questions>
+                </theme>
+            </themes>
+        </round>
+        <round name="FINAL" type="final">
+            <themes>
+                <theme name="Cars">
+                    <questions>
+                        <question price="0">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>What car does Snek drive?</item>
+                                </param>
+                            </params>
+                            <right>
+                                <answer>VW Polo</answer>
+                            </right>
+                        </question>
+                    </questions>
+                </theme>
+                <theme name="Geoguesser">
+                    <questions>
+                        <question price="0">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>What is the capital of Great Britain?</item>
+                                </param>
+                            </params>
+                            <right>
+                                <answer>London</answer>
+                            </right>
+                        </question>
+                    </questions>
+                </theme>
+            </themes>
+        </round>
+    </rounds>
+</package>

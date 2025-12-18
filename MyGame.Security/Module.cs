@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
-using MyGame.Database.Models;
 using MyGame.Infrastructure;
 using MyGame.Security.Contracts.Commands;
 using MyGame.Security.Contracts.Configuration;
@@ -13,6 +12,7 @@ using MyGame.Security.Requirements;
 using MyGame.Security.Services;
 using MyGame.Security.Validation;
 using System.Text;
+using MyGame.Security.Contracts.Models;
 
 namespace MyGame.Security;
 

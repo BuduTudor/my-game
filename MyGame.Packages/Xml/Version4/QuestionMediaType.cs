@@ -1,4 +1,4 @@
-﻿namespace MyGame.Packages.Contracts.Models;
+﻿namespace MyGame.Packages.Xml.Version4;
 
 public enum QuestionMediaType
 {

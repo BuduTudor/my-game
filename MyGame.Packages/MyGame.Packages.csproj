@@ -19,4 +19,8 @@
     <ProjectReference Include="..\MyGame.Security.Contracts\MyGame.Security.Contracts.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="MyGame.Packages.Tests" />
+  </ItemGroup>
+
 </Project>

@@ -1,7 +1,7 @@
 ﻿using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MyGame.Database.Models;
+using MyGame.Security.Contracts.Models;
 using MyGame.Sessions.Contracts.Commands;
 using MyGame.Sessions.Contracts.Queries;
 using MyGame.Sessions.Contracts.Responses;

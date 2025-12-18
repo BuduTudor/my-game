@@ -12,9 +12,6 @@ public class XmlItem
 
     [XmlAttribute(AttributeName = "type")] public string? Type { get; set; }
 
-    [XmlAttribute(AttributeName = "isRef")]
-    public bool IsRef { get; set; }
-
     [XmlAttribute(AttributeName = "placement")]
     public string? Placement { get; set; }
 }

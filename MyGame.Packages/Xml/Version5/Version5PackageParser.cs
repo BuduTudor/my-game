@@ -1,14 +1,20 @@
 using System.Xml;
 using System.Xml.Serialization;
+using Mediator;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Options;
+using MyGame.Infrastructure.Configuration;
 using MyGame.Packages.Contracts.Messages;
 using MyGame.Packages.Contracts.Models;
+using MyGame.Packages.Contracts.Queries;
 using MyGame.Packages.Hubs;
 
 namespace MyGame.Packages.Xml.Version5;
 
 internal class Version5PackageParser(
-    IHubContext<PackageUploadHub> packageUploadHub) : IPackageParser
+    IHubContext<PackageUploadHub> packageUploadHub,
+    IOptions<StorageOptions> storageOptions,
+    IMediator mediator) : IPackageParser
 {
     public async Task<Package?> ParseAsync(string contentFilePath)
     {
@@ -37,7 +43,6 @@ internal class Version5PackageParser(
         
         var round = new PackageRound
         {
-            Id = Guid.NewGuid(),
             Name = xmlRound.Name,
             IsFinal = string.Equals(xmlRound.Type, "final", StringComparison.InvariantCultureIgnoreCase)
         };
@@ -57,7 +62,6 @@ internal class Version5PackageParser(
 
         var theme = new PackageTheme
         {
-            Id = Guid.NewGuid(),
             Name = xmlTheme.Name
         };
 
@@ -74,17 +78,21 @@ internal class Version5PackageParser(
     {
         var question = new PackageQuestion
         {
-            Id = Guid.NewGuid(),
-            Answer = string.Join(", ", xmlQuestion.Right.Answer.Select(x => x.Trim())),
-            Price = GetQuestionPrice(xmlQuestion),
+            QuestionType = GetQuestionType(xmlQuestion),
+            AnswerType = GetAnswerType(xmlQuestion),
+            AnswerDeviation = GetAnswerDeviation(xmlQuestion),
+            SelectionMode = GetSelectionMode(xmlQuestion),
+            AnswerOptions = GetAnswerOptions(xmlQuestion),
             DisplayPrice = xmlQuestion.Price,
-            //IsAuction = xmlQuestion.Type.Name.ToLower() == "auction",
-            IsSponsored = string.Equals(xmlQuestion.Type, XmlQuestionType.NoRisk, StringComparison.InvariantCultureIgnoreCase),
-            IsSecretQuestion = string.Equals(xmlQuestion.Type, XmlQuestionType.SecretQuestion, StringComparison.InvariantCultureIgnoreCase),
-            SecretQuestionTheme = xmlQuestion.Params.Params.FirstOrDefault(x => x.Name == "theme")?.Text
+            PriceNumberSet = GetNumberSet(xmlQuestion),
+            Theme = xmlQuestion.Params.Params.FirstOrDefault(x => x.Name == "theme")?.Text,
+            Comments = null,
+            AnswerItems = await LoadQuestionItems(packageId, xmlQuestion, "answer"),
+            QuestionItems = await LoadQuestionItems(packageId, xmlQuestion, "question")
         };
 
-        // await AddQuestionParts(packageId, question, xmlQuestion);
+        question.RightAnswerSource = GetRightAnswerSource(xmlQuestion, question);
+        question.RightAnswer = GetRightAnswer(xmlQuestion, question);
 
         return question;
     }
@@ -99,14 +107,168 @@ internal class Version5PackageParser(
         });
     }
 
-    private int GetQuestionPrice(XmlQuestion xmlQuestion)
+    private static QuestionType GetQuestionType(XmlQuestion question)
     {
-        var priceParam = xmlQuestion.Params.Params.FirstOrDefault(x => x.Name == "price");
-        if (priceParam == null) return xmlQuestion.Price;
+        return question.Type switch
+        {
+            "secret" => QuestionType.WithSecret,
+            "secretPublicPrice" => QuestionType.WithSecretAndCostAnnouncedBeforeGiving,
+            "secretNoQuestion" => QuestionType.WithSecretWithoutQuestion,
+            "stake" => QuestionType.WithStake,
+            "noRisk" => QuestionType.NoRisk,
+            "forAll" => QuestionType.ForAll,
+            "stakeAll" => QuestionType.WithStakeForAll,
+            _ => QuestionType.Standard
+        };
+    }
+    
+    private static AnswerType GetAnswerType(XmlQuestion question)
+    {
+        var answerTypeParam = question.Params.Params.FirstOrDefault(x => x.Name == "answerType");
+        return answerTypeParam?.Text switch
+        {
+            "select" => AnswerType.Selection,
+            "number" => AnswerType.Number,
+            _ => AnswerType.Text
+        };
+    }
 
-        if (priceParam.NumberSet.Maximum > 0)
-            return priceParam.NumberSet.Maximum;
+    private static int? GetAnswerDeviation(XmlQuestion question)
+    {
+        var deviationParam = question.Params.Params.FirstOrDefault(x => x.Name == "answerDeviation");
+        return deviationParam != null && int.TryParse(deviationParam.Text, out var result) ? result : null;
+    }
+
+    private static QuestionSelectionMode GetSelectionMode(XmlQuestion question)
+    {
+        var selectionTypeParam = question.Params.Params.FirstOrDefault(x => x.Name == "selectionMode");
+        return selectionTypeParam?.Text switch
+        {
+            "any" => QuestionSelectionMode.Any,
+            _ => QuestionSelectionMode.ExceptCurrent
+        };
+    }
+
+    private static MediaType GetMediaType(XmlItem question)
+    {
+        return question.Type switch
+        {
+            "image" => MediaType.Image,
+            "video" => MediaType.Video,
+            "audio" => MediaType.Audio,
+            "html" => MediaType.Html,
+            _ => MediaType.Text
+        };
+    }
+
+    private static QuestionPriceNumberSet? GetNumberSet(XmlQuestion question)
+    {
+        var param = question.Params.Params.FirstOrDefault(x => x is { Name: "price", Type: "numberSet" });
+        if (param?.NumberSet == null) return null;
+
+        return new QuestionPriceNumberSet
+        {
+            Minimum = param.NumberSet.Minimum,
+            Maximum = param.NumberSet.Maximum,
+            Step = param.NumberSet.Step
+        };
+    }
+
+    private static List<AnswerOption> GetAnswerOptions(XmlQuestion question)
+    {
+        var param = question.Params.Params.FirstOrDefault(x => x.Name == "answerOptions");
+        if (param == null) return [];
         
-        return xmlQuestion.Price;
+        var result = new List<AnswerOption>();
+        foreach (var option in param.Params.Where(option => option.Item.Count != 0))
+        {
+            result.Add(new AnswerOption
+            {
+                Name = option.Name ?? ('A' + result.Count).ToString(),
+                Value = option.Item[0].Text
+            });
+        }
+
+        return result;
+    }
+
+    private async Task<List<QuestionItem>> LoadQuestionItems(Guid packageId, XmlQuestion xmlQuestion, string parameterName)
+    {
+        var param = xmlQuestion.Params.Params.FirstOrDefault(x => x.Name == parameterName);
+        if (param == null) return [];
+
+        var result = new List<QuestionItem>();
+        foreach (var item in param.Item)
+        {
+            if (string.IsNullOrEmpty(item.Text)) continue;
+            
+            var mediaType = GetMediaType(item);
+            
+            var (content, duration) = await LoadContent(item, mediaType, packageId);
+            result.Add(new QuestionItem
+            {
+                Value = content,
+                Duration = duration,
+                MediaType = mediaType
+            });
+        }
+        return result;
+    }
+    
+    private async Task<(string?, int?)> LoadContent(XmlItem item, MediaType mediaType, Guid packageId)
+    {
+        var folder = ToFolder(mediaType);
+
+        if (mediaType == MediaType.Text)
+        {
+            return (item.Text, null);
+        }
+
+        var assetPath = $"package/assets/{packageId}/{folder}/{item.Text?.Trim()}";
+        var filePath = Path.Combine(storageOptions.Value.Path, packageId.ToString(), folder, item.Text?.Trim() ?? string.Empty);
+
+        int? duration = mediaType switch
+        {
+            MediaType.Image => 3,
+            MediaType.Audio or MediaType.Video => await GetMediaDuration(packageId, mediaType, filePath, 20),
+            _ => null
+        };
+        
+        return (assetPath, duration);
+    }
+
+    private async Task<int> GetMediaDuration(Guid packageId, MediaType mediaType, string mediaPath, int defaultDuration)
+    {
+        await SendUploadProgress(packageId, "Portal.DurationLookup", new { mediaType = mediaType.ToString() });
+
+        return await mediator.Send(new GetFileDurationQuery(mediaPath)) ?? defaultDuration;
+    }
+
+    private static RightAnswerSource GetRightAnswerSource(XmlQuestion xmlQuestion, PackageQuestion question)
+    {
+        if (question.AnswerOptions.Count > 0) return RightAnswerSource.AnswerOptions;
+
+        var answer = xmlQuestion.Right.Answer.FirstOrDefault();
+        return !string.IsNullOrEmpty(answer?.Text) ? RightAnswerSource.RightAnswerValue : RightAnswerSource.AnswerItems;
+    }
+
+    private static string? GetRightAnswer(XmlQuestion xmlQuestion, PackageQuestion question)
+    {
+        if (question.RightAnswerSource is RightAnswerSource.AnswerOptions or RightAnswerSource.RightAnswerValue)
+            return xmlQuestion.Right.Answer.FirstOrDefault()?.Text;
+        
+        return question.AnswerItems.FirstOrDefault(x => x.MediaType == MediaType.Text)?.Value;
+    }
+    
+    private static string ToFolder(MediaType mediaType)
+    {
+        return mediaType switch
+        {
+            MediaType.Image => "Images",
+            MediaType.Video => "Video",
+            MediaType.Audio => "Audio",
+            MediaType.Html => "Html",
+            _ => string.Empty
+        };
     }
 }

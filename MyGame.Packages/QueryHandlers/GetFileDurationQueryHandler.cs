@@ -19,6 +19,8 @@ public partial class GetFileDurationQueryHandler(
     {
         try
         {
+            if (!File.Exists(query.FilePath)) return null;
+            
             using var process = new Process();
 
             process.StartInfo = new ProcessStartInfo(storageOptions.Value.FfProbePath, $"-i {query.FilePath} -show_format")

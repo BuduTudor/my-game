@@ -7,7 +7,7 @@ namespace MyGame.Api.Controllers;
 
 public abstract class ApiControllerBase(IMediator mediator) : ControllerBase
 {
-    public IMediator Mediator { get; } = mediator;
+    protected IMediator Mediator { get; } = mediator;
 
     protected async Task<ActionResult<ICollection<TResult>>> PaginateAsync<TEntity, TResult>(IQueryable<TEntity> source, Func<TEntity, TResult> mapper, int pageSize, int page, CancellationToken cancellationToken = default)
     {
