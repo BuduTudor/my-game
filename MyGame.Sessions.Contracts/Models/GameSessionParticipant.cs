@@ -3,7 +3,7 @@
 public class GameSessionParticipant
 {
     public Guid Id { get; set; }
-    public int CurrentScore { get; set; } = 0;
+    public int CurrentScore { get; set; }
     public string? Avatar { get; set; }
     public string NickName { get; set; } = string.Empty;
     public string Username { get; set; } = string.Empty;

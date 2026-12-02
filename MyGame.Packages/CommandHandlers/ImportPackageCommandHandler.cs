@@ -33,7 +33,7 @@ public class ImportPackageCommandHandler(
         var package = new PackageEntity
         {
             Name = command.Name,
-            UploadedOn = DateTime.UtcNow,
+            UploadedAt = DateTimeOffset.UtcNow,
             UploadedPath = uploadedPath,
             ProcessingStatus = Database.Models.PackageProcessingStatus.Created,
             Checksum = checksum,

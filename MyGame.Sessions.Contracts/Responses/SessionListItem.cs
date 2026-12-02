@@ -4,8 +4,8 @@ public class SessionListItem
 {
     public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;
-    public DateTime CreatedOn { get; set; }
-    public DateTime? FinishedOn { get; set; }
+    public DateTimeOffset CreatedOn { get; set; }
+    public DateTimeOffset? FinishedOn { get; set; }
     public int MaximumNumberOfPlayers { get; set; }
     public int CurrentRound { get; set; }
     public int TotalRounds { get; set; }

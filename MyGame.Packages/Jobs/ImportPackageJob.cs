@@ -50,7 +50,7 @@ public partial class ImportPackageJob(
             if (packageParser == null)
             {
                 package.ProcessingMessage = "No package parser found";
-                package.ProcessedOn = DateTime.UtcNow;
+                package.ProcessedAt = DateTimeOffset.UtcNow;
                 package.ProcessingStatus = Database.Models.PackageProcessingStatus.Failed;
                 await myGameContext.SaveChangesAsync();
                 await SendUploadProgress(packageId, "Failed", new object());
@@ -61,7 +61,7 @@ public partial class ImportPackageJob(
             if (parsedPackage == null)
             {
                 package.ProcessingMessage = "Could not parse package";
-                package.ProcessedOn = DateTime.UtcNow;
+                package.ProcessedAt = DateTimeOffset.UtcNow;
                 package.ProcessingStatus = Database.Models.PackageProcessingStatus.Failed;
                 await myGameContext.SaveChangesAsync();
                 await SendUploadProgress(packageId, "Failed", new object());
@@ -72,7 +72,7 @@ public partial class ImportPackageJob(
             parsedPackage.Name = package.Name;
             
             package.PackageJson = JsonSerializer.Serialize(parsedPackage);
-            package.ProcessedOn = DateTime.UtcNow;
+            package.ProcessedAt = DateTimeOffset.UtcNow;
             package.ProcessingStatus = Database.Models.PackageProcessingStatus.Completed;
             await myGameContext.SaveChangesAsync();
 
@@ -82,7 +82,7 @@ public partial class ImportPackageJob(
         {
             logger.LogError(ex, "Unexpected exception occurred");
             await SendUploadProgress(packageId, "Portal.UnexpectedProcessingError", new object());
-            package.ProcessedOn = DateTime.UtcNow;
+            package.ProcessedAt = DateTimeOffset.UtcNow;
             package.ProcessingMessage = ex.Message;
             package.ProcessingStatus = Database.Models.PackageProcessingStatus.Failed;
             await myGameContext.SaveChangesAsync();

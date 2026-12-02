@@ -11,12 +11,9 @@ using Quartz;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
 
 builder.Services.AddFluentValidationAutoValidation();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddResponseCompression();
 builder.Services.AddSwaggerGen();
@@ -24,14 +21,15 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy(
         "Any",
-        builder =>
-            builder
+        policyBuilder =>
+            policyBuilder
                 .AllowAnyMethod()
                 .AllowAnyHeader()
                 .WithOrigins("http://localhost:4200"));
 });
 
-builder.Services.AddSignalR();
+builder.Services.AddSignalR()
+    .AddMessagePackProtocol();
 
 builder.Services.AddMediator(config =>
 {
@@ -42,6 +40,7 @@ builder.Services.AddMediator(config =>
 var connectionString = builder.Configuration.GetConnectionString("MyGameDatabase");
 
 builder.Services.AddDbContext<MyGameContext>(options => options.UseNpgsql(connectionString));
+builder.Services.AddDbContextFactory<MyGameContext>(options => options.UseNpgsql(connectionString));
 
 var storageOptionsSection = builder.Configuration.GetSection("StorageOptions");
 builder.Services.Configure<StorageOptions>(storageOptionsSection);
@@ -97,7 +96,12 @@ app.UseStaticFiles();
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(Path.Combine(storageOptions.Path, "Packages")),
-    RequestPath = new PathString("/package/assets")
+    RequestPath = new PathString("/package/assets"),
+    OnPrepareResponse = ctx =>
+    {
+        ctx.Context.Response.Headers.Append(
+            "Cache-Control", "public, max-age=604800");
+    }
 });
 app.UseStaticFiles(new StaticFileOptions
 {

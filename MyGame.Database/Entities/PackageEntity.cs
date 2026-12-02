@@ -6,10 +6,10 @@ public class PackageEntity
 {
     public Guid Id { get; set; } = Guid.NewGuid();
     public required string Name { get; set; }
-    public DateTime UploadedOn { get; set; }
+    public DateTimeOffset UploadedAt { get; set; }
     public required string UploadedPath { get; set; }
     public PackageProcessingStatus ProcessingStatus { get; set; }
-    public DateTime? ProcessedOn { get; set; }
+    public DateTimeOffset? ProcessedAt { get; set; }
     public string? ProcessingMessage { get; set; }
     public string? ProcessedPath { get; set; }
     public required string Checksum { get; set; }

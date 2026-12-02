@@ -13,7 +13,6 @@ public class Module : DependencyModule
 {
     public override void ConfigureServices(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddTransient<IGameStateSender, GameStateSender>();
         services.AddTransient<IValidator<CreateGameSessionCommand>, CreateGameSessionCommandValidator>();
         services.AddSingleton<ISessionMessageChannel, SessionMessageChannel>();
         services.AddSingleton<IGameSessionStorage, GameSessionStorage>();

@@ -1,14 +1,14 @@
 ﻿using Microsoft.Extensions.Options;
 using MyGame.Sessions.Contracts.Configuration;
-using MyGame.Sessions.Contracts.Models;
 using System.Collections.Concurrent;
+using MyGame.Sessions.Core;
 
 namespace MyGame.Sessions.Services;
 
 internal class GameSessionStorage : IGameSessionStorage
 {
-    private readonly Dictionary<int, ConcurrentDictionary<Guid, GameSession>> _workerBags = [];
-    private readonly ConcurrentDictionary<Guid, GameSession> _gameSessions = [];
+    private readonly Dictionary<int, ConcurrentDictionary<Guid, Session>> _workerBags = [];
+    private readonly ConcurrentDictionary<Guid, Session> _gameSessions = [];
 
     public GameSessionStorage(IOptions<SessionOptions> sessionOptions)
     {
@@ -18,7 +18,7 @@ internal class GameSessionStorage : IGameSessionStorage
         }
     }
 
-    public void Add(GameSession session)
+    public void Add(Session session)
     {
         if (_gameSessions.ContainsKey(session.Id)) return;
 
@@ -45,7 +45,7 @@ internal class GameSessionStorage : IGameSessionStorage
         }
     }
 
-    public IEnumerable<GameSession> GetWorkerSessions(int workerId)
+    public IEnumerable<Session> GetWorkerSessions(int workerId)
     {
         if (workerId < 0 || workerId >= _workerBags.Count)
             throw new ArgumentException("Worker Id is out of bounds");
@@ -53,7 +53,7 @@ internal class GameSessionStorage : IGameSessionStorage
         return _workerBags[workerId].Values;
     }
 
-    public GameSession? Get(Guid sessionId)
+    public Session? Get(Guid sessionId)
     {
         return _gameSessions.GetValueOrDefault(sessionId);
     }

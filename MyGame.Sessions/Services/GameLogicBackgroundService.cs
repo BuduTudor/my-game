@@ -1,8 +1,6 @@
-﻿using Mediator;
-using Microsoft.Extensions.Hosting;
+﻿using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using MyGame.Sessions.Actions;
 using MyGame.Sessions.Contracts.Configuration;
 
 namespace MyGame.Sessions.Services;
@@ -10,8 +8,9 @@ namespace MyGame.Sessions.Services;
 internal class GameLogicBackgroundService(
     ILogger<GameLogicBackgroundService> logger,
     IGameSessionStorage gameSessionStorage,
-    IMediator mediator,
-    IOptions<SessionOptions> sessionOptions) : BackgroundService
+    IOptions<SessionOptions> sessionOptions,
+    ISessionMessageChannel sessionMessageChannel,
+    ISessionEventsChannel sessionEventsChannel) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -30,23 +29,6 @@ internal class GameLogicBackgroundService(
     {
         logger.LogInformation("Started game logic worker {@Id}", workerId);
 
-        IGameLogicAction[] actions = [
-            new PresentingRoundLogicAction(),
-            new DisplaySponsoredQuestionLogicAction(),
-            new UserSelectingPlayerLogicAction(),
-            new SelectNextQuestionLogicAction(),
-            new SendCurrentQuestionLogicAction(),
-            new NextQuestionTransitionLogicAction(),
-            new RemoveRandomFinaleThemeLogicAction(),
-            new StartCollectingFinaleAnswersLogicAction(),
-            new StartCheckingFinaleAnswersLogicAction(),
-            new SubmitFinaleAnswerCorrectnessLogicAction(),
-            new SessionFinishedLogicAction(),
-            new SubmitPlayerBetLogicAction(),
-            new ShowmanDecidingLogicAction(),
-            new SubmitAnswerCorrectnessLogicAction()
-        ];
-
         while (!cancellationToken.IsCancellationRequested)
         {
             var sessions = gameSessionStorage.GetWorkerSessions(workerId).ToArray();
@@ -58,15 +40,11 @@ internal class GameLogicBackgroundService(
 
             foreach (var session in sessions)
             {
-                if (!session.IsStarted || session.PausedAt != null || session.FinishedOn != null) continue;
-
-                if (session.Timer == null || (DateTime.UtcNow - session.Timer.StartedAt).TotalMilliseconds < session.Timer.TimeRemaining) continue;
-                session.Timer = null;
-
-                var action = actions.FirstOrDefault(x => x.CanBePerformed(session));
-                if (action == null) continue;
-
-                await action.ExecuteAsync(mediator, session, cancellationToken);
+                session.State.HandleTick(session);
+                if (!session.HasUncommitedEvents()) continue;
+                var events = session.GetUncommitedEvents().ToArray();
+                await sessionEventsChannel.Add(new(session.Id, events), cancellationToken);
+                await sessionMessageChannel.Add(new(session.Id, "GameState", session.GameState), cancellationToken);
             }
         }
     }

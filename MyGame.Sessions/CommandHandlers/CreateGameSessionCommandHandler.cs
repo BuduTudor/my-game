@@ -55,16 +55,16 @@ public class CreateGameSessionCommandHandler(
         {
             Id = session.Id,
             Name = session.Name,
-            CreatedOn = session.CreatedOn,
+            CreatedAt = session.CreatedOn,
             MaximumNumberOfPlayers = command.MaximumNumberOfPlayers,
             CurrentRound = 1,
             TotalRounds = package.Rounds.Count,
             ShowmanId = command.ShowmanId,
             PackageId = command.PackageId,
-            State = new SessionStateEntity
+            GameState = new SessionGameStateEntity
             {
                 SessionId = session.Id,
-                StateJson = JsonSerializer.Serialize(session)
+                Json = JsonSerializer.Serialize(session)
             }
         };
 

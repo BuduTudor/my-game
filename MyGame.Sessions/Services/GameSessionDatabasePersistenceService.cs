@@ -1,88 +1,78 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using MyGame.Database;
-using MyGame.Sessions.Contracts.Configuration;
 using MyGame.Sessions.Contracts.Models;
 using System.Text.Json;
+using MyGame.Database.Entities;
+using MyGame.Sessions.Core;
 
 namespace MyGame.Sessions.Services;
 
 internal class GameSessionDatabasePersistenceService(
     ILogger<GameSessionDatabasePersistenceService> logger,
-    IServiceProvider serviceProvider,
+    IDbContextFactory<MyGameContext> myGameContextFactory,
     IGameSessionStorage gameSessionStorage,
-    IOptions<SessionOptions> sessionOptions) : BackgroundService
+    ISessionEventsChannel sessionEventsChannel) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        List<GameSession> sessionsToRemove = [];
-
         while (!stoppingToken.IsCancellationRequested)
         {
-            using var scope = serviceProvider.CreateScope();
-            var myGameContext = scope.ServiceProvider.GetRequiredService<MyGameContext>();
-
-            for (var i = 0; i < sessionOptions.Value.SessionHandlersCount; ++i)
+            while (await sessionEventsChannel.ChannelReader.WaitToReadAsync(stoppingToken))
             {
-                foreach (var session in gameSessionStorage.GetWorkerSessions(i))
+                while (sessionEventsChannel.ChannelReader.TryRead(out var eventsBatch))
                 {
-                    await SaveSessionAsync(myGameContext, session, stoppingToken);
+                    var session = gameSessionStorage.Get(eventsBatch.SessionId);
+                    if (session == null) continue;
 
-                    if (session.FinishedOn != null || (DateTime.UtcNow - session.LastSavedOn).TotalMinutes > 60)
-                    {
-                        sessionsToRemove.Add(session);
-                    }
+                    await SaveSessionChangesAsync(session, eventsBatch, stoppingToken);
                 }
             }
-
-            foreach (var session in sessionsToRemove)
-            {
-                gameSessionStorage.Delete(session.Id);
-            }
-
-            sessionsToRemove.Clear();
-
-            await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
         }
     }
-
-    private async Task SaveSessionAsync(MyGameContext myGameContext, GameSession session, CancellationToken cancellationToken)
+    
+    private async Task SaveSessionChangesAsync(Session session, SessionEventsBatch eventsBatch, CancellationToken cancellationToken)
     {
         try
         {
-            session.LastSavedOn = DateTime.UtcNow;
+            await using var context = await myGameContextFactory.CreateDbContextAsync(cancellationToken);
 
-            var entity = await myGameContext
-                .Sessions
-                .Include(x => x.State)
-                .Include(x => x.Players)
+            await context.Sessions
                 .Where(x => x.Id == session.Id)
-                .FirstOrDefaultAsync(cancellationToken);
-            if (entity == null) return;
+                .ExecuteUpdateAsync(x => x
+                    .SetProperty(y => y.FinishedAt, session.GameState.RunningState == SessionRunningState.Finished
+                        ? session.GameState.LastEventOccurredAt
+                        : null)
+                    .SetProperty(y => y.CurrentRound, session.GameState.CurrentRound), cancellationToken);
+            await context.SessionState
+                .Where(x => x.SessionId == session.Id)
+                .ExecuteUpdateAsync(x => x
+                    .SetProperty(y => y.Json, JsonSerializer.Serialize(session.GameState))
+                    .SetProperty(y => y.Name, session.GameState.GetType().Name), cancellationToken);
 
-            entity.FinishedOn = session.FinishedOn;
-            entity.State.StateJson = JsonSerializer.Serialize(session);
-
-            foreach (var player in session.Players)
+            foreach (var @event in eventsBatch.Events)
             {
-                if (entity.Players.All(x => x.Id != player.Id))
+                context.SessionEvents.Add(new SessionEventEntity
                 {
-                    var user = await myGameContext.Users.Where(x => x.Id == player.Id).FirstOrDefaultAsync(cancellationToken);
-                    if (user == null) continue;
-                    entity.Players.Add(user);
-                }
+                    Id = @event.Id,
+                    SessionId = session.Id,
+                    Name = @event.GetType().Name,
+                    Data = JsonSerializer.Serialize(@event)
+                });
             }
-
-            entity.CurrentRound = session.CurrentRound;
-
-            await myGameContext.SaveChangesAsync(cancellationToken);
+            
+            await context.SaveChangesAsync(cancellationToken);
+            
+            if (session.GameState.RunningState == SessionRunningState.Finished ||
+                DateTimeOffset.UtcNow - session.GameState.LastEventOccurredAt > TimeSpan.FromMinutes(60))
+            {
+                gameSessionStorage.Delete(session.Id);
+            }
         }
-        catch (Exception ex)
+        catch (Exception e)
         {
-            logger.LogError(ex, "An error occurred while saving session {@Id}", session.Id);
+            logger.LogError(e, "Failed to save session {Id} changes", session.Id);
         }
     }
 }

@@ -18,7 +18,7 @@ public class GetSessionListItemsQueryHandler(MyGameContext myGameContext, IUserC
             .AsNoTracking()
             .Include(x => x.Players)
             .Include(x => x.Showman)
-            .OrderByDescending(x => x.CreatedOn)
+            .OrderByDescending(x => x.CreatedAt)
             .PaginateAsync(query.PageSize, query.Page, cancellationToken);
 
         return new PaginatedResult<SessionListItem>
@@ -28,14 +28,14 @@ public class GetSessionListItemsQueryHandler(MyGameContext myGameContext, IUserC
                 {
                     Id = session.Id,
                     Name = session.Name,
-                    CreatedOn = session.CreatedOn,
-                    FinishedOn = session.FinishedOn,
+                    CreatedOn = session.CreatedAt,
+                    FinishedOn = session.FinishedAt,
                     MaximumNumberOfPlayers = session.MaximumNumberOfPlayers,
                     CurrentRound = session.CurrentRound,
                     TotalRounds = session.TotalRounds,
                     Showman = session.Showman.DisplayName,
                     Players = session.Players.Select(x => x.DisplayName).ToList(),
-                    CanJoin = session.FinishedOn == null &&
+                    CanJoin = session.FinishedAt == null &&
                         (
                             session.ShowmanId == userContext.Id ||
                             session.Players.Count < session.MaximumNumberOfPlayers ||

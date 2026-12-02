@@ -18,7 +18,7 @@ public class GetPackageListItemsQueryHandler(MyGameContext myGameContext) : IQue
             .Packages
             .AsNoTracking()
             .Include(x => x.User)
-            .OrderByDescending(x => x.UploadedOn)
+            .OrderByDescending(x => x.UploadedAt)
             .PaginateAsync(query.PageSize, query.Page, cancellationToken);
 
         return new PaginatedResult<PackageListItem>
@@ -32,7 +32,7 @@ public class GetPackageListItemsQueryHandler(MyGameContext myGameContext) : IQue
                 {
                     Id = x.Id,
                     Name = x.Name,
-                    UploadedOn = x.UploadedOn,
+                    UploadedOn = x.UploadedAt,
                     UploadedBy = x.User.DisplayName,
                     Rounds = package!.Rounds.Select(round => round.Name).ToList()
                 };

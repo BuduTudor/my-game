@@ -8,14 +8,13 @@ namespace MyGame.Sessions.CommandHandlers;
 
 public class DisconnectUserCommandHandler(
     MyGameContext myGameContext,
-    IGameSessionStorage gameSessionStorage,
-    IGameStateSender gameStateSender): ICommandHandler<DisconnectUserCommand>
+    IGameSessionStorage gameSessionStorage): ICommandHandler<DisconnectUserCommand>
 {
     public async ValueTask<Unit> Handle(DisconnectUserCommand command, CancellationToken cancellationToken)
     {
         var sessionIds = await myGameContext
             .Sessions
-            .Where(x => x.FinishedOn == null)
+            .Where(x => x.FinishedAt == null)
             .Where(x => x.ShowmanId == command.UserId || x.Players.Any(y => y.Id == command.UserId))
             .Select(x => x.Id)
             .ToArrayAsync(cancellationToken);
@@ -35,12 +34,6 @@ public class DisconnectUserCommandHandler(
             {
                 session.Showman.IsDisconnected = true;
             }
-
-            await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
-            {
-                state.Players,
-                state.Showman
-            });
         }
         
         return Unit.Value;

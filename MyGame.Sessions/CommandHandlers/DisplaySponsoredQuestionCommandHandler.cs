@@ -6,8 +6,7 @@ using MyGame.Sessions.Services;
 namespace MyGame.Sessions.CommandHandlers;
 
 public class DisplaySponsoredQuestionCommandHandler(
-    IGameSessionStorage gameSessionStorage,
-    IGameStateSender gameStateSender) : ICommandHandler<DisplaySponsoredQuestionCommand>
+    IGameSessionStorage gameSessionStorage) : ICommandHandler<DisplaySponsoredQuestionCommand>
 {
     public async ValueTask<Unit> Handle(DisplaySponsoredQuestionCommand command, CancellationToken cancellationToken)
     {
@@ -18,12 +17,6 @@ public class DisplaySponsoredQuestionCommandHandler(
 
         session.DisplayingSponsoredMessage = false;
         session.Timer = new GameSessionTimer(session.Rules.TimeToAnswerQuestion + extraTime);
-
-        await gameStateSender.SendPartialUpdateAsync(session.Id, (state) => new
-        {
-            state.DisplayingSponsoredMessage,
-            state.Timer
-        });
         
         return Unit.Value;
     }

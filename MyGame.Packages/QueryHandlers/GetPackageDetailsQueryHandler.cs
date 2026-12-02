@@ -32,7 +32,7 @@ public class GetPackageDetailsQueryHandler(MyGameContext myGameContext) : IQuery
                 Name = x.Name,
                 Themes = [..x.Themes.Select(theme => theme.Name)]
             })],
-            UploadedOn = package.UploadedOn,
+            UploadedOn = package.UploadedAt,
             UploadedBy = package.User.DisplayName,
             Avatar = package.User.Avatar
         };
