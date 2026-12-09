@@ -16,7 +16,12 @@ import { SessionStateService } from "../session-state.service";
     templateUrl: './my-game-sidebar.component.html',
     styleUrls: ['./my-game-sidebar.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RouterLink, MyGamePlayerComponent, MyGameQuestionAnswerComponent, TranslatePipe]
+    imports: [
+      RouterLink,
+      MyGamePlayerComponent,
+      // MyGameQuestionAnswerComponent,
+      // TranslatePipe
+    ]
 })
 export class MyGameSidebarComponent implements OnInit {
   private sessionStateService = inject(SessionStateService);

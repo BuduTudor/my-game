@@ -26,17 +26,17 @@ public partial class ImportPackageJob(
     private const string ContentFileName = "content.xml";
     private static readonly Regex FolderRegex = CreateFolderRegex();
 
-    public async Task Execute(IJobExecutionContext context)
+    public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken)
     {
-        var packageId = context.JobDetail.JobDataMap.GetGuid("packageId");
+        var packageId = context.JobDetail.JobDataMap.Get<Guid>("packageId");
 
-        var package = await myGameContext.Packages.Where(x => x.Id == packageId).FirstOrDefaultAsync();
+        var package = await myGameContext.Packages.Where(x => x.Id == packageId).FirstOrDefaultAsync(cancellationToken);
         if (package == null) return;
 
         try
         {
             package.ProcessingStatus = Database.Models.PackageProcessingStatus.InProgress;
-            await myGameContext.SaveChangesAsync();
+            await myGameContext.SaveChangesAsync(cancellationToken);
 
             var contentFilePath = UnzipPackageContents(package);
             var packageParser = packageParserFactory.Create(contentFilePath);
@@ -45,7 +45,7 @@ public partial class ImportPackageJob(
                 package.ProcessingMessage = "No package parser found";
                 package.ProcessedAt = DateTimeOffset.UtcNow;
                 package.ProcessingStatus = Database.Models.PackageProcessingStatus.Failed;
-                await myGameContext.SaveChangesAsync();
+                await myGameContext.SaveChangesAsync(cancellationToken);
                 await SendUploadProgress(packageId, "Portal.Failed", new object());
                 return;
             }
@@ -56,7 +56,7 @@ public partial class ImportPackageJob(
                 package.ProcessingMessage = "Could not parse package";
                 package.ProcessedAt = DateTimeOffset.UtcNow;
                 package.ProcessingStatus = Database.Models.PackageProcessingStatus.Failed;
-                await myGameContext.SaveChangesAsync();
+                await myGameContext.SaveChangesAsync(cancellationToken);
                 await SendUploadProgress(packageId, "Portal.Failed", new object());
                 return;
             }
@@ -67,7 +67,7 @@ public partial class ImportPackageJob(
             package.PackageJson = JsonSerializer.Serialize(parsedPackage);
             package.ProcessedAt = DateTimeOffset.UtcNow;
             package.ProcessingStatus = Database.Models.PackageProcessingStatus.Completed;
-            await myGameContext.SaveChangesAsync();
+            await myGameContext.SaveChangesAsync(cancellationToken);
 
             await SendUploadProgress(packageId, "Portal.Finished", new object());
         }
@@ -78,7 +78,7 @@ public partial class ImportPackageJob(
             package.ProcessedAt = DateTimeOffset.UtcNow;
             package.ProcessingMessage = ex.Message;
             package.ProcessingStatus = Database.Models.PackageProcessingStatus.Failed;
-            await myGameContext.SaveChangesAsync();
+            await myGameContext.SaveChangesAsync(cancellationToken);
         }
     }
 

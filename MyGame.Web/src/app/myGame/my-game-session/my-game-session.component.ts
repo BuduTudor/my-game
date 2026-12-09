@@ -22,13 +22,13 @@ import { SessionStateService } from "../session-state.service";
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
     MyGameSidebarComponent,
-    MyGameRoundGridComponent,
-    MyGameMessageComponent,
-    MyGameQuestionComponent,
-    MyGameCorrectAnswerComponent,
-    MyGamePlayerAnswerComponent,
-    MyGameTimerComponent,
-    MyGamePlayersComponent
+    // MyGameRoundGridComponent,
+    // MyGameMessageComponent,
+    // MyGameQuestionComponent,
+    // MyGameCorrectAnswerComponent,
+    // MyGamePlayerAnswerComponent,
+    // MyGameTimerComponent,
+    // MyGamePlayersComponent
 ]
 })
 export class MyGameSessionComponent implements OnInit, OnDestroy {

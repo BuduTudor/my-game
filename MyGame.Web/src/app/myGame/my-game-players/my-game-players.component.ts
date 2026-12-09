@@ -10,7 +10,7 @@ import { ProfileService } from '@/src/app/authentication/profile.service';
     templateUrl: './my-game-players.component.html',
     styleUrls: ['./my-game-players.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MyGamePlayerComponent]
+    // imports: [MyGamePlayerComponent]
 })
 export class MyGamePlayersComponent implements OnInit, OnChanges {
   @Input() state!: MyGameState;

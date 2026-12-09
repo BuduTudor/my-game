@@ -54,7 +54,7 @@ public class ImportPackageCommandHandler(
             .Build();
 
         var scheduler = await schedulerFactory.GetScheduler(cancellationToken);
-        await scheduler.ScheduleJob(job, trigger, cancellationToken);
+        await scheduler.ScheduleJob(job, trigger, cancellationToken: cancellationToken);
 
         return package.Id;
     }
