@@ -1,11 +1,10 @@
-import { enableProdMode, provideAppInitializer, inject, importProvidersFrom } from '@angular/core';
+import { enableProdMode, provideAppInitializer, inject, importProvidersFrom, provideZoneChangeDetection } from '@angular/core';
 import { environment } from './environments/environment';
 import { httpInterceptorProviders } from './app/shared/interceptors/interceptors';
 import { LocationStrategy, HashLocationStrategy } from '@angular/common';
 import { ProfileService } from './app/authentication/profile.service';
 import { provideHttpClient, withInterceptorsFromDi, HttpClient } from '@angular/common/http';
 import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
-import { provideAnimations } from '@angular/platform-browser/animations';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { PaginationModule } from 'ngx-bootstrap/pagination';
@@ -81,14 +80,14 @@ const routes: Routes = [
 
 bootstrapApplication(AppComponent, {
   providers: [
-    importProvidersFrom(
+    provideZoneChangeDetection(),importProvidersFrom(
       BrowserModule,
-      TabsModule.forRoot(),
-      ModalModule.forRoot(),
-      PaginationModule.forRoot(),
-      CollapseModule.forRoot(),
-      ProgressbarModule.forRoot(),
-      AccordionModule.forRoot(),
+      TabsModule,
+      ModalModule,
+      PaginationModule,
+      CollapseModule,
+      ProgressbarModule,
+      AccordionModule,
       TranslateModule.forRoot({
         defaultLanguage: 'en',
         loader: {
@@ -104,7 +103,6 @@ bootstrapApplication(AppComponent, {
       return initializerFn();
     }),
     provideHttpClient(withInterceptorsFromDi()),
-    provideAnimations(),
     provideRouter(routes, withComponentInputBinding())
   ]
 })
