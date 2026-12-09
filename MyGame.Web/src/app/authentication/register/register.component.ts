@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { AbstractControl, NonNullableFormBuilder, FormGroup, ValidationErrors, Validators, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { AuthenticationService } from '../authentication.service';
 import { ProfileService } from '../profile.service';
-import { NgIf } from '@angular/common';
+
 import { TranslatePipe } from '@ngx-translate/core';
 import { Router, RouterLink } from '@angular/router';
 
@@ -10,7 +10,7 @@ import { Router, RouterLink } from '@angular/router';
     selector: 'app-register',
     templateUrl: './register.component.html',
     styleUrls: ['./register.component.scss'],
-    imports: [ReactiveFormsModule, NgIf, TranslatePipe, RouterLink],
+    imports: [ReactiveFormsModule, TranslatePipe, RouterLink],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RegisterComponent implements OnInit {

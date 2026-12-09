@@ -1,56 +1,62 @@
 <div class="player-box" [ngClass]="{ 'player-box-showman': isShowman }">
-<!--  <div class="player-box-nick-name" [ngClass]="{ 'player-box-nick-name-selecting': isSelecting, 'player-box-nick-name-selectable': isSelectable || state.userAwaitingFinaleDecision === player.id }">-->
+  <!--  <div class="player-box-nick-name" [ngClass]="{ 'player-box-nick-name-selecting': isSelecting, 'player-box-nick-name-selectable': isSelectable || state.userAwaitingFinaleDecision === player.id }">-->
   <div class="player-box-nick-name" [ngClass]="{ 'player-box-nick-name-selecting': isSelecting, 'player-box-nick-name-selectable': isSelectable }">
-    <div *ngIf="!!player.Id; else freeSlotBlock">
-      <ng-container *ngIf="player.IsDisconnected; else connectedBlock">
-        {{ "Game.Disconnected" | translate }}
-      </ng-container>
-      <ng-template #connectedBlock>
-        {{ player.DisplayName }}
-      </ng-template>
-    </div>
-    <ng-template #freeSlotBlock>
+    @if (!!player.Id) {
+      <div>
+        @if (player.IsDisconnected) {
+          {{ "Game.Disconnected" | translate }}
+        } @else {
+          {{ player.DisplayName }}
+        }
+      </div>
+    } @else {
       {{ "Game.FreeSlot" | translate }}
-    </ng-template>
+    }
   </div>
   <div class="player-box-avatar">
-<!--    [ngClass]="{ 'player-box-selecting': isSelecting, 'player-box-selectable': isSelectable || state.userAwaitingFinaleDecision === player.id, 'player-box-selectable-clickable': isSelectable }">-->
+    <!--    [ngClass]="{ 'player-box-selecting': isSelecting, 'player-box-selectable': isSelectable || state.userAwaitingFinaleDecision === player.id, 'player-box-selectable-clickable': isSelectable }">-->
     <img
       [src]="avatar"
       (click)="isSelectable ? onPlayerClick() : null">
   </div>
-<!--  <div class="player-readiness" *ngIf="!state.isStarted; else started">-->
+  <!--  <div class="player-readiness" *ngIf="!state.isStarted; else started">-->
   <div class="player-readiness">
-    <button
-      type="button"
-      class="btn btn-primary"
-      *ngIf="canDisplayPlayerScoreOrReadiness && player.Id == userId"
-      (click)="onReadyClick()">
-<!--      <ng-container *ngIf="player.isReady; else notReadyButton">-->
-<!--        {{ "Game.Ready" | translate }}-->
-<!--      </ng-container >-->
-<!--      <ng-template #notReadyButton>-->
-<!--        {{ "Game.NotReady" | translate }}-->
+    @if (canDisplayPlayerScoreOrReadiness && player.Id == userId) {
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="onReadyClick()">
+        <!--      <ng-container *ngIf="player.isReady; else notReadyButton">-->
+        <!--        {{ "Game.Ready" | translate }}-->
+      <!--      </ng-container >-->
+      <!--      <ng-template #notReadyButton>-->
+      <!--        {{ "Game.NotReady" | translate }}-->
+    <!--      </ng-template>-->
+  </button>
+}
+@if (canDisplayPlayerScoreOrReadiness && player.Id != userId) {
+  <span>
+    <!--      <ng-container *ngIf="player.isReady; else notReadySpan">-->
+    <!--        {{ "Game.Ready" | translate }}-->
+  <!--      </ng-container >-->
+  <!--      <ng-template #notReadySpan>-->
+  <!--        {{ "Game.NotReady" | translate }}-->
 <!--      </ng-template>-->
-    </button>
-    <span *ngIf="canDisplayPlayerScoreOrReadiness && player.Id != userId">
-<!--      <ng-container *ngIf="player.isReady; else notReadySpan">-->
-<!--        {{ "Game.Ready" | translate }}-->
-<!--      </ng-container >-->
-<!--      <ng-template #notReadySpan>-->
-<!--        {{ "Game.NotReady" | translate }}-->
-<!--      </ng-template>-->
-    </span>
-  </div>
-  <ng-template #started>
+</span>
+}
+</div>
+<ng-template #started>
+  @if (canDisplayPlayerScoreOrReadiness) {
     <div class="player-box-score"
-      *ngIf="canDisplayPlayerScoreOrReadiness"
       [ngClass]="{ 'player-box-score-changeable': canChangePlayerScore }"
       (click)="canChangePlayerScore ? changePlayerScore() : null">
-<!--      {{player.currentScore}}-->
+      <!--      {{player.currentScore}}-->
     </div>
-  </ng-template>
-  <div class="player-box-question-price" *ngIf="canDisplayQuestionPrice">
+  }
+</ng-template>
+@if (canDisplayQuestionPrice) {
+  <div class="player-box-question-price">
     {{ betValue | translate }}
   </div>
+}
 </div>

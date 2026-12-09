@@ -5,7 +5,7 @@ import { MyGameState } from '../models/my-game-state';
 import { MyGameService } from '../my-game.service';
 import { RouterLink } from '@angular/router';
 import { MyGamePlayerComponent } from '../my-game-player/my-game-player.component';
-import { NgIf } from '@angular/common';
+
 import { MyGameQuestionAnswerComponent } from '../my-game-question-answer/my-game-question-answer.component';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ProfileService } from 'src/app/authentication/profile.service';
@@ -15,7 +15,7 @@ import { SessionStateService } from "../session-state.service";
     selector: 'app-my-game-sidebar',
     templateUrl: './my-game-sidebar.component.html',
     styleUrls: ['./my-game-sidebar.component.scss'],
-    imports: [RouterLink, MyGamePlayerComponent, NgIf, MyGameQuestionAnswerComponent, TranslatePipe]
+    imports: [RouterLink, MyGamePlayerComponent, MyGameQuestionAnswerComponent, TranslatePipe]
 })
 export class MyGameSidebarComponent implements OnInit {
   private sessionStateService = inject(SessionStateService);

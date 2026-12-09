@@ -22,9 +22,11 @@
               class="form-control"
               [class.is-invalid]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched"
               formControlName="password" />
-            <div class="text-danger" *ngIf="registerForm.get('password')?.invalid && registerForm.get('password')?.touched && registerForm.get('password')?.errors?.minlength">
-              {{ "Portal.PasswordLengthError" | translate }}
-            </div>
+            @if (registerForm.get('password')?.invalid && registerForm.get('password')?.touched && registerForm.get('password')?.errors?.minlength) {
+              <div class="text-danger">
+                {{ "Portal.PasswordLengthError" | translate }}
+              </div>
+            }
           </div>
           <div class="mb-3">
             <label for="confirmPassword"><b>{{ "Portal.ConfirmPassword" | translate }}</b></label>
@@ -35,9 +37,11 @@
               class="form-control"
               [class.is-invalid]="registerForm.get('confirmPassword')?.invalid && registerForm.get('confirmPassword')?.touched"
               formControlName="confirmPassword" />
-            <div class="text-danger" *ngIf="registerForm.invalid && registerForm.get('confirmPassword')?.touched && registerForm.errors?.passwordsDontMatch">
-              {{ "Portal.PasswordsDoNotMatchError" | translate }}
-            </div>
+            @if (registerForm.invalid && registerForm.get('confirmPassword')?.touched && registerForm.errors?.passwordsDontMatch) {
+              <div class="text-danger">
+                {{ "Portal.PasswordsDoNotMatchError" | translate }}
+              </div>
+            }
           </div>
           <div class="mb-3">
             <label for="language"><b>{{ "Portal.Language" | translate }}</b></label>

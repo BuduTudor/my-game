@@ -1,11 +1,19 @@
-<div class="my-game-message" *ngIf="state.presentingRound && !displayingThemes">
-  {{state.round.name}}
-</div>
-<div class="my-game-themes-presentation-container" *ngIf="state.presentingRound && displayingThemes">
-  <div class="my-game-themes-presentation-item" *ngFor="let theme of state.round.themes">
-    {{theme.name}}
+@if (state.presentingRound && !displayingThemes) {
+  <div class="my-game-message">
+    {{state.round.name}}
   </div>
-</div>
-<div class="my-game-message" *ngIf="state.displayingSponsoredMessage">
-  {{ "Game.QuestionWithoutRisk" | translate }}
-</div>
+}
+@if (state.presentingRound && displayingThemes) {
+  <div class="my-game-themes-presentation-container">
+    @for (theme of state.round.themes; track theme) {
+      <div class="my-game-themes-presentation-item">
+        {{theme.name}}
+      </div>
+    }
+  </div>
+}
+@if (state.displayingSponsoredMessage) {
+  <div class="my-game-message">
+    {{ "Game.QuestionWithoutRisk" | translate }}
+  </div>
+}

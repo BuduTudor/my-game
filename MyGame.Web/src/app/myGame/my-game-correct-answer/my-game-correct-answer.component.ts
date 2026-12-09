@@ -3,13 +3,13 @@ import { of, Subject, Subscription, timer } from 'rxjs';
 import { delay } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 import { MyGameState, MyGameStateQuestionMediaPart } from '../models/my-game-state';
-import { NgIf } from '@angular/common';
+
 
 @Component({
     selector: 'app-my-game-correct-answer',
     templateUrl: './my-game-correct-answer.component.html',
     styleUrls: ['./my-game-correct-answer.component.scss'],
-    imports: [NgIf]
+    imports: []
 })
 export class MyGameCorrectAnswerComponent implements OnInit, OnChanges, OnDestroy {
   @Input() state!: MyGameState;

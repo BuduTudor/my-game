@@ -2,14 +2,14 @@ import { Component } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MyGamePackageDetailsInfo } from '../models/my-game-package-details-info';
 import { MyGameService } from '../my-game.service';
-import { NgIf, NgFor, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-my-game-package',
     templateUrl: './my-game-package.component.html',
     styleUrls: ['./my-game-package.component.scss'],
-    imports: [NgIf, RouterLink, NgFor, DatePipe, TranslatePipe]
+    imports: [RouterLink, DatePipe, TranslatePipe]
 })
 export class MyGamePackageComponent {
   private packageId!: string;

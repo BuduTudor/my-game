@@ -2,7 +2,7 @@ import { Component, Input, OnInit } from '@angular/core';
 import { AuthenticationService } from 'src/app/authentication/authentication.service';
 import { MyGameState } from '../models/my-game-state';
 import { MyGameService } from '../my-game.service';
-import { NgIf } from '@angular/common';
+
 import { TranslatePipe } from '@ngx-translate/core';
 import { ProfileService } from 'src/app/authentication/profile.service';
 
@@ -10,7 +10,7 @@ import { ProfileService } from 'src/app/authentication/profile.service';
     selector: 'app-my-game-question-answer',
     templateUrl: './my-game-question-answer.component.html',
     styleUrls: ['./my-game-question-answer.component.scss'],
-    imports: [NgIf, TranslatePipe]
+    imports: [TranslatePipe]
 })
 export class MyGameQuestionAnswerComponent implements OnInit {
   @Input() state!: MyGameState;

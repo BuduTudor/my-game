@@ -21,31 +21,35 @@
   </div>
 </div>
 
-<div class="container-fluid" *ngFor="let package of packages">
-  <div class="card p-3 mb-2">
-    <div class="container-fluid">
-      <div class="row">
-        <div class="col-5">
-          <div>
-            <b>{{ "Portal.Name" | translate }}: </b> <a [routerLink]="['/packages/', package.id]">{{package.name}}</a>
+@for (package of packages; track package) {
+  <div class="container-fluid">
+    <div class="card p-3 mb-2">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-5">
+            <div>
+              <b>{{ "Portal.Name" | translate }}: </b> <a [routerLink]="['/packages/', package.id]">{{package.name}}</a>
+            </div>
+            <div>
+              <b>{{ "Portal.UploadedOn" | translate }}: </b> {{package.uploadedOn | date:'dd/MM/yyyy'}}
+            </div>
+            <div>
+              <b>{{ "Portal.UploadedBy" | translate }}: </b> {{package.uploadedBy}}
+            </div>
           </div>
-          <div>
-            <b>{{ "Portal.UploadedOn" | translate }}: </b> {{package.uploadedOn | date:'dd/MM/yyyy'}}
+          <div class="col-5">
+            <b>{{ "Portal.Rounds" | translate }}: </b>
+            @for (round of package.rounds; track round) {
+              <div>
+                {{round}}
+              </div>
+            }
           </div>
-          <div>
-            <b>{{ "Portal.UploadedBy" | translate }}: </b> {{package.uploadedBy}}
+          <div class="col-2 text-right">
+            <a class="btn btn-primary" [routerLink]="['/sessions/create/', package.id]">{{ "Portal.NewGame" | translate }}</a>
           </div>
-        </div>
-        <div class="col-5">
-          <b>{{ "Portal.Rounds" | translate }}: </b>
-          <div *ngFor="let round of package.rounds">
-            {{round}}
-          </div>
-        </div>
-        <div class="col-2 text-right">
-          <a class="btn btn-primary" [routerLink]="['/sessions/create/', package.id]">{{ "Portal.NewGame" | translate }}</a>
         </div>
       </div>
     </div>
   </div>
-</div>
+}

@@ -3,14 +3,14 @@ import { MyGamePackageListInfo } from '../models/my-game-package-list-info';
 import { MyGameService } from '../my-game.service';
 import { RouterLink } from '@angular/router';
 import { PaginationComponent } from 'ngx-bootstrap/pagination';
-import { NgFor, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-my-game-packages',
     templateUrl: './my-game-packages.component.html',
     styleUrls: ['./my-game-packages.component.scss'],
-    imports: [RouterLink, PaginationComponent, NgFor, DatePipe, TranslatePipe]
+    imports: [RouterLink, PaginationComponent, DatePipe, TranslatePipe]
 })
 export class MyGamePackagesComponent implements OnInit {
   packages: MyGamePackageListInfo[] = [];

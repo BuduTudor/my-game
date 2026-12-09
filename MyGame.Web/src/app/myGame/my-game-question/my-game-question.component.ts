@@ -3,14 +3,14 @@ import { fromEvent, of, Subject, Subscription } from 'rxjs';
 import { delay, map } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 import { MyGameState, MyGameStateQuestionMediaPart } from '../models/my-game-state';
-import { NgIf, NgFor } from '@angular/common';
+
 import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-my-game-question',
     templateUrl: './my-game-question.component.html',
     styleUrls: ['./my-game-question.component.scss'],
-    imports: [NgIf, NgFor, TranslatePipe]
+    imports: [TranslatePipe]
 })
 export class MyGameQuestionComponent implements OnInit, OnChanges, OnDestroy {
   @Input() state!: MyGameState;

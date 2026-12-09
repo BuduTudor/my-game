@@ -3,46 +3,68 @@
     {{state.currentQuestion.themeName}} ({{state.currentQuestion.price}}) {{state.currentQuestion.comments}}
   </div>
   <div class="question-content">
-    <div class="question-content-message" *ngIf="!!state.userSelectingPlayer || state.userMakingABet; else elseBlock">
-      <ng-container *ngIf="!!state.userSelectingPlayer; else betBlock">
-        {{ "Game.CatInABox" | translate }}
-      </ng-container>
-      <ng-template #betBlock>
-        {{ "Game.BetQuestion" | translate }}
-      </ng-template>
-    </div>
-    <ng-template #elseBlock>
-      <div *ngIf="isText" class="question-text">
-        <div *ngFor="let line of textLines">
-          {{line}}
-        </div>
+    @if (!!state.userSelectingPlayer || state.userMakingABet) {
+      <div class="question-content-message">
+        @if (!!state.userSelectingPlayer) {
+          {{ "Game.CatInABox" | translate }}
+        } @else {
+          {{ "Game.BetQuestion" | translate }}
+        }
       </div>
-      <div *ngIf="isImage">
-        <img *ngIf="!!currentQuestionPart?.content" [src]="assetUrl"/>
-        <div *ngIf="!currentQuestionPart?.content">
-          {{ "Game.ImageNotFound" | translate }}
+    } @else {
+      @if (isText) {
+        <div class="question-text">
+          @for (line of textLines; track line) {
+            <div>
+              {{line}}
+            </div>
+          }
         </div>
-      </div>
-      <div *ngIf="isAudio">
-        <div *ngIf="!!currentQuestionPart?.content">
-          <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" fill="currentColor" class="bi bi-music-note" viewBox="0 0 16 16">
-            <path d="M9 13c0 1.105-1.12 2-2.5 2S4 14.105 4 13s1.12-2 2.5-2 2.5.895 2.5 2z"/>
-            <path fill-rule="evenodd" d="M9 3v10H8V3h1z"/>
-            <path d="M8 2.82a1 1 0 0 1 .804-.98l3-.6A1 1 0 0 1 13 2.22V4L8 5V2.82z"/>
-          </svg>
+      }
+      @if (isImage) {
+        <div>
+          @if (!!currentQuestionPart?.content) {
+            <img [src]="assetUrl"/>
+          }
+          @if (!currentQuestionPart?.content) {
+            <div>
+              {{ "Game.ImageNotFound" | translate }}
+            </div>
+          }
         </div>
-        <div *ngIf="!currentQuestionPart?.content">
-          {{ "Game.AudioNotFound" | translate }}
+      }
+      @if (isAudio) {
+        <div>
+          @if (!!currentQuestionPart?.content) {
+            <div>
+              <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" fill="currentColor" class="bi bi-music-note" viewBox="0 0 16 16">
+                <path d="M9 13c0 1.105-1.12 2-2.5 2S4 14.105 4 13s1.12-2 2.5-2 2.5.895 2.5 2z"/>
+                <path fill-rule="evenodd" d="M9 3v10H8V3h1z"/>
+                <path d="M8 2.82a1 1 0 0 1 .804-.98l3-.6A1 1 0 0 1 13 2.22V4L8 5V2.82z"/>
+              </svg>
+            </div>
+          }
+          @if (!currentQuestionPart?.content) {
+            <div>
+              {{ "Game.AudioNotFound" | translate }}
+            </div>
+          }
         </div>
-      </div>
-      <div *ngIf="isVideo">
-        <video *ngIf="currentQuestionPart?.content" [src]="assetUrl" id="videoPlayer">
-          <source [src]="assetUrl" type="video/mp4" />
-        </video>
-        <div *ngIf="!currentQuestionPart?.content">
-          {{ "Game.VideoNotFound" | translate }}
+      }
+      @if (isVideo) {
+        <div>
+          @if (currentQuestionPart?.content) {
+            <video [src]="assetUrl" id="videoPlayer">
+              <source [src]="assetUrl" type="video/mp4" />
+            </video>
+          }
+          @if (!currentQuestionPart?.content) {
+            <div>
+              {{ "Game.VideoNotFound" | translate }}
+            </div>
+          }
         </div>
-      </div>
-    </ng-template>
+      }
+    }
   </div>
 </div>

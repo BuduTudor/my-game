@@ -3,7 +3,7 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { MyGameState, MyGameStateParticipant } from '../models/my-game-state';
 import { MyGameChangePlayerScoreComponent } from '../my-game-change-player-score/my-game-change-player-score.component';
 import { MyGameService } from '../my-game.service';
-import { NgClass, NgIf } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ProfileService } from 'src/app/authentication/profile.service';
 import { SessionParticipant } from "../models/session-participant";
@@ -12,7 +12,7 @@ import { SessionParticipant } from "../models/session-participant";
     selector: 'app-my-game-player',
     templateUrl: './my-game-player.component.html',
     styleUrls: ['./my-game-player.component.scss'],
-    imports: [NgClass, NgIf, TranslatePipe],
+    imports: [NgClass, TranslatePipe],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MyGamePlayerComponent implements OnInit {

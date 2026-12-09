@@ -2,7 +2,7 @@ import {Component, inject, OnDestroy, OnInit} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription, fromEvent, BehaviorSubject, Subject } from 'rxjs';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
-import { NgIf } from '@angular/common';
+
 import { MyGameSidebarComponent } from '../my-game-sidebar/my-game-sidebar.component';
 import { MyGameRoundGridComponent } from '../my-game-round-grid/my-game-round-grid.component';
 import { MyGameMessageComponent } from '../my-game-message/my-game-message.component';
@@ -20,16 +20,15 @@ import { SessionStateService } from "../session-state.service";
     templateUrl: './my-game-session.component.html',
     styleUrls: ['./my-game-session.component.scss'],
     imports: [
-      NgIf,
-      MyGameSidebarComponent,
-      MyGameRoundGridComponent,
-      MyGameMessageComponent,
-      MyGameQuestionComponent,
-      MyGameCorrectAnswerComponent,
-      MyGamePlayerAnswerComponent,
-      MyGameTimerComponent,
-      MyGamePlayersComponent
-    ]
+    MyGameSidebarComponent,
+    MyGameRoundGridComponent,
+    MyGameMessageComponent,
+    MyGameQuestionComponent,
+    MyGameCorrectAnswerComponent,
+    MyGamePlayerAnswerComponent,
+    MyGameTimerComponent,
+    MyGamePlayersComponent
+]
 })
 export class MyGameSessionComponent implements OnInit, OnDestroy {
   private activatedRoute = inject(ActivatedRoute);
