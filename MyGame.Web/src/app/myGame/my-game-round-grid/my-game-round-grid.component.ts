@@ -1,14 +1,15 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { MyGameState, MyGameStateRoundTheme, MyGameStateRoundThemeQuestion } from '../models/my-game-state';
 import { MyGameService } from '../my-game.service';
 import { NgClass } from '@angular/common';
-import { ProfileService } from 'src/app/authentication/profile.service';
+import { ProfileService } from '@/src/app/authentication/profile.service';
 
 @Component({
     selector: 'app-my-game-round-grid',
     templateUrl: './my-game-round-grid.component.html',
     styleUrls: ['./my-game-round-grid.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass]
 })
 export class MyGameRoundGridComponent implements OnInit, OnDestroy {

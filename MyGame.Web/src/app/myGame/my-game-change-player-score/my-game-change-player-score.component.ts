@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { NonNullableFormBuilder, FormGroup, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { MyGameService } from '../my-game.service';
@@ -8,6 +8,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'app-my-game-change-player-score',
     templateUrl: './my-game-change-player-score.component.html',
     styleUrls: ['./my-game-change-player-score.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ReactiveFormsModule, TranslatePipe]
 })
 export class MyGameChangePlayerScoreComponent implements OnInit {

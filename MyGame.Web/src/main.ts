@@ -3,7 +3,7 @@ import { environment } from './environments/environment';
 import { httpInterceptorProviders } from './app/shared/interceptors/interceptors';
 import { LocationStrategy, HashLocationStrategy } from '@angular/common';
 import { ProfileService } from './app/authentication/profile.service';
-import { provideHttpClient, withInterceptorsFromDi, HttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { ModalModule } from 'ngx-bootstrap/modal';
@@ -11,10 +11,10 @@ import { PaginationModule } from 'ngx-bootstrap/pagination';
 import { CollapseModule } from 'ngx-bootstrap/collapse';
 import { ProgressbarModule } from 'ngx-bootstrap/progressbar';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
-import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { AppComponent } from './app/app.component';
-import { TranslateHttpLoader } from '@ngx-translate/http-loader';
+import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { provideRouter, Routes, withComponentInputBinding } from '@angular/router';
 import { IsLoggedInGuard } from './app/authentication/guards/is-logged-in.guard';
 import { LoginFormComponent } from './app/authentication/login-form/login-form.component';
@@ -31,10 +31,6 @@ function loadProfileFactory(profileService: ProfileService) {
   return () => profileService.getProfile().pipe(switchMap(x => {
     return of(x != null)
   }));
-}
-
-function HttpLoaderFactory(http: HttpClient) {
-  return new TranslateHttpLoader(http);
 }
 
 if (environment.production) {
@@ -88,21 +84,21 @@ bootstrapApplication(AppComponent, {
       CollapseModule,
       ProgressbarModule,
       AccordionModule,
-      TranslateModule.forRoot({
-        defaultLanguage: 'en',
-        loader: {
-          provide: TranslateLoader,
-          useFactory: HttpLoaderFactory,
-          deps: [HttpClient]
-        }
-      }), FormsModule),
+      FormsModule),
     httpInterceptorProviders,
+    provideTranslateService({
+      fallbackLang: 'en',
+      loader: provideTranslateHttpLoader({
+        prefix: '/assets/i18n/',
+        suffix: '.json'
+      })
+    }),
     { provide: LocationStrategy, useClass: HashLocationStrategy },
     provideAppInitializer(() => {
       const initializerFn = (loadProfileFactory)(inject(ProfileService));
       return initializerFn();
     }),
-    provideHttpClient(withInterceptorsFromDi()),
+    provideHttpClient(withXhr(), withInterceptorsFromDi()),
     provideRouter(routes, withComponentInputBinding())
   ]
 })

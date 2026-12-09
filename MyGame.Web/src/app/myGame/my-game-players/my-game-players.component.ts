@@ -1,14 +1,15 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { MyGameState, MyGameStateParticipant } from '../models/my-game-state';
 import { MyGameService } from '../my-game.service';
 
 import { MyGamePlayerComponent } from '../my-game-player/my-game-player.component';
-import { ProfileService } from 'src/app/authentication/profile.service';
+import { ProfileService } from '@/src/app/authentication/profile.service';
 
 @Component({
     selector: 'app-my-game-players',
     templateUrl: './my-game-players.component.html',
     styleUrls: ['./my-game-players.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MyGamePlayerComponent]
 })
 export class MyGamePlayersComponent implements OnInit, OnChanges {

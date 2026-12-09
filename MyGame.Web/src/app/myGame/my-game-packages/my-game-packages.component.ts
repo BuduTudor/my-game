@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MyGamePackageListInfo } from '../models/my-game-package-list-info';
 import { MyGameService } from '../my-game.service';
 import { RouterLink } from '@angular/router';
@@ -10,6 +10,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'app-my-game-packages',
     templateUrl: './my-game-packages.component.html',
     styleUrls: ['./my-game-packages.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, PaginationComponent, DatePipe, TranslatePipe]
 })
 export class MyGamePackagesComponent implements OnInit {

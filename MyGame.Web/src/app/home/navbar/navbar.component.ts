@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { AuthenticationService } from 'src/app/authentication/authentication.service';
-import { ProfileService } from 'src/app/authentication/profile.service';
+import { AuthenticationService } from '@/src/app/authentication/authentication.service';
+import { ProfileService } from '@/src/app/authentication/profile.service';
 import { CollapseDirective } from 'ngx-bootstrap/collapse';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';

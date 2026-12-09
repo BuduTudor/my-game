@@ -1,7 +1,7 @@
-import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { of, Subject, Subscription, timer } from 'rxjs';
 import { delay } from 'rxjs/operators';
-import { environment } from 'src/environments/environment';
+import { environment } from '@/src/environments/environment';
 import { MyGameState, MyGameStateQuestionMediaPart } from '../models/my-game-state';
 
 
@@ -9,6 +9,7 @@ import { MyGameState, MyGameStateQuestionMediaPart } from '../models/my-game-sta
     selector: 'app-my-game-correct-answer',
     templateUrl: './my-game-correct-answer.component.html',
     styleUrls: ['./my-game-correct-answer.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: []
 })
 export class MyGameCorrectAnswerComponent implements OnInit, OnChanges, OnDestroy {

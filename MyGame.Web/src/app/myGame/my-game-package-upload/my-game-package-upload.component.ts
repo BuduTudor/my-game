@@ -7,7 +7,7 @@ import { HubConnection } from '@microsoft/signalr';
 import { MyGamePackageUploadProgress } from '../models/my-game-package-upload-progress';
 import { ProgressbarComponent } from 'ngx-bootstrap/progressbar';
 import { TranslatePipe } from '@ngx-translate/core';
-import { SignalrService } from 'src/app/shared/signalr/signalr.service';
+import { SignalrService } from '@/src/app/shared/signalr/signalr.service';
 import { timer } from "rxjs";
 
 @Component({

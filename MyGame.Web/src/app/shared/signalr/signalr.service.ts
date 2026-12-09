@@ -1,7 +1,7 @@
 import { inject, Injectable } from "@angular/core";
 import { HubConnectionBuilder } from "@microsoft/signalr";
-import { AuthenticationService } from "src/app/authentication/authentication.service";
-import { environment } from 'src/environments/environment';
+import { AuthenticationService } from "@/src/app/authentication/authentication.service";
+import { environment } from '@/src/environments/environment';
 import { MessagePackHubProtocol } from "@microsoft/signalr-protocol-msgpack";
 
 type SignalrHub = 'packageUpload' | 'session';

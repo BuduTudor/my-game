@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
-import { environment } from 'src/environments/environment';
+import { environment } from '@/src/environments/environment';
 import { Observable, of } from 'rxjs';
 import { MyGamePackageListInfo } from './models/my-game-package-list-info';
 import { MyGamePackageUpload } from './models/my-game-package-upload';
 import { MyGameSessionListInfo } from './models/my-game-session-list-info';
 import { MyGameCreateSessionCommand } from './models/my-game-create-session-command';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { MyGamePagination } from './models/my-game-pagination';
 import { MyGamePackageDetailsInfo } from './models/my-game-package-details-info';
 
@@ -46,7 +46,7 @@ export class MyGameService {
     formData.append("name", packageUpload.packageName);
 
     return this.httpClient.post(`${environment.apiUrl}packages`, formData, {
-      reportProgress: true,
+      reportUploadProgress: true,
       observe: 'events'
     });
   }

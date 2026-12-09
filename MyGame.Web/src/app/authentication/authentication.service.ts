@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { effect, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs/operators';
-import { environment } from 'src/environments/environment';
+import { environment } from '@/src/environments/environment';
 import { AuthenticationResult } from './models/authentication-result';
 import { CreateUser } from './models/create-user';
 

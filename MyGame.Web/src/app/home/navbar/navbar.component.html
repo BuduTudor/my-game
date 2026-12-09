@@ -12,7 +12,7 @@
       <ul class="navbar-nav">
         <li class="d-flex align-items-center">
           <a class="d-block link-dark text-decoration-none" aria-expanded="false">
-          <img [src]="profile()?.avatar ? profile()?.avatar : 'https://static.wikia.nocookie.net/siivagunner/images/4/40/Gachimuchi.jpg'" alt="mdo" class="rounded-circle" width="32" height="32">
+          <img [src]="profile()?.avatar ? $safeNavigationMigration(profile()?.avatar) : 'https://static.wikia.nocookie.net/siivagunner/images/4/40/Gachimuchi.jpg'" alt="mdo" class="rounded-circle" width="32" height="32">
           </a>
         </li> 
         <li>

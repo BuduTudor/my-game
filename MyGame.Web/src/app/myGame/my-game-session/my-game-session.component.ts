@@ -1,4 +1,4 @@
-import {Component, inject, OnDestroy, OnInit} from '@angular/core';
+import {Component, inject, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription, fromEvent, BehaviorSubject, Subject } from 'rxjs';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
@@ -11,7 +11,7 @@ import { MyGameCorrectAnswerComponent } from '../my-game-correct-answer/my-game-
 import { MyGamePlayerAnswerComponent } from '../my-game-player-answer/my-game-player-answer.component';
 import { MyGameTimerComponent } from '../my-game-timer/my-game-timer.component';
 import { MyGamePlayersComponent } from '../my-game-players/my-game-players.component';
-import { SignalrService } from 'src/app/shared/signalr/signalr.service';
+import { SignalrService } from '@/src/app/shared/signalr/signalr.service';
 import { SessionHub } from "../hubs/session.hub";
 import { SessionStateService } from "../session-state.service";
 
@@ -19,6 +19,7 @@ import { SessionStateService } from "../session-state.service";
     selector: 'app-my-game-session',
     templateUrl: './my-game-session.component.html',
     styleUrls: ['./my-game-session.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
     MyGameSidebarComponent,
     MyGameRoundGridComponent,

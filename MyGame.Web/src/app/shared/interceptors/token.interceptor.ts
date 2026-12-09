@@ -3,7 +3,7 @@ import { HttpEvent, HttpInterceptor, HttpHandler, HttpRequest } from '@angular/c
 
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { AuthenticationService } from 'src/app/authentication/authentication.service';
+import { AuthenticationService } from "@/src/app/authentication/authentication.service";
 
 @Injectable()
 export class TokenInterceptor implements HttpInterceptor {

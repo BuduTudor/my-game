@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MyGamePackageDetailsInfo } from '../models/my-game-package-details-info';
 import { MyGameService } from '../my-game.service';
@@ -9,6 +9,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'app-my-game-package',
     templateUrl: './my-game-package.component.html',
     styleUrls: ['./my-game-package.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, DatePipe, TranslatePipe]
 })
 export class MyGamePackageComponent {

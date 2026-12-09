@@ -29,7 +29,7 @@
       (change)="onAvatarChange($event)"/>
     @if (profileForm.get('avatar')?.value) {
       <img
-        [src]="profileForm.get('avatar')?.value"
+        [src]="$safeNavigationMigration(profileForm.get('avatar')?.value)"
         class="avatar mt-3" />
     }
   </fieldset>

@@ -1,10 +1,11 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription, timer } from 'rxjs';
 import { MyGameState } from '../models/my-game-state';
 
 @Component({
     selector: 'app-my-game-timer',
     templateUrl: './my-game-timer.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./my-game-timer.component.scss']
 })
 export class MyGameTimerComponent implements OnInit, OnChanges {
