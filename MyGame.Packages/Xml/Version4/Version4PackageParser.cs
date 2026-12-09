@@ -17,7 +17,7 @@ internal class Version4PackageParser(
     IMediator mediator,
     IHubContext<PackageUploadHub> packageUploadHub) : IPackageParser
 {
-    public async Task<Package?> ParseAsync(string contentFilePath)
+    public async Task<Package?> ParseAsync(Guid packageId, string contentFilePath)
     {
         var serializer = new XmlSerializer(typeof(XmlPackage));
         using var xmlReader = new XmlTextReader(contentFilePath);
@@ -28,7 +28,7 @@ internal class Version4PackageParser(
             throw new ArgumentNullException(nameof(xmlPackage));
         }
 
-        var package = new Package();
+        var package = new Package { Id = packageId};
 
         foreach (var xmlRound in xmlPackage.Rounds.Round)
         {

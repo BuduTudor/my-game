@@ -1,5 +1,3 @@
 ﻿namespace MyGame.Infrastructure.Exceptions;
 
-public class UnauthorizedException : Exception
-{
-}
+public class UnauthorizedException : Exception;

@@ -8,7 +8,7 @@ namespace MyGame.Sessions.Core;
 
 public class SessionNotStartedState : CommonSessionState
 {
-    protected override void HandleStateSpecificCommand(Session session, ICommand command, IUserContext userContext)
+    protected override void HandleStateSpecificCommand(Session session, object command, IUserContext userContext)
     {
         if (command is StartGameCommand)
         {

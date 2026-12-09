@@ -8,6 +8,7 @@ import { MyGamePackageUploadProgress } from '../models/my-game-package-upload-pr
 import { ProgressbarComponent } from 'ngx-bootstrap/progressbar';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SignalrService } from 'src/app/shared/signalr/signalr.service';
+import { timer } from "rxjs";
 
 @Component({
   selector: 'app-my-game-package-upload',
@@ -67,7 +68,7 @@ export class MyGamePackageUploadComponent implements OnInit, OnDestroy {
         next: (event: HttpEvent<any>) => {
           switch (event.type) {
             case HttpEventType.UploadProgress:
-              var eventTotal = event.total ? event.total : 0;
+              const eventTotal = event.total ? event.total : 0;
               this.loadedPercentage.set(Math.round(event.loaded / eventTotal * 100));
               break;
             case HttpEventType.Response:
@@ -105,14 +106,15 @@ export class MyGamePackageUploadComponent implements OnInit, OnDestroy {
     this.hubConnection = await this.signalrService.createHubConnection('packageUpload');
 
     this.hubConnection.on('ProgressUpdate', (event: MyGamePackageUploadProgress) => {
-      if (event.packageId != this.uploadedPackageId()) return;
-
-      if (event.message == "Finished") {
-        this.router.navigate(['/packages/', event.packageId]);
-        return;
-      }
+      if (event.PackageId != this.uploadedPackageId()) return;
 
       this.uploadMessages.set([event, ...this.uploadMessages().splice(0, 19)]);
+
+      if (event.Message == "Portal.Finished") {
+        timer(5000).subscribe(() => {
+          this.router.navigate(['/packages/', event.PackageId]);
+        });
+      }
     });
   }
 }

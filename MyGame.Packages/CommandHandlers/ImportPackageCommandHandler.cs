@@ -12,19 +12,20 @@ using Quartz;
 namespace MyGame.Packages.CommandHandlers;
 
 public class ImportPackageCommandHandler(
-    MyGameContext myGameContext,
+    IDbContextFactory<MyGameContext> contextFactory,
     IStorageService storageService,
     IUserContext userContext,
     ISchedulerFactory schedulerFactory) : ICommandHandler<ImportPackageCommand, Guid>
 {
     public async ValueTask<Guid> Handle(ImportPackageCommand command, CancellationToken cancellationToken)
     {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
         using var stream = new MemoryStream();
         await command.File.CopyToAsync(stream, cancellationToken);
         stream.Position = 0;
 
         var checksum = storageService.ComputeHash(stream);
-        var existingPackage = await GetPackageByChecksum(checksum);
+        var existingPackage = await GetPackageByChecksum(context, checksum);
         if (existingPackage != null) throw new ConflictException(existingPackage.Id, existingPackage.Name);
 
         stream.Position = 0;
@@ -39,8 +40,8 @@ public class ImportPackageCommandHandler(
             Checksum = checksum,
             UserId = userContext.Id
         };
-        myGameContext.Packages.Add(package);
-        await myGameContext.SaveChangesAsync(cancellationToken);
+        context.Packages.Add(package);
+        await context.SaveChangesAsync(cancellationToken);
 
         var job = JobBuilder.Create<ImportPackageJob>()
             .WithIdentity("name", package.Id.ToString())
@@ -58,7 +59,7 @@ public class ImportPackageCommandHandler(
         return package.Id;
     }
 
-    private async Task<PackageEntity?> GetPackageByChecksum(string checksum) => await myGameContext
+    private async Task<PackageEntity?> GetPackageByChecksum(MyGameContext context, string checksum) => await context
         .Packages
         .AsNoTracking()
         .Where(x => x.Checksum == checksum)

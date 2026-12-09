@@ -10,11 +10,12 @@ using System.Text.Json;
 
 namespace MyGame.Packages.QueryHandlers;
 
-public class GetPackageListItemsQueryHandler(MyGameContext myGameContext) : IQueryHandler<GetPackageListItemsQuery, PaginatedResult<PackageListItem>>
+public class GetPackageListItemsQueryHandler(IDbContextFactory<MyGameContext> contextFactory) : IQueryHandler<GetPackageListItemsQuery, PaginatedResult<PackageListItem>>
 {
     public async ValueTask<PaginatedResult<PackageListItem>> Handle(GetPackageListItemsQuery query, CancellationToken cancellationToken)
     {
-        var items = await myGameContext
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+        var items = await context
             .Packages
             .AsNoTracking()
             .Include(x => x.User)

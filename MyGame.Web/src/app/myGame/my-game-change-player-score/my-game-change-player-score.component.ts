@@ -32,12 +32,12 @@ export class MyGameChangePlayerScoreComponent implements OnInit {
   }
 
   changeScore() {
-    this.myGameService.changePlayerScore(this.sessionId, {
-      playerId: this.playerId,
-      score: this.scoreForm.value.score || this.playerScore
-    }).subscribe(() => {
-      this.bsModalRef.hide();
-    });
+    // this.myGameService.changePlayerScore(this.sessionId, {
+    //   playerId: this.playerId,
+    //   score: this.scoreForm.value.score || this.playerScore
+    // }).subscribe(() => {
+    //   this.bsModalRef.hide();
+    // });
   }
 
   cancel() {

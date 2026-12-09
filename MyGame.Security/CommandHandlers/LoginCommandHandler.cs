@@ -14,7 +14,7 @@ using System.Text;
 
 namespace MyGame.Security.CommandHandlers;
 
-public class LoginCommandHandler(MyGameContext myGameContext, IOptions<SecurityOptions> securityOptions, IPasswordHasher passwordHasher) : ICommandHandler<LoginCommand, AuthenticationResult>
+public class LoginCommandHandler(IDbContextFactory<MyGameContext> contextFactory, IOptions<SecurityOptions> securityOptions, IPasswordHasher passwordHasher) : ICommandHandler<LoginCommand, AuthenticationResult>
 {
     public async ValueTask<AuthenticationResult> Handle(LoginCommand command, CancellationToken cancellationToken)
     {
@@ -38,7 +38,9 @@ public class LoginCommandHandler(MyGameContext myGameContext, IOptions<SecurityO
 
     private async Task<UserEntity?> FindUserAsync(string username, CancellationToken cancellationToken)
     {
-        return await myGameContext
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+        
+        return await context
             .Users
             .Include(x => x.Claims)
             .AsNoTracking()
@@ -54,7 +56,7 @@ public class LoginCommandHandler(MyGameContext myGameContext, IOptions<SecurityO
         {
             Subject = new ClaimsIdentity(
             [
-                new Claim(ClaimTypes.Name, user.Username.ToString()),
+                new Claim(ClaimTypes.Name, user.Username),
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 ..user.Claims.Select(x => new Claim("permission", x.Value)),
             ]),

@@ -6,6 +6,7 @@ using MyGame.Infrastructure;
 using MyGame.Infrastructure.Configuration;
 using MyGame.Infrastructure.Middlewares;
 using MyGame.Packages.Hubs;
+using MyGame.Security.Middlewares;
 using MyGame.Sessions.Hubs;
 using Quartz;
 
@@ -25,6 +26,7 @@ builder.Services.AddCors(options =>
             policyBuilder
                 .AllowAnyMethod()
                 .AllowAnyHeader()
+                .AllowCredentials()
                 .WithOrigins("http://localhost:4200"));
 });
 
@@ -34,12 +36,13 @@ builder.Services.AddSignalR()
 builder.Services.AddMediator(config =>
 {
     config.Namespace = "MyGame.Mediator";
-    config.ServiceLifetime = ServiceLifetime.Transient;
+    config.ServiceLifetime = ServiceLifetime.Singleton;
 });
 
 var connectionString = builder.Configuration.GetConnectionString("MyGameDatabase");
 
-builder.Services.AddDbContext<MyGameContext>(options => options.UseNpgsql(connectionString));
+builder.Services.AddDbContext<MyGameContext>(options => options.UseNpgsql(connectionString),
+    optionsLifetime: ServiceLifetime.Singleton);
 builder.Services.AddDbContextFactory<MyGameContext>(options => options.UseNpgsql(connectionString));
 
 var storageOptionsSection = builder.Configuration.GetSection("StorageOptions");
@@ -112,6 +115,7 @@ app.UseStaticFiles(new StaticFileOptions
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.UseMiddleware<UserContextMiddleware>();
 app.UseMiddleware<ExceptionMiddleware>();
 
 app.MapControllers();

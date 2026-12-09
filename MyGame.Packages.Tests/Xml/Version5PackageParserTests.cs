@@ -11,6 +11,7 @@ namespace MyGame.Packages.Tests.Xml;
 
 public class Version5PackageParserTests : BasePackageParserTests
 {
+    private readonly Guid _packageId = Guid.NewGuid();
     private readonly IHubContext<PackageUploadHub> _hubContext = A.Fake<IHubContext<PackageUploadHub>>();
     private readonly IOptions<StorageOptions> _options = Options.Create(new StorageOptions());
     private readonly IMediator _mediator = A.Fake<IMediator>();
@@ -24,7 +25,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme1_Question_1()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.FirstOrDefault()?.Questions.ElementAtOrDefault(0);
         Assert.NotNull(question);
@@ -46,7 +47,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme1_Question_2()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.FirstOrDefault()?.Questions.ElementAtOrDefault(1);
         Assert.NotNull(question);
@@ -68,7 +69,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme1_Question_3()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.FirstOrDefault()?.Questions.ElementAtOrDefault(2);
         Assert.NotNull(question);
@@ -93,7 +94,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme1_Question_4()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.FirstOrDefault()?.Questions.ElementAtOrDefault(3);
         Assert.NotNull(question);
@@ -119,7 +120,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme1_Question_5()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.FirstOrDefault()?.Questions.ElementAtOrDefault(4);
         Assert.NotNull(question);
@@ -144,7 +145,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme1_Question_6()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.FirstOrDefault()?.Questions.ElementAtOrDefault(5);
         Assert.NotNull(question);
@@ -165,7 +166,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme2_Question_1()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.ElementAtOrDefault(1)?.Questions.ElementAtOrDefault(0);
         Assert.NotNull(question);
@@ -191,7 +192,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme2_Question_2()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.ElementAtOrDefault(1)?.Questions.ElementAtOrDefault(1);
         Assert.NotNull(question);
@@ -217,7 +218,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme2_Question_3()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.ElementAtOrDefault(1)?.Questions.ElementAtOrDefault(2);
         Assert.NotNull(question);
@@ -243,7 +244,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme2_Question_4()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.ElementAtOrDefault(1)?.Questions.ElementAtOrDefault(3);
         Assert.NotNull(question);
@@ -269,7 +270,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme2_Question_5()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.ElementAtOrDefault(1)?.Questions.ElementAtOrDefault(4);
         Assert.NotNull(question);
@@ -295,7 +296,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme2_Question_6()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.ElementAtOrDefault(1)?.Questions.ElementAtOrDefault(5);
         Assert.NotNull(question);
@@ -321,7 +322,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme2_Question_7()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.ElementAtOrDefault(1)?.Questions.ElementAtOrDefault(6);
         Assert.NotNull(question);
@@ -347,7 +348,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme3_Question_1()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.ElementAtOrDefault(2)?.Questions.ElementAtOrDefault(0);
         Assert.NotNull(question);
@@ -370,7 +371,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme3_Question_2()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.ElementAtOrDefault(2)?.Questions.ElementAtOrDefault(1);
         Assert.NotNull(question);
@@ -393,7 +394,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme3_Question_3()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.ElementAtOrDefault(2)?.Questions.ElementAtOrDefault(2);
         Assert.NotNull(question);
@@ -416,7 +417,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme3_Question_4()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.ElementAtOrDefault(2)?.Questions.ElementAtOrDefault(3);
         Assert.NotNull(question);
@@ -439,7 +440,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme3_Question_5()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.ElementAtOrDefault(2)?.Questions.ElementAtOrDefault(4);
         Assert.NotNull(question);
@@ -462,7 +463,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme3_Question_6()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.ElementAtOrDefault(2)?.Questions.ElementAtOrDefault(5);
         Assert.NotNull(question);
@@ -485,7 +486,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme4_Question_1()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.ElementAtOrDefault(3)?.Questions.ElementAtOrDefault(0);
         Assert.NotNull(question);
@@ -509,7 +510,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme4_Question_2()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.ElementAtOrDefault(3)?.Questions.ElementAtOrDefault(1);
         Assert.NotNull(question);
@@ -536,7 +537,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme4_Question_3()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.ElementAtOrDefault(3)?.Questions.ElementAtOrDefault(2);
         Assert.NotNull(question);
@@ -563,7 +564,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Round1_Theme4_Question_4()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
         
         var question = package?.Rounds.FirstOrDefault()?.Themes.ElementAtOrDefault(3)?.Questions.ElementAtOrDefault(3);
         Assert.NotNull(question);
@@ -590,7 +591,7 @@ public class Version5PackageParserTests : BasePackageParserTests
     [Fact]
     public async Task Should_Load_Final_Round()
     {
-        var package = await _sut.ParseAsync(Content);
+        var package = await _sut.ParseAsync(_packageId, Content);
 
         Assert.NotNull(package);
         var round = package.Rounds.Last();

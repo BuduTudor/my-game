@@ -7,19 +7,12 @@ using MyGame.Database;
 using MyGame.Database.Entities;
 using MyGame.Infrastructure.Configuration;
 using MyGame.Packages.Contracts.Messages;
-using MyGame.Packages.Contracts.Models;
-using MyGame.Packages.Extensions;
 using MyGame.Packages.Hubs;
 using Quartz;
-using System.Diagnostics;
-using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using System.Xml;
-using System.Xml.Serialization;
 using MyGame.Packages.Xml;
-using MyGame.Packages.Xml.Version4;
 
 namespace MyGame.Packages.Jobs;
 
@@ -53,18 +46,18 @@ public partial class ImportPackageJob(
                 package.ProcessedAt = DateTimeOffset.UtcNow;
                 package.ProcessingStatus = Database.Models.PackageProcessingStatus.Failed;
                 await myGameContext.SaveChangesAsync();
-                await SendUploadProgress(packageId, "Failed", new object());
+                await SendUploadProgress(packageId, "Portal.Failed", new object());
                 return;
             }
 
-            var parsedPackage = await packageParser.ParseAsync(contentFilePath);
+            var parsedPackage = await packageParser.ParseAsync(packageId, contentFilePath);
             if (parsedPackage == null)
             {
                 package.ProcessingMessage = "Could not parse package";
                 package.ProcessedAt = DateTimeOffset.UtcNow;
                 package.ProcessingStatus = Database.Models.PackageProcessingStatus.Failed;
                 await myGameContext.SaveChangesAsync();
-                await SendUploadProgress(packageId, "Failed", new object());
+                await SendUploadProgress(packageId, "Portal.Failed", new object());
                 return;
             }
 
@@ -76,7 +69,7 @@ public partial class ImportPackageJob(
             package.ProcessingStatus = Database.Models.PackageProcessingStatus.Completed;
             await myGameContext.SaveChangesAsync();
 
-            await SendUploadProgress(packageId, "Finished", new object());
+            await SendUploadProgress(packageId, "Portal.Finished", new object());
         }
         catch (Exception ex)
         {

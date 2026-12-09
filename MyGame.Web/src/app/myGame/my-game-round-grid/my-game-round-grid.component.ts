@@ -42,15 +42,15 @@ export class MyGameRoundGridComponent implements OnInit, OnDestroy {
   }
 
   selectQuestion(questionId: string) {
-    this.myGameService
-      .selectQuestion(this.state.id, questionId)
-      .subscribe(() => {});
+    // this.myGameService
+    //   .selectQuestion(this.state.id, questionId)
+    //   .subscribe(() => {});
   }
 
   removeTheme(themeId: string) {
-    this.myGameService
-      .removeTheme(this.state.id, themeId)
-      .subscribe(() => {});
+    // this.myGameService
+    //   .removeTheme(this.state.id, themeId)
+    //   .subscribe(() => {});
   }
 
   get canSelectQuestions(): boolean {

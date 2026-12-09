@@ -47,6 +47,6 @@ export class MyGamePlayersComponent implements OnInit, OnChanges {
   }
 
   addPlayer() {
-    this.myGameService.addPlayer(this.state.id).subscribe(() => {});
+    // this.myGameService.addPlayer(this.state.id).subscribe(() => {});
   }
 }

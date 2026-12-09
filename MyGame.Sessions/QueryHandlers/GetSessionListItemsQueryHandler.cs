@@ -9,11 +9,13 @@ using MyGame.Sessions.Contracts.Responses;
 
 namespace MyGame.Sessions.QueryHandlers;
 
-public class GetSessionListItemsQueryHandler(MyGameContext myGameContext, IUserContext userContext) : IQueryHandler<GetSessionListItemsQuery, PaginatedResult<SessionListItem>>
+public class GetSessionListItemsQueryHandler(IDbContextFactory<MyGameContext> contextFactory, IUserContext userContext) : IQueryHandler<GetSessionListItemsQuery, PaginatedResult<SessionListItem>>
 {
     public async ValueTask<PaginatedResult<SessionListItem>> Handle(GetSessionListItemsQuery query, CancellationToken cancellationToken)
     {
-        var items = await myGameContext
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        var items = await context
             .Sessions
             .AsNoTracking()
             .Include(x => x.Players)

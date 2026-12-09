@@ -2,12 +2,7 @@
 
 namespace MyGame.Security.Requirements;
 
-internal class RequireAllPermissionRequirement : IAuthorizationRequirement
+internal class RequireAllPermissionRequirement(params string[] permissions) : IAuthorizationRequirement
 {
-    public RequireAllPermissionRequirement(params string[] permissions)
-    {
-        Permissions = permissions.Distinct().ToHashSet();
-    }
-
-    public ISet<string> Permissions { get; }
+    public ISet<string> Permissions { get; } = permissions.Distinct().ToHashSet();
 }

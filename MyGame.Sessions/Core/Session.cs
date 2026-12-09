@@ -1,3 +1,4 @@
+using System.Threading.Channels;
 using MyGame.Database.Entities;
 using MyGame.Packages.Contracts.Models;
 using MyGame.Sessions.Contracts.Events;
@@ -5,13 +6,15 @@ using MyGame.Sessions.Contracts.Models;
 
 namespace MyGame.Sessions.Core;
 
-public class Session(SessionGameState gameState, Package package, GameSessionRules rules)
+public class Session(Guid sessionId, SessionGameState gameState, Package package, GameSessionRules rules)
 {
-    public Guid Id { get; } = gameState.Id;
+    public Guid Id { get; } = sessionId;
     public ISessionState State { get; set; } = new SessionNotStartedState();
     public Package Package { get; set; } = package;
     public GameSessionRules Rules { get; } = rules;
     public SessionGameState GameState { get; } = gameState;
+
+    public Channel<SessionCommandEnvelope> Commands { get; } = Channel.CreateUnbounded<SessionCommandEnvelope>();
 
     private readonly Queue<Event> _events = [];
 
@@ -22,11 +25,19 @@ public class Session(SessionGameState gameState, Package package, GameSessionRul
         GameState.LastEventOccurredAt = @event.CreatedAt;
     }
     
-    public bool HasUncommitedEvents() => _events.Count != 0;
-    
-    public IEnumerable<Event> GetUncommitedEvents()
+    public bool HasUncommittedEvents() => _events.Count != 0;
+
+    public IEnumerable<Event> GetUncommittedEvents()
     {
         while (_events.TryDequeue(out var @event)) yield return @event;
+    }
+
+    public void CancelPendingCommands()
+    {
+        while (Commands.Reader.TryRead(out var envelope))
+        {
+            envelope.Response?.TrySetCanceled();
+        }
     }
 
     public bool CanExecuteAction(Guid userId)

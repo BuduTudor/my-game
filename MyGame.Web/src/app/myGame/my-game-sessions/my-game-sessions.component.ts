@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { timer, Subscription } from 'rxjs';
 import { MyGameSessionListInfo } from '../models/my-game-session-list-info';
 import { MyGameService } from '../my-game.service';
@@ -6,7 +6,11 @@ import { PaginationComponent } from 'ngx-bootstrap/pagination';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DatePipe } from '@angular/common';
+import { SignalrService } from "../../shared/signalr/signalr.service";
 
+interface Resp {
+  Message: string;
+}
 @Component({
   selector: 'app-my-game-sessions',
   templateUrl: './my-game-sessions.component.html',
@@ -16,6 +20,7 @@ import { DatePipe } from '@angular/common';
 })
 export class MyGameSessionsComponent implements OnInit, OnDestroy {
   private intervalSubscription!: Subscription;
+  private signalrService = inject(SignalrService);
 
   totalSessions: number = 0;
   page: number = 1;
@@ -27,6 +32,13 @@ export class MyGameSessionsComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
+    this.signalrService.createHubConnection('session')
+      .then(x => {
+        x.invoke<Resp>('Hello').then((res) => {
+          console.log(res);
+          return x.stop();
+        });
+      })
     this.loadSessions();
   }
 

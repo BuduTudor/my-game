@@ -36,7 +36,7 @@ internal class GameSessionMessageSenderService(
             {
                 try
                 {
-                    await sessionHub.Clients.Groups(message.SessionId.ToString()).SendAsync(message.Name, message.Message, cancellationToken);
+                    await sessionHub.Clients.Groups(message.SessionId.ToString()).SendAsync(message.Name, message.Payload, cancellationToken);
                 }
                 catch (Exception ex)
                 {

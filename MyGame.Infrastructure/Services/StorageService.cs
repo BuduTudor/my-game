@@ -46,7 +46,7 @@ internal class StorageService(IOptions<StorageOptions> storageOptions) : IStorag
     {
         if (!Directory.Exists(directory) || !directory.StartsWith(storageOptions.Value.Path)) return;
 
-        Directory.Delete(directory);
+        Directory.Delete(directory, true);
     }
 
     public void DeleteFile(string filePath)

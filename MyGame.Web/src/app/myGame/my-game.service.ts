@@ -7,10 +7,6 @@ import { MyGamePackageListInfo } from './models/my-game-package-list-info';
 import { MyGamePackageUpload } from './models/my-game-package-upload';
 import { MyGameSessionListInfo } from './models/my-game-session-list-info';
 import { MyGameCreateSessionCommand } from './models/my-game-create-session-command';
-import { MyGameBetCommand } from './models/my-game-bet-command';
-import { MyGameFinaleAnswerCommand } from './models/my-game-finale-answer-command';
-import { MyGameChangePlayerScoreCommand } from './models/my-game-change-player-score-command';
-import { MyGameFinaleBetCommand } from './models/my-game-finale-bet-command';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { MyGamePagination } from './models/my-game-pagination';
 import { MyGamePackageDetailsInfo } from './models/my-game-package-details-info';
@@ -77,73 +73,5 @@ export class MyGameService {
 
   createSession(command: MyGameCreateSessionCommand): Observable<string> {
     return this.httpClient.post<string>(`${environment.apiUrl}sessions`, command);
-  }
-
-  join(sessionId: string) {
-    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/join`, {});
-  }
-
-  ready(sessionId: string): Observable<boolean> {
-    return this.httpClient.put<boolean>(`${environment.apiUrl}sessions/${sessionId}/readiness`, {});
-  }
-
-  selectQuestion(sessionId: string, questionId: string) {
-    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/questions/${questionId}/select`, {});
-  }
-
-  selectPlayer(sessionId: string, playerId: string) {
-    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/players/${playerId}/select`, {});
-  }
-
-  pauseSession(sessionId: string) {
-    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/pause`, {});
-  }
-
-  startSession(sessionId: string) {
-    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/start`, {});
-  }
-
-  restartSession(sessionId: string) {
-    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/restart`, {});
-  }
-
-  answerQuestion(sessionId: string) {
-    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/answer`, {});
-  }
-
-  submitShowmanQuestionDecision(sessionId: string, value: boolean) {
-    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/answer/correctness/${value}`, {});
-  }
-
-  submitBet(sessionId: string, command: MyGameBetCommand) {
-    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/bet`, command);
-  }
-
-  nextRound(sessionId: string) {
-    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/nextRound`, {});
-  }
-
-  skipQuestion(sessionId: string) {
-    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/questions/skip`, {});
-  }
-
-  removeTheme(sessionId: string, themeId: string) {
-    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/themes/${themeId}/remove`, {});
-  }
-
-  submitFinaleAnswer(sessionId: string, command: MyGameFinaleAnswerCommand) {
-    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/answer/finale`, command);
-  }
-
-  submitFinaleBet(sessionId: string, command: MyGameFinaleBetCommand) {
-    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/bet/finale`, command);
-  }
-
-  changePlayerScore(sessionId: string, command: MyGameChangePlayerScoreCommand) {
-    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/players/score`, command);
-  }
-
-  addPlayer(sessionId: string) {
-    return this.httpClient.put(`${environment.apiUrl}sessions/${sessionId}/players/add`, {});
   }
 }

@@ -1,69 +1,69 @@
 ﻿using Mediator;
 using Microsoft.EntityFrameworkCore;
 using MyGame.Database;
+using MyGame.Security.Contracts.Models;
 using MyGame.Security.Contracts.Services;
 using MyGame.Sessions.Contracts.Commands;
 using MyGame.Sessions.Contracts.Models;
+using MyGame.Sessions.Core;
 using MyGame.Sessions.Services;
 using System.Text.Json;
+using MyGame.Database.Entities;
 using MyGame.Packages.Contracts.Queries;
-using MyGame.Sessions.Contracts.Events;
-using MyGame.Sessions.Core;
 
 namespace MyGame.Sessions.CommandHandlers;
 
 public class JoinSessionCommandHandler(
-    MyGameContext myGameContext,
+    IDbContextFactory<MyGameContext> contextFactory,
     IGameSessionStorage gameSessionStorage,
     IUserContext userContext,
-    IMediator mediator) : ICommandHandler<JoinSessionCommand, bool>
+    IMediator mediator) : ICommandHandler<JoinSessionCommand, JoinSessionResult>
 {
-    public async ValueTask<bool> Handle(JoinSessionCommand command, CancellationToken cancellationToken)
-    {
-        var session = await LoadSessionAsync(command.SessionId, cancellationToken);
-        if (session == null) return false;
-        
-        var user = await myGameContext
-            .Users
-            .Where(x => x.Id == userContext.Id)
-            .FirstOrDefaultAsync(cancellationToken);
-        if (user == null) return false;
+    private static readonly TimeSpan JoinTimeout = TimeSpan.FromSeconds(5);
 
-        SessionParticipant? participant = null;
-        if (session.GameState.Showman.Id == user.Id)
+    public async ValueTask<JoinSessionResult> Handle(JoinSessionCommand command, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+        var session = await LoadSessionAsync(context, command.SessionId, cancellationToken);
+        if (session == null) return new JoinSessionResult(false);
+        
+        var user = await FindUserAsync(context, userContext.Id, cancellationToken);
+        if (user == null) return new JoinSessionResult(false);
+
+        var response = new TaskCompletionSource<object?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        await session.Commands.Writer.WriteAsync(new SessionCommandEnvelope(command, CreateUserSnapshot(), response), cancellationToken);
+
+        JoinSessionResult result;
+        try
         {
-            participant = session.GameState.Showman;
+            result = (JoinSessionResult)(await response.Task.WaitAsync(JoinTimeout, cancellationToken))!;
         }
-        else if (session.GameState.Players.Any(x => x.Id == user.Id))
+        catch (OperationCanceledException)
         {
-            participant = session.GameState.Players.First(x => x.Id == user.Id);
+            return new JoinSessionResult(false);
         }
-        else if (session.GameState.Players.Count < session.GameState.MaximumNumberOfPlayers)
+
+        if (result is { Successful: true, NewPlayer: true })
         {
-            participant = new SessionParticipant();
-            var sessionEntity = await myGameContext
+            context.Entry(user).State = EntityState.Unchanged;
+            var sessionEntity = await context
                 .Sessions
                 .FirstAsync(x => x.Id == command.SessionId, cancellationToken);
             sessionEntity.Players.Add(user);
-            await myGameContext.SaveChangesAsync(cancellationToken);
+            await context.SaveChangesAsync(cancellationToken);
         }
 
-        if (participant == null) return false;
-        
-        participant.IsDisconnected = false;
-        participant.DisplayName = user.DisplayName;
-        session.AddEvent(new UserConnected(participant.Id));
-
-        return true;
+        return result;
     }
-    
-    private async Task<Session?> LoadSessionAsync(Guid sessionId, CancellationToken cancellationToken)
+
+    private async Task<Session?> LoadSessionAsync(MyGameContext context, Guid sessionId, CancellationToken cancellationToken)
     {
         var session = gameSessionStorage.Get(sessionId);
         if (session != null) return session;
         
-        var sessionEntity = await myGameContext
+        var sessionEntity = await context
             .Sessions
+            .AsNoTracking()
             .Where(x => x.Id == sessionId)
             .Include(x => x.GameState)
             .FirstOrDefaultAsync(cancellationToken);
@@ -82,13 +82,14 @@ public class JoinSessionCommandHandler(
         var gameState = JsonSerializer.Deserialize<SessionGameState>(sessionEntity.GameState.Json);
         if (gameState == null) return null;
         
-        var showman = await myGameContext
+        var showman = await context
             .Users
+            .AsNoTracking()
             .Where(x => x.Id == sessionEntity.ShowmanId)
             .FirstOrDefaultAsync(cancellationToken);
         if (showman == null) return null;
 
-        session = new Session(gameState, package, new GameSessionRules
+        session = new Session(sessionId, gameState, package, new GameSessionRules
         {
             NoPenaltyForWrongAnswer = showman.NoPenaltyForWrongAnswer,
             TimeToAnswerQuestion = showman.TimeToAnswerQuestion,
@@ -102,8 +103,20 @@ public class JoinSessionCommandHandler(
             State = (ISessionState)Activator.CreateInstance(stateType)!
         };
 
-        gameSessionStorage.Add(session);
-        
-        return session;
+        return gameSessionStorage.Add(session);
     }
+
+    private UserContextData CreateUserSnapshot()
+    {
+        return new UserContextData
+        {
+            Id = userContext.Id,
+            Username = userContext.Username
+        };
+    }
+
+    private static async Task<UserEntity?> FindUserAsync(MyGameContext context, Guid userId, CancellationToken cancellationToken) => await context
+        .Users
+        .AsNoTracking()
+        .FirstOrDefaultAsync(x => x.Id == userId, cancellationToken);
 }

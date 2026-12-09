@@ -27,8 +27,8 @@ export class MyGameQuestionAnswerComponent implements OnInit {
   }
 
   handleDecision(value: boolean) {
-    this.myGameService
-      .submitShowmanQuestionDecision(this.state.id, value)
-      .subscribe(() => {});
+    // this.myGameService
+    //   .submitShowmanQuestionDecision(this.state.id, value)
+    //   .subscribe(() => {});
   }
 }

@@ -8,11 +8,13 @@ using MyGame.Security.Contracts.Services;
 
 namespace MyGame.Security.CommandHandlers;
 
-public class RegisterUserCommandHandler(IMediator mediator, MyGameContext myGameContext, IPasswordHasher passwordHasher) : ICommandHandler<CreateUserCommand, AuthenticationResult>
+public class RegisterUserCommandHandler(IMediator mediator, IDbContextFactory<MyGameContext> contextFactory, IPasswordHasher passwordHasher) : ICommandHandler<CreateUserCommand, AuthenticationResult>
 {
     public async ValueTask<AuthenticationResult> Handle(CreateUserCommand command, CancellationToken cancellationToken)
     {
-        var existingUser = await FindUserAsync(command.Username, cancellationToken);
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        var existingUser = await FindUserAsync(context, command.Username, cancellationToken);
         if (existingUser != null)
         {
             return AuthenticationResult.Failed();
@@ -26,15 +28,15 @@ public class RegisterUserCommandHandler(IMediator mediator, MyGameContext myGame
             Password = password,
             Language = command.Language
         };
-        myGameContext.Users.Add(user);
-        await myGameContext.SaveChangesAsync(cancellationToken);
+        context.Users.Add(user);
+        await context.SaveChangesAsync(cancellationToken);
 
         return await mediator.Send(new LoginCommand { Username = command.Username, Password = command.Password }, cancellationToken);
     }
 
-    private async Task<UserEntity?> FindUserAsync(string username, CancellationToken cancellationToken)
+    private async Task<UserEntity?> FindUserAsync(MyGameContext context, string username, CancellationToken cancellationToken)
     {
-        return await myGameContext
+        return await context
             .Users
             .AsNoTracking()
             .Where(x => x.Username == username)

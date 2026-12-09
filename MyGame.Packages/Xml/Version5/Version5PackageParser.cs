@@ -16,7 +16,7 @@ internal class Version5PackageParser(
     IOptions<StorageOptions> storageOptions,
     IMediator mediator) : IPackageParser
 {
-    public async Task<Package?> ParseAsync(string contentFilePath)
+    public async Task<Package?> ParseAsync(Guid packageId, string contentFilePath)
     {
         var serializer = new XmlSerializer(typeof(XmlPackage));
         using var xmlReader = new XmlTextReader(contentFilePath);
@@ -27,7 +27,7 @@ internal class Version5PackageParser(
             return null;
         }
 
-        var package = new Package();
+        var package = new Package { Id = packageId };
         foreach (var round in xmlPackage.Rounds.Round)
         {
             var packageRound = await CreateRound(package.Id, round);

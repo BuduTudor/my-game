@@ -1,22 +1,25 @@
-<div class="my-game-main-grid" *ngIf="state">
-  <app-my-game-sidebar [state]="state"></app-my-game-sidebar>
-  <div class="my-game-main-grid-view">
-    <div class="my-game-main-grid-view-content" *ngIf="!state.isFinished">
-      <app-my-game-round-grid *ngIf="questionGridCanBeDisplayed" [state]="state" [selectedQuestionObservable]="selectedQuestionSubject">
-      </app-my-game-round-grid>
-      <app-my-game-message *ngIf="messageCanBeDisplayed" [state]="state">
-      </app-my-game-message>
-      <app-my-game-question *ngIf="questionCanBeDisplayed" [state]="state">
-      </app-my-game-question>
-      <app-my-game-correct-answer *ngIf="state.displayingCorrectAnswer && state.currentQuestion != null && state.userAwaitingFinaleDecision === null" [state]="state">
-      </app-my-game-correct-answer>
-      <app-my-game-player-answer *ngIf="!!state.userAwaitingFinaleDecision" [state]="state">
-      </app-my-game-player-answer>
+@if (sessionJoined) {
+  <div class="my-game-main-grid">
+    <app-my-game-sidebar></app-my-game-sidebar>
+    <div class="my-game-main-grid-view">
+<!--      <div class="my-game-main-grid-view-content" *ngIf="!state.isFinished">-->
+<!--&lt;!&ndash;        <app-my-game-round-grid *ngIf="questionGridCanBeDisplayed" [state]="state" [selectedQuestionObservable]="selectedQuestionSubject">&ndash;&gt;-->
+<!--&lt;!&ndash;        </app-my-game-round-grid>&ndash;&gt;-->
+<!--&lt;!&ndash;        <app-my-game-message *ngIf="messageCanBeDisplayed" [state]="state">&ndash;&gt;-->
+<!--&lt;!&ndash;        </app-my-game-message>&ndash;&gt;-->
+<!--&lt;!&ndash;        <app-my-game-question *ngIf="questionCanBeDisplayed" [state]="state">&ndash;&gt;-->
+<!--&lt;!&ndash;        </app-my-game-question>&ndash;&gt;-->
+<!--&lt;!&ndash;        <app-my-game-correct-answer *ngIf="state.displayingCorrectAnswer && state.currentQuestion != null && state.userAwaitingFinaleDecision === null" [state]="state">&ndash;&gt;-->
+<!--&lt;!&ndash;        </app-my-game-correct-answer>&ndash;&gt;-->
+<!--&lt;!&ndash;        <app-my-game-player-answer *ngIf="!!state.userAwaitingFinaleDecision" [state]="state">&ndash;&gt;-->
+<!--&lt;!&ndash;        </app-my-game-player-answer>&ndash;&gt;-->
+<!--      </div>-->
+      <div class="my-game-main-grid-view-timer">
+<!--        <app-my-game-timer [state]="state">-->
+<!--        </app-my-game-timer>-->
+      </div>
     </div>
-    <div class="my-game-main-grid-view-timer">
-      <app-my-game-timer [state]="state">
-      </app-my-game-timer>
-    </div>
+<!--    <app-my-game-players [state]="state"></app-my-game-players>-->
   </div>
-  <app-my-game-players [state]="state"></app-my-game-players>
-</div>
+
+}

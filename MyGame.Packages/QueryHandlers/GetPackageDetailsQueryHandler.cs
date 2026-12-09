@@ -8,11 +8,12 @@ using System.Text.Json;
 
 namespace MyGame.Packages.QueryHandlers;
 
-public class GetPackageDetailsQueryHandler(MyGameContext myGameContext) : IQueryHandler<GetPackageDetailsQuery, PackageDetails?>
+public class GetPackageDetailsQueryHandler(IDbContextFactory<MyGameContext> contextFactory) : IQueryHandler<GetPackageDetailsQuery, PackageDetails?>
 {
     public async ValueTask<PackageDetails?> Handle(GetPackageDetailsQuery query, CancellationToken cancellationToken)
     {
-        var package = await myGameContext
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+        var package = await context
             .Packages
             .AsNoTracking()
             .Include(x => x.User)

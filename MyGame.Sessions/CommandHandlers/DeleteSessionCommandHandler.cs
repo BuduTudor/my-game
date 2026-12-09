@@ -6,21 +6,23 @@ using MyGame.Sessions.Services;
 
 namespace MyGame.Sessions.CommandHandlers;
 
-public class DeleteSessionCommandHandler(MyGameContext myGameContext, IGameSessionStorage gameSessionStorage) : ICommandHandler<DeleteSessionCommand>
+public class DeleteSessionCommandHandler(IDbContextFactory<MyGameContext> contextFactory, IGameSessionStorage gameSessionStorage) : ICommandHandler<DeleteSessionCommand>
 {
     public async ValueTask<Unit> Handle(DeleteSessionCommand command, CancellationToken cancellationToken)
     {
         gameSessionStorage.Delete(command.SessionId);
 
-        var session = await myGameContext
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        var session = await context
             .Sessions
             .Where(x => x.Id == command.SessionId)
             .FirstOrDefaultAsync(cancellationToken);
         if (session == null) return Unit.Value;
 
-        myGameContext.Remove(session);
+        context.Remove(session);
 
-        await myGameContext.SaveChangesAsync(cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
 
         return Unit.Value;
     }

@@ -18,7 +18,7 @@ public class SelectingQuestionState : CommonSessionState
         session.GameState.Timer = SessionTimer.Create(session.Rules.TimeToChooseQuestionByPlayers);
     }
 
-    protected override void HandleStateSpecificCommand(Session session, ICommand command, IUserContext userContext)
+    protected override void HandleStateSpecificCommand(Session session, object command, IUserContext userContext)
     {
         if (command is SelectQuestionCommand selectQuestionCommand)
         {

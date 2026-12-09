@@ -8,11 +8,12 @@ using MyGame.Security.Contracts.Services;
 
 namespace MyGame.Security.CommandHandlers;
 
-public class UpdateProfileCommandHandler(MyGameContext myGameContext, IUserContext userContext, IStorageService storageService) : ICommandHandler<UpdateProfileCommand>
+public class UpdateProfileCommandHandler(IDbContextFactory<MyGameContext> contextFactory, IUserContext userContext, IStorageService storageService) : ICommandHandler<UpdateProfileCommand>
 {
     public async ValueTask<Unit> Handle(UpdateProfileCommand command, CancellationToken cancellationToken)
     {
-        var user = await myGameContext
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+        var user = await context
             .Users
             .Where(x => x.Id == userContext.Id)
             .FirstOrDefaultAsync(cancellationToken);
@@ -41,7 +42,7 @@ public class UpdateProfileCommandHandler(MyGameContext myGameContext, IUserConte
             }
         }
 
-        await myGameContext.SaveChangesAsync(cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
 
         return Unit.Value;
     }

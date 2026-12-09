@@ -12,7 +12,7 @@ public class SessionEntity
     public int CurrentRound { get; set; }
     public int TotalRounds { get; set; }
     public Guid ShowmanId { get; set; }
-    public UserEntity Showman { get; set; } = new();
-    public ICollection<UserEntity> Players { get; set; } = new List<UserEntity>();
-    public SessionGameStateEntity GameState { get; set; } = new();
+    public UserEntity Showman { get; set; } = null!;
+    public ICollection<UserEntity> Players { get; set; } = [];
+    public SessionGameStateEntity GameState { get; set; } = null!;
 }

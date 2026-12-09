@@ -7,11 +7,12 @@ using MyGame.Packages.Contracts.Queries;
 
 namespace MyGame.Packages.QueryHandlers;
 
-public class GetPackageQueryHandler(MyGameContext myGameContext) : IQueryHandler<GetPackageQuery, Package?>
+public class GetPackageQueryHandler(IDbContextFactory<MyGameContext> contextFactory) : IQueryHandler<GetPackageQuery, Package?>
 {
     public async ValueTask<Package?> Handle(GetPackageQuery query, CancellationToken cancellationToken)
     {
-        var package = await myGameContext
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+        var package = await context
             .Packages
             .AsNoTracking()
             .Include(x => x.User)

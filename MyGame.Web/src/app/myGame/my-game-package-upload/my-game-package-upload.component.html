@@ -48,9 +48,9 @@
       </div>
       <div class="col-12">
         <ul class="list-group">
-          @for (message of uploadMessages(); track message.id) {
+          @for (message of uploadMessages(); track message.Id) {
             <li class="list-group-item p-2">
-              {{ message.message | translate: message.parameters }}
+              {{ message.Message | translate: message.Parameters }}
             </li>
           }
         </ul>

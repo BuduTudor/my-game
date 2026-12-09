@@ -57,7 +57,9 @@
     "ProcessingRound": "Processing round: {{name}}",
     "ProcessingTheme": "Processing theme: {{name}}",
     "DurationLookup": "Looking up the duration for media of type: {{mediaType}}",
-    "UnexpectedProcessingError": "Unexpecpted error occurred during processing",
+    "UnexpectedProcessingError": "Unexpected error occurred during processing",
+    "Failed": "Package processing failed",
+    "Finished": "Package processing finished. Redirecting in 5 seconds ...",
     "Left": "Left",
     "Right": "Right",
     "AlreadyHaveAnAccount": "Already have an account?"

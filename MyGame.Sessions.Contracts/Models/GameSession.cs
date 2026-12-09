@@ -1,4 +1,4 @@
-﻿using MyGame.Security.Contracts.Services;
+﻿using MyGame.Security.Contracts.Models;
 
 namespace MyGame.Sessions.Contracts.Models;
 
@@ -76,11 +76,11 @@ public class GameSession
         return players[0].Id;
     }
 
-    public ImpersonatedUserContext? GetImpersonatedUser(Guid userId)
+    public UserContextData? GetImpersonatedUser(Guid userId)
     {
         var user = Showman.Id == userId ? Showman : Players.FirstOrDefault(x => x.Id == userId);
         return user != null
-            ? new(user.Id, user.Username)
+            ? new UserContextData { Id = user.Id, Username = user.Username }
             : null;
     }
 }

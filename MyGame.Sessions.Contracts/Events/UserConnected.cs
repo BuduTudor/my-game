@@ -1,6 +1,9 @@
+using MyGame.Sessions.Contracts.Models;
+
 namespace MyGame.Sessions.Contracts.Events;
 
-public class UserConnected(Guid userId) : Event
+public class UserConnected(SessionParticipant participant) : Event
 {
-    public Guid UserId { get; } = userId;
+    public Guid UserId { get; } = participant.Id;
+    public string DisplayName { get; } = participant.DisplayName;
 }

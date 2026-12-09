@@ -15,8 +15,8 @@ public abstract class ApiControllerBase(IMediator mediator) : ControllerBase
 
         Response.Headers.Append("Access-Control-Expose-Headers", "X-Pagination");
         Response.Headers.Append("X-Pagination", result.TotalItemsCount.ToString());
-
-        return result.Items.Select(x => mapper(x)).ToList();
+        
+        return result.Items.Select(mapper).ToList();
     }
 
     protected async Task<ActionResult<ICollection<TResult>>> PaginateAsync<TResult>(PaginatedQuery<TResult> query, CancellationToken cancellationToken = default)

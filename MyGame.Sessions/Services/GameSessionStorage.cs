@@ -18,9 +18,10 @@ internal class GameSessionStorage : IGameSessionStorage
         }
     }
 
-    public void Add(Session session)
+    public Session Add(Session session)
     {
-        if (_gameSessions.ContainsKey(session.Id)) return;
+        if (!_gameSessions.TryAdd(session.Id, session))
+            return _gameSessions[session.Id];
 
         var minimumSessionsIndex = 0;
         for (var i = 1; i < _workerBags.Count; ++i)
@@ -32,12 +33,14 @@ internal class GameSessionStorage : IGameSessionStorage
         }
 
         _workerBags[minimumSessionsIndex].TryAdd(session.Id, session);
-        _gameSessions.TryAdd(session.Id, session);
+        return session;
     }
 
     public void Delete(Guid sessionId)
     {
-        _gameSessions.TryRemove(sessionId, out var _);
+        if (!_gameSessions.TryRemove(sessionId, out var session)) return;
+
+        session.CancelPendingCommands();
 
         foreach (var bag in _workerBags.Values)
         {

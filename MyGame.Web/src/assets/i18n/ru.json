@@ -55,6 +55,11 @@
     "Russian": "Русский",
     "PackageProcessingProgress": "Прогресс обработки пака",
     "ProcessingRound": "Обрабатывается раунд: {{name}}",
+    "UnexpectedProcessingError": "Unexpected error occurred during processing",
+    "Failed": "Обработка неудалась",
+    "Finished": "Обработка окончена. Переход через 5 секунд ...",
+    "Left": "Налево",
+    "Right": "Направо",
     "ProcessingTheme": "Обрабатывается тема: {{name}}",
     "DurationLookup": "Определение длины воспроизведения для медиафайла типа: {{mediaType}}",
     "AlreadyHaveAnAccount": "Уже есть аккаунт?"

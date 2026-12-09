@@ -1,46 +1,56 @@
 ﻿using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.EntityFrameworkCore;
-using MyGame.Database;
+using Microsoft.Extensions.Logging;
 using MyGame.Security.Contracts.Extensions;
+using MyGame.Security.Contracts.Services;
 using MyGame.Sessions.Contracts.Commands;
-using MyGame.Sessions.Services;
 
 namespace MyGame.Sessions.Hubs;
 
 [Authorize]
 public class SessionHub(
-    IDbContextFactory<MyGameContext> contextFactory,
-    IGameSessionStorage gameSessionStorage,
+    ILogger<SessionHub> logger,
+    IUserContext userContext,
     IMediator mediator)
     : Hub
 {
-    public async Task JoinSession(Guid sessionId)
+    private Guid? _sessionId;
+
+    public async Task<JoinSessionResult> JoinSession(Guid sessionId)
     {
-        var id = Context.User?.GetId();
-        if (id == null) return;
+        ICommand<JoinSessionResult> command = new JoinSessionCommand(sessionId);
+        var result = await mediator.Send(command);
 
-        await using var context = await contextFactory.CreateDbContextAsync();
-        var session = await context.Sessions
-            .Include(x => x.Players)
-            .FirstOrDefaultAsync(x => x.Id == sessionId);
-
-        if (session == null || (session.ShowmanId != id && session.Players.All(x => x.Id != id))) return;
-
+        if (!result.Successful) return result;
+        
+        logger.LogInformation("User {UserId} connected to session {SessionId}", userContext.Id, sessionId);
+        
         await Groups.AddToGroupAsync(Context.ConnectionId, sessionId.ToString());
+
+        _sessionId = sessionId;
+        return result;
+    }
+
+    public async Task<object> Hello()
+    {
+        return new
+        {
+            Message = "World"
+        };
     }
 
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
+        var sessionId = _sessionId;
         var id = Context.User?.GetId();
-        if (id == null)
+        if (sessionId == null || id == null)
         {
             await base.OnDisconnectedAsync(exception);
             return;
         }
 
-        await mediator.Send(new DisconnectUserCommand(id.Value));
+        await mediator.Send(new AddSessionCommand(sessionId.Value, new DisconnectUserCommand(sessionId.Value, id.Value)));
 
         await base.OnDisconnectedAsync(exception);
     }

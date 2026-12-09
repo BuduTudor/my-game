@@ -12,5 +12,6 @@ public class Module : DependencyModule
         services.AddSingleton<IStorageService, StorageService>();
         services.AddTransient<ExceptionMiddleware>();
         services.AddHttpContextAccessor();
+        services.AddSingleton(TimeProvider.System);
     }
 }

@@ -7,11 +7,12 @@ using MyGame.Security.Contracts.Services;
 
 namespace MyGame.Security.Queries;
 
-public class GetProfileInfoQueryHandler(MyGameContext myGameContext, IUserContext userContext) : IQueryHandler<GetProfileInfoQuery, ProfileInfo?>
+public class GetProfileInfoQueryHandler(IDbContextFactory<MyGameContext> contextFactory, IUserContext userContext) : IQueryHandler<GetProfileInfoQuery, ProfileInfo?>
 {
     public async ValueTask<ProfileInfo?> Handle(GetProfileInfoQuery query, CancellationToken cancellationToken)
     {
-        var user = await myGameContext
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+        var user = await context
             .Users
             .AsNoTracking()
             .Where(x => x.Id == userContext.Id)

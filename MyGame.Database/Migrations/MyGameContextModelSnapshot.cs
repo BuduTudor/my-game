@@ -17,7 +17,7 @@ namespace MyGame.Database.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.4")
+                .HasAnnotation("ProductVersion", "10.0.1")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -40,7 +40,7 @@ namespace MyGame.Database.Migrations
                     b.Property<string>("PackageJson")
                         .HasColumnType("text");
 
-                    b.Property<DateTime?>("ProcessedOn")
+                    b.Property<DateTimeOffset?>("ProcessedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("ProcessedPath")
@@ -54,7 +54,7 @@ namespace MyGame.Database.Migrations
                     b.Property<int>("ProcessingStatus")
                         .HasColumnType("integer");
 
-                    b.Property<DateTime>("UploadedOn")
+                    b.Property<DateTimeOffset>("UploadedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("UploadedPath")
@@ -77,13 +77,13 @@ namespace MyGame.Database.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime>("CreatedOn")
+                    b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("CurrentRound")
                         .HasColumnType("integer");
 
-                    b.Property<DateTime?>("FinishedOn")
+                    b.Property<DateTimeOffset?>("FinishedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("MaximumNumberOfPlayers")
@@ -112,14 +112,47 @@ namespace MyGame.Database.Migrations
                     b.ToTable("Sessions", (string)null);
                 });
 
-            modelBuilder.Entity("MyGame.Database.Entities.SessionStateEntity", b =>
+            modelBuilder.Entity("MyGame.Database.Entities.SessionEventEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Data")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SessionId");
+
+                    b.ToTable("SessionEvents", (string)null);
+                });
+
+            modelBuilder.Entity("MyGame.Database.Entities.SessionGameStateEntity", b =>
                 {
                     b.Property<Guid>("SessionId")
                         .HasColumnType("uuid");
 
-                    b.Property<string>("StateJson")
+                    b.Property<string>("Json")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
 
                     b.HasKey("SessionId");
 
@@ -134,6 +167,9 @@ namespace MyGame.Database.Migrations
                     b.Property<string>("Avatar")
                         .HasMaxLength(512)
                         .HasColumnType("character varying(512)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Language")
                         .IsRequired()
@@ -245,11 +281,22 @@ namespace MyGame.Database.Migrations
                     b.Navigation("Showman");
                 });
 
-            modelBuilder.Entity("MyGame.Database.Entities.SessionStateEntity", b =>
+            modelBuilder.Entity("MyGame.Database.Entities.SessionEventEntity", b =>
                 {
                     b.HasOne("MyGame.Database.Entities.SessionEntity", "Session")
-                        .WithOne("State")
-                        .HasForeignKey("MyGame.Database.Entities.SessionStateEntity", "SessionId")
+                        .WithMany()
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Session");
+                });
+
+            modelBuilder.Entity("MyGame.Database.Entities.SessionGameStateEntity", b =>
+                {
+                    b.HasOne("MyGame.Database.Entities.SessionEntity", "Session")
+                        .WithOne("GameState")
+                        .HasForeignKey("MyGame.Database.Entities.SessionGameStateEntity", "SessionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -289,7 +336,7 @@ namespace MyGame.Database.Migrations
 
             modelBuilder.Entity("MyGame.Database.Entities.SessionEntity", b =>
                 {
-                    b.Navigation("State")
+                    b.Navigation("GameState")
                         .IsRequired();
                 });
 

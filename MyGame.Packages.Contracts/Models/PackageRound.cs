@@ -11,7 +11,7 @@ public class PackageRound
     public string Name { get; init; } = string.Empty;
 
     [JsonPropertyName("themes")]
-    public List<PackageTheme> Themes { get; } = [];
+    public List<PackageTheme> Themes { get; init; } = [];
 
     [JsonPropertyName("isFinal")]
     public bool IsFinal { get; init; }

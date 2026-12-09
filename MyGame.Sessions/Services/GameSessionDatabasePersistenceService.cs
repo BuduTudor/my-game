@@ -2,10 +2,8 @@
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using MyGame.Database;
-using MyGame.Sessions.Contracts.Models;
 using System.Text.Json;
 using MyGame.Database.Entities;
-using MyGame.Sessions.Core;
 
 namespace MyGame.Sessions.Services;
 
@@ -15,6 +13,8 @@ internal class GameSessionDatabasePersistenceService(
     IGameSessionStorage gameSessionStorage,
     ISessionEventsChannel sessionEventsChannel) : BackgroundService
 {
+    private static readonly TimeSpan IdleEvictionThreshold = TimeSpan.FromMinutes(60);
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         while (!stoppingToken.IsCancellationRequested)
@@ -23,40 +23,35 @@ internal class GameSessionDatabasePersistenceService(
             {
                 while (sessionEventsChannel.ChannelReader.TryRead(out var eventsBatch))
                 {
-                    var session = gameSessionStorage.Get(eventsBatch.SessionId);
-                    if (session == null) continue;
-
-                    await SaveSessionChangesAsync(session, eventsBatch, stoppingToken);
+                    await SaveSessionChangesAsync(eventsBatch, stoppingToken);
                 }
             }
         }
     }
     
-    private async Task SaveSessionChangesAsync(Session session, SessionEventsBatch eventsBatch, CancellationToken cancellationToken)
+    private async Task SaveSessionChangesAsync(SessionEventsBatch eventsBatch, CancellationToken cancellationToken)
     {
         try
         {
             await using var context = await myGameContextFactory.CreateDbContextAsync(cancellationToken);
 
             await context.Sessions
-                .Where(x => x.Id == session.Id)
+                .Where(x => x.Id == eventsBatch.SessionId)
                 .ExecuteUpdateAsync(x => x
-                    .SetProperty(y => y.FinishedAt, session.GameState.RunningState == SessionRunningState.Finished
-                        ? session.GameState.LastEventOccurredAt
-                        : null)
-                    .SetProperty(y => y.CurrentRound, session.GameState.CurrentRound), cancellationToken);
+                    .SetProperty(y => y.FinishedAt, eventsBatch.IsFinished ? eventsBatch.LastEventOccurredAt : null)
+                    .SetProperty(y => y.CurrentRound, eventsBatch.CurrentRound), cancellationToken);
             await context.SessionState
-                .Where(x => x.SessionId == session.Id)
+                .Where(x => x.SessionId == eventsBatch.SessionId)
                 .ExecuteUpdateAsync(x => x
-                    .SetProperty(y => y.Json, JsonSerializer.Serialize(session.GameState))
-                    .SetProperty(y => y.Name, session.GameState.GetType().Name), cancellationToken);
+                    .SetProperty(y => y.Json, eventsBatch.GameStateJson)
+                    .SetProperty(y => y.Name, eventsBatch.StateName), cancellationToken);
 
             foreach (var @event in eventsBatch.Events)
             {
                 context.SessionEvents.Add(new SessionEventEntity
                 {
                     Id = @event.Id,
-                    SessionId = session.Id,
+                    SessionId = eventsBatch.SessionId,
                     Name = @event.GetType().Name,
                     Data = JsonSerializer.Serialize(@event)
                 });
@@ -64,15 +59,16 @@ internal class GameSessionDatabasePersistenceService(
             
             await context.SaveChangesAsync(cancellationToken);
             
-            if (session.GameState.RunningState == SessionRunningState.Finished ||
-                DateTimeOffset.UtcNow - session.GameState.LastEventOccurredAt > TimeSpan.FromMinutes(60))
+            if (eventsBatch.IsFinished ||
+                eventsBatch.LastEventOccurredAt.HasValue &&
+                DateTimeOffset.UtcNow - eventsBatch.LastEventOccurredAt.Value > IdleEvictionThreshold)
             {
-                gameSessionStorage.Delete(session.Id);
+                gameSessionStorage.Delete(eventsBatch.SessionId);
             }
         }
         catch (Exception e)
         {
-            logger.LogError(e, "Failed to save session {Id} changes", session.Id);
+            logger.LogError(e, "Failed to save session {Id} changes", eventsBatch.SessionId);
         }
     }
 }

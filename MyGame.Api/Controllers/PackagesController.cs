@@ -35,7 +35,7 @@ public class PackagesController(IMediator mediator) : ApiControllerBase(mediator
         return await PaginateAsync(new GetPackageListItemsQuery(page, pageSize), cancellationToken);
     }
 
-    [HttpGet("{packageId}")]
+    [HttpGet("{packageId:guid}")]
     public async Task<ActionResult<PackageDetails>> GetPackageByIdAsync([FromRoute] Guid packageId, CancellationToken cancellationToken)
     {
         var package = await Mediator.Send(new GetPackageDetailsQuery(packageId), cancellationToken);
@@ -47,7 +47,7 @@ public class PackagesController(IMediator mediator) : ApiControllerBase(mediator
         return package;
     }
 
-    [HttpDelete("{packageId}")]
+    [HttpDelete("{packageId:guid}")]
     [Authorize(Policy = Policies.AdministratorPrivileges)]
     public async Task<IActionResult> DeletePackage(Guid packageId, CancellationToken cancellationToken)
     {

@@ -6,11 +6,12 @@ using MyGame.Packages.Contracts.Commands;
 
 namespace MyGame.Packages.CommandHandlers;
 
-public class DeletePackageCommandHandler(MyGameContext myGameContext, IStorageService storageService) : ICommandHandler<DeletePackageCommand>
+public class DeletePackageCommandHandler(IDbContextFactory<MyGameContext> contextFactory, IStorageService storageService) : ICommandHandler<DeletePackageCommand>
 {
     public async ValueTask<Unit> Handle(DeletePackageCommand command, CancellationToken cancellationToken)
     {
-        var package = await myGameContext
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+        var package = await context
             .Packages
             .Where(x => x.Id == command.PackageId)
             .FirstOrDefaultAsync(cancellationToken);
@@ -22,8 +23,8 @@ public class DeletePackageCommandHandler(MyGameContext myGameContext, IStorageSe
             storageService.DeleteDirectory(package.ProcessedPath);
         }
 
-        myGameContext.Packages.Remove(package);
-        await myGameContext.SaveChangesAsync(cancellationToken);
+        context.Packages.Remove(package);
+        await context.SaveChangesAsync(cancellationToken);
 
         return Unit.Value;
     }
