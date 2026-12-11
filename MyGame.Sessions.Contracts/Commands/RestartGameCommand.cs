@@ -1,8 +1,6 @@
-using Mediator;
-
 namespace MyGame.Sessions.Contracts.Commands;
 
-public class RestartGameCommand(Guid sessionId) : ICommand
+public class RestartGameCommand(Guid sessionId)
 {
     public Guid SessionId { get; } = sessionId;
 }

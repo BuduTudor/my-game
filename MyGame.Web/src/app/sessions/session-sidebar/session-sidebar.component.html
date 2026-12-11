@@ -1,0 +1,61 @@
+<div class="my-game-main-grid-sidebar">
+  <div class="my-game-main-grid-sidebar-home">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-house-door-fill" viewBox="0 0 16 16" [routerLink]="['/sessions']">
+      <path d="M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5z"/>
+    </svg>
+  </div>
+  <div class="my-game-main-grid-sidebar-showman">
+    <mg-session-player [player]="state().Showman" [showman]="true">
+    </mg-session-player>
+  </div>
+  @if (canDisplayRoundNumber()) {
+    <div class="my-game-main-grid-sidebar-round-state">
+        {{ "Game.Round" | translate }}: {{state().CurrentRound}} / {{totalNumberOfRounds()}}
+    </div>
+  }
+
+<!--  <div class="my-game-main-grid-sidebar-question">-->
+<!--    <app-my-game-question-answer *ngIf="!!state.currentQuestion" [state]="state">-->
+<!--    </app-my-game-question-answer>-->
+<!--  </div>-->
+  <div class="my-game-main-grid-sidebar-round-controls">
+    @if (canSkipRound()) {
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="nextRound()">
+        {{ "Game.NextRound" | translate }}
+      </button>
+    }
+    @if (canSkipQuestion()) {
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="skipQuestion()">
+        {{ "Game.SkipQuestion" | translate }}
+      </button>
+    }
+  </div>
+  <div class="my-game-main-grid-sidebar-start-pause-controls">
+    @if (canStartGame()) {
+      <button type="button" class="btn btn-primary" (click)="start()">
+        {{ "Game.Start" | translate }}
+      </button>
+    }
+    @if (canPause()) {
+      <button type="button" class="btn btn-primary" (click)="pause()">
+        {{ "Game.Pause" | translate }}
+      </button>
+    }
+    @if (canUnpause()) {
+      <button type="button" class="btn btn-primary" (click)="unpause()">
+        {{ "Game.Unpause" | translate }}
+      </button>
+    }
+    @if (canRestart()) {
+      <button type="button" class="btn btn-primary" (click)="restart()">
+        {{ "Game.Restart" | translate }}
+      </button>
+    }
+  </div>
+</div>

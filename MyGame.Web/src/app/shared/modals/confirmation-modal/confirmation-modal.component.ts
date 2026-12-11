@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 
 @Component({
@@ -8,9 +8,7 @@ import { BsModalRef } from 'ngx-bootstrap/modal';
     styleUrls: ['./confirmation-modal.component.scss']
 })
 export class ConfirmationModalComponent implements OnInit {
-  constructor(
-    public bsModalRef: BsModalRef
-  ) { }
+  private bsModalRef = inject(BsModalRef)
 
   ngOnInit(): void {
   }

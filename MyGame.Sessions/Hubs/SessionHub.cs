@@ -1,8 +1,8 @@
-﻿using Mediator;
+﻿using System.Collections.Concurrent;
+using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
-using MyGame.Security.Contracts.Extensions;
 using MyGame.Security.Contracts.Services;
 using MyGame.Sessions.Contracts.Commands;
 
@@ -15,11 +15,11 @@ public class SessionHub(
     IMediator mediator)
     : Hub
 {
-    private Guid? _sessionId;
+    private static readonly ConcurrentDictionary<string, Guid> SessionIdLookup = new();
 
     public async Task<JoinSessionResult> JoinSession(Guid sessionId)
     {
-        ICommand<JoinSessionResult> command = new JoinSessionCommand(sessionId);
+        var command = new JoinSessionCommand(sessionId);
         var result = await mediator.Send(command);
 
         if (!result.Successful) return result;
@@ -28,29 +28,52 @@ public class SessionHub(
         
         await Groups.AddToGroupAsync(Context.ConnectionId, sessionId.ToString());
 
-        _sessionId = sessionId;
+        SessionIdLookup.AddOrUpdate(Context.ConnectionId, sessionId, (_, _) => sessionId);
         return result;
     }
 
-    public async Task<object> Hello()
+    public async Task PauseSession(Guid sessionId)
     {
-        return new
-        {
-            Message = "World"
-        };
+        await mediator.Send(new AddSessionCommand(sessionId, new PauseSessionCommand(sessionId)));
+    }
+
+    public async Task UnpauseSession(Guid sessionId)
+    {
+        await mediator.Send(new AddSessionCommand(sessionId, new UnpauseSessionCommand(sessionId)));
+    }
+    
+    public async Task StartSession(Guid sessionId)
+    {
+        await mediator.Send(new AddSessionCommand(sessionId, new StartSessionCommand(sessionId)));
+    }
+
+    public async Task RestartSession(Guid sessionId)
+    {
+        await mediator.Send(new AddSessionCommand(sessionId, new RestartGameCommand(sessionId)));
+    }
+
+    public async Task SelectPlayer(Guid sessionId, Guid playerId)
+    {
+        await mediator.Send(new AddSessionCommand(sessionId, new SelectPlayerCommand(sessionId, playerId)));
+    }
+
+    public async Task ChangeReadiness(Guid sessionId)
+    {
+        await mediator.Send(new AddSessionCommand(sessionId, new ChangePlayerReadinessCommand(sessionId)));
+    }
+
+    public async Task AddPlayer(Guid sessionId)
+    {
+        await mediator.Send(new AddSessionCommand(sessionId, new AddPlayerCommand(sessionId)));
     }
 
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
-        var sessionId = _sessionId;
-        var id = Context.User?.GetId();
-        if (sessionId == null || id == null)
+        if (SessionIdLookup.TryGetValue(Context.ConnectionId, out var sessionId))
         {
-            await base.OnDisconnectedAsync(exception);
-            return;
+            await mediator.Send(new AddSessionCommand(sessionId, new DisconnectUserCommand(sessionId, userContext.Id)));
+            SessionIdLookup.Remove(Context.ConnectionId, out _);
         }
-
-        await mediator.Send(new AddSessionCommand(sessionId.Value, new DisconnectUserCommand(sessionId.Value, id.Value)));
 
         await base.OnDisconnectedAsync(exception);
     }

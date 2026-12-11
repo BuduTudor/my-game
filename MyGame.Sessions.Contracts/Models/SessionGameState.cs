@@ -1,5 +1,3 @@
-using MyGame.Packages.Contracts.Models;
-
 namespace MyGame.Sessions.Contracts.Models;
 
 public class SessionGameState
@@ -9,12 +7,14 @@ public class SessionGameState
     public int MaximumNumberOfPlayers { get; set; } = 1;
     public SessionRunningState RunningState { get; set; } = SessionRunningState.NotStarted;
     public HashSet<SessionActionParticipant> CurrentActionParticipants { get; set; } = [];
-    public SessionTimer Timer { get; set; } = SessionTimer.Create(0);
+    public HashSet<Guid> CurrentActionSelectablePlayers { get; set; } = [];
+    public SessionTimer Timer { get; set; } = SessionTimer.Create(TimeSpan.Zero);
     public SessionPlayAreaState PlayAreaState { get; set; } = SessionPlayAreaState.Empty;
+    public SessionActionState ActionState { get; set; } = SessionActionState.None;
     public int CurrentRound { get; set; }
-    public int TotalRounds { get; set; } = 1;
-    public SessionRound? Round { get; set; }
-    public Guid NextActionExecutedBy { get; set; }
-    public PackageQuestion? CurrentQuestion { get; set; }
+    public Guid? CurrentQuestion { get; set; }
+    public HashSet<Guid> AnsweredQuestions { get; set; } = new();
+    public HashSet<Guid> FinishedThemes { get; set; } = new();
+    public Guid? NextActionExecutedBy { get; set; }
     public DateTimeOffset? LastEventOccurredAt { get; set; }
 }

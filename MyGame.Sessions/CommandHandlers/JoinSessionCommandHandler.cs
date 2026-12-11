@@ -31,12 +31,19 @@ public class JoinSessionCommandHandler(
         if (user == null) return new JoinSessionResult(false);
 
         var response = new TaskCompletionSource<object?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        command.User = new UserInfo
+        {
+            Username = user.Username,
+            NickName = user.NickName,
+            Avatar = user.Avatar
+        };
         await session.Commands.Writer.WriteAsync(new SessionCommandEnvelope(command, CreateUserSnapshot(), response), cancellationToken);
 
         JoinSessionResult result;
         try
         {
             result = (JoinSessionResult)(await response.Task.WaitAsync(JoinTimeout, cancellationToken))!;
+            result.Package = session.Package;
         }
         catch (OperationCanceledException)
         {
@@ -69,11 +76,7 @@ public class JoinSessionCommandHandler(
             .FirstOrDefaultAsync(cancellationToken);
         if (sessionEntity == null) return null;
         
-        var stateType = typeof(SessionNotStartedState)
-            .Assembly
-            .GetTypes()
-            .Where(x => typeof(ISessionState).IsAssignableFrom(x))
-            .FirstOrDefault(x => x.Name == sessionEntity.GameState.Name);
+        var stateType = sessionEntity.GameState.Name.GetStateType();
         if (stateType == null) return null;
         
         var package = await mediator.Send(new GetPackageQuery(sessionEntity.PackageId), cancellationToken);
@@ -102,6 +105,18 @@ public class JoinSessionCommandHandler(
         {
             State = (ISessionState)Activator.CreateInstance(stateType)!
         };
+
+        var roundIndex = session.GameState.CurrentRound - 1;
+        if (roundIndex >= 0 && roundIndex < session.Package.Rounds.Count)
+        {
+            session.RemainingQuestions = session
+                .Package
+                .Rounds[session.GameState.CurrentRound - 1]
+                .Themes
+                .SelectMany(x => x.Questions.Select(y => y.Id))
+                .Except(session.GameState.AnsweredQuestions)
+                .ToHashSet();
+        }
 
         return gameSessionStorage.Add(session);
     }

@@ -16,7 +16,7 @@ public class AddSessionCommandHandler(
         var session = gameSessionStorage.Get(command.SessionId)
             ?? throw new NotFoundException(command.SessionId);
 
-        await session.Commands.Writer.WriteAsync(SessionCommandEnvelope.Create(command, userContext), cancellationToken);
+        await session.Commands.Writer.WriteAsync(SessionCommandEnvelope.Create(command.Command, userContext), cancellationToken);
 
         return Unit.Value;
     }

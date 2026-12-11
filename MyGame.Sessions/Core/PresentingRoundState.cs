@@ -3,6 +3,7 @@ using MyGame.Sessions.Contracts.Models;
 
 namespace MyGame.Sessions.Core;
 
+[SessionState("session:state:presenting-round:v1")]
 public class PresentingRoundState : CommonSessionState
 {
     public PresentingRoundState()
@@ -11,38 +12,22 @@ public class PresentingRoundState : CommonSessionState
     
     public PresentingRoundState(Session session)
     {
-        session.GameState.CurrentRound++;
-        if (session.GameState.CurrentRound > session.Package.Rounds.Count) return;
-        
-        var packageRound = session.Package.Rounds[session.GameState.CurrentRound - 1];
-        session.GameState.Round = new SessionRound
-        {
-            Name = packageRound.Name,
-            Themes = packageRound.Themes.Select(x => new SessionTheme
-            {
-                Name = x.Name,
-                Questions = x.Questions.Select(y => new SessionGridQuestion
-                {
-                    Price = y.DisplayPrice
-                }).ToList()
-            }).ToList()
-        };
-        session.GameState.Timer = SessionTimer.Create(8);
+        session.GameState.Timer = SessionTimer.Create(TimeSpan.FromSeconds(8));
         session.GameState.PlayAreaState = SessionPlayAreaState.PresentingRound;
+        session.AddEvent(new PresentingRound { Round = session.GameState.CurrentRound });
     }
 
     public override void HandleTick(Session session)
     {
         if (!session.GameState.Timer.IsExpired()) return;
-
-        if (session.GameState.NextActionExecutedBy == Guid.Empty)
+        
+        if (session.GameState.NextActionExecutedBy == null)
         {
             session.GameState.NextActionExecutedBy = session.GameState.Showman.Id;
-            session.GameState.CurrentActionParticipants.Clear();
-            session.GameState.CurrentActionParticipants.Add(new SessionActionParticipant { Id = session.GameState.Showman.Id });
-            session.GameState.Timer = SessionTimer.Create(session.Rules.TimeToGiveSecretQuestionAway);
-            session.GameState.PlayAreaState = SessionPlayAreaState.SelectingQuestion;
-            session.State = new SelectingPlayerState();
+            session.GameState.CurrentActionSelectablePlayers = session.GameState.Players.Where(x => !x.IsDisconnected)
+                .Select(x => x.Id).ToHashSet();
+            session.GameState.PlayAreaState = SessionPlayAreaState.DisplayingQuestions;
+            session.State = new SelectingPlayerState(session);
             session.AddEvent(new SelectingPlayer());
         }
         else

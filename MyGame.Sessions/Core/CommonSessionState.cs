@@ -1,4 +1,3 @@
-using Mediator;
 using MyGame.Security.Contracts.Services;
 using MyGame.Sessions.Contracts.Commands;
 using MyGame.Sessions.Contracts.Events;
@@ -18,8 +17,25 @@ public abstract class CommonSessionState : ISessionState
             case DisconnectUserCommand disconnectCommand:
                 HandleDisconnect(session, disconnectCommand.UserId);
                 return null;
+            
+            case StartSessionCommand:
+                HandleStart(session, userContext);
+                return null;
+            
+            case RestartGameCommand:
+                HandleRestart(session, userContext);
+                return null;
 
-            case PauseGameCommand:
+            case PauseSessionCommand:
+                HandlePause(session, userContext);
+                return null;
+            
+            case UnpauseSessionCommand:
+                HandleUnpause(session, userContext);
+                return null;
+            
+            case AddPlayerCommand:
+                HandleAddPlayer(session, userContext);
                 return null;
 
             default:
@@ -89,4 +105,64 @@ public abstract class CommonSessionState : ISessionState
             session.AddEvent(new UserDisconnected(player));
         }
     }
+    
+    private static void HandleStart(Session session, IUserContext userContext)
+    {
+        if (!IsShowman(session, userContext)) return;
+
+        session.GameState.RunningState = SessionRunningState.Running;
+        session.TransitionToNextRound();
+        session.AddEvent(new GameSessionStarted());
+        session.State = new PresentingRoundState(session);
+    }
+
+    private static void HandleRestart(Session session, IUserContext userContext)
+    {
+        if (!IsShowman(session, userContext)) return;
+
+        session.GameState.RunningState = SessionRunningState.NotStarted;
+        session.GameState.CurrentActionParticipants.Clear();
+        session.GameState.CurrentActionSelectablePlayers.Clear();
+        session.GameState.Timer = SessionTimer.Create(TimeSpan.Zero);
+        session.GameState.PlayAreaState = SessionPlayAreaState.Empty;
+        session.GameState.CurrentRound = 0;
+        session.GameState.CurrentQuestion = null;
+        session.GameState.AnsweredQuestions.Clear();
+        session.GameState.FinishedThemes.Clear();
+        session.GameState.NextActionExecutedBy = null;
+        session.State = new SessionNotStartedState();
+        session.AddEvent(new SessionRestarted());
+    }
+
+    private static void HandlePause(Session session, IUserContext userContext)
+    {
+        if (!IsParticipant(session, userContext)) return;
+        
+        session.GameState.RunningState = SessionRunningState.Paused;
+        session.GameState.Timer.Pause();
+        session.AddEvent(new SessionPaused { PausedBy = userContext.Id });
+    }
+    
+    private static void HandleUnpause(Session session, IUserContext userContext)
+    {
+        if (!IsParticipant(session, userContext)) return;
+
+        session.GameState.RunningState = SessionRunningState.Running;
+        session.GameState.Timer.Unpause();
+        session.AddEvent(new SessionUnpaused { UnpausedBy = userContext.Id });
+    }
+
+    private static void HandleAddPlayer(Session session, IUserContext userContext)
+    {
+        if (!IsShowman(session, userContext) || session.GameState.MaximumNumberOfPlayers == 8) return;
+
+        ++session.GameState.MaximumNumberOfPlayers;
+        session.AddEvent(new PlayerAdded());
+    }
+
+    protected static bool IsShowman(Session session, IUserContext userContext) => session.GameState.Showman.Id == userContext.Id;
+    
+    protected static bool IsPlayer(Session session, IUserContext userContext) => session.GameState.Players.Any(x => x.Id == userContext.Id);
+    
+    protected static bool IsParticipant(Session session, IUserContext userContext) => IsShowman(session, userContext) || IsPlayer(session, userContext);
 }

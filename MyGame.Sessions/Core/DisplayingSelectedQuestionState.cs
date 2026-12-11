@@ -4,6 +4,7 @@ using MyGame.Sessions.Contracts.Models;
 
 namespace MyGame.Sessions.Core;
 
+[SessionState("session:state:displaying-selected-question:v1")]
 public class DisplayingSelectedQuestionState : CommonSessionState
 {
     public DisplayingSelectedQuestionState()
@@ -13,7 +14,8 @@ public class DisplayingSelectedQuestionState : CommonSessionState
     public DisplayingSelectedQuestionState(Session session)
     {
         session.GameState.PlayAreaState = SessionPlayAreaState.DisplayingSelectedQuestion;
-        session.GameState.Timer = SessionTimer.Create(session.Rules.TimeToAnswerQuestion);
+        session.GameState.ActionState = SessionActionState.WaitingForPlayerToChooseToAnswer;
+        session.GameState.Timer = SessionTimer.Create(TimeSpan.FromSeconds(session.Rules.TimeToAnswerQuestion));
     }
 
     public override void HandleTick(Session session)

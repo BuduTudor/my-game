@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MyGame.Sessions.Contracts.Configuration;
 using MyGame.Sessions.Contracts.Models;
+using MyGame.Sessions.Core;
 using MyGame.Sessions.Hubs;
 
 namespace MyGame.Sessions.Services;
@@ -81,7 +82,7 @@ internal class GameLogicBackgroundService(
                         session.Id,
                         events,
                         serializedState,
-                        session.State.GetType().Name,
+                        session.State.GetType().GetStateName(),
                         session.GameState.CurrentRound,
                         session.GameState.LastEventOccurredAt,
                         session.GameState.RunningState == SessionRunningState.Finished), cancellationToken);

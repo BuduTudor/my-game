@@ -3,7 +3,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription, fromEvent, BehaviorSubject, Subject } from 'rxjs';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 
-import { MyGameSidebarComponent } from '../my-game-sidebar/my-game-sidebar.component';
 import { MyGameRoundGridComponent } from '../my-game-round-grid/my-game-round-grid.component';
 import { MyGameMessageComponent } from '../my-game-message/my-game-message.component';
 import { MyGameQuestionComponent } from '../my-game-question/my-game-question.component';
@@ -12,8 +11,6 @@ import { MyGamePlayerAnswerComponent } from '../my-game-player-answer/my-game-pl
 import { MyGameTimerComponent } from '../my-game-timer/my-game-timer.component';
 import { MyGamePlayersComponent } from '../my-game-players/my-game-players.component';
 import { SignalrService } from '@/src/app/shared/signalr/signalr.service';
-import { SessionHub } from "../hubs/session.hub";
-import { SessionStateService } from "../session-state.service";
 
 @Component({
     selector: 'app-my-game-session',
@@ -21,7 +18,7 @@ import { SessionStateService } from "../session-state.service";
     styleUrls: ['./my-game-session.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
-    MyGameSidebarComponent,
+    // MyGameSidebarComponent,
     // MyGameRoundGridComponent,
     // MyGameMessageComponent,
     // MyGameQuestionComponent,
@@ -36,9 +33,9 @@ export class MyGameSessionComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private signalrService = inject(SignalrService);
   private modalService = inject(BsModalService);
-  private sessionStateService = inject(SessionStateService);
+  // private sessionStateService = inject(SessionStateService);
   private sessionId!: string;
-  private sessionHub?: SessionHub;
+  // private sessionHub?: SessionHub;
   userId!: string;
   spaceSubscription?: Subscription;
   betModal?: BsModalRef | null;
@@ -91,11 +88,11 @@ export class MyGameSessionComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.spaceSubscription?.unsubscribe();
-    this.sessionHub?.disconnect();
+    // this.sessionHub?.disconnect();
   }
 
   get sessionJoined() {
-    return this.sessionHub != null;
+    return false;
   }
 
   // handleSpaceClick() {
@@ -110,22 +107,22 @@ export class MyGameSessionComponent implements OnInit, OnDestroy {
   // }
 
   private async joinSession() {
-    try {
-      const hub = await this.signalrService.createHubConnection('session');
-      const sessionHub = new SessionHub(hub, this.sessionId);
-      const joinResult = await sessionHub.join();
-      if (!joinResult.Successful || joinResult.State == null) {
-        this.router.navigate(['/sessions']);
-        return;
-      }
-
-      this.sessionHub = sessionHub;
-      this.sessionStateService.setState(joinResult.State);
-
-    } catch (error) {
-      console.error('Error joining session:', error);
-      this.router.navigate(['/sessions']);
-    }
+    // try {
+    //   const hub = await this.signalrService.createHubConnection('session');
+    //   const sessionHub = new SessionHub(hub, this.sessionId);
+    //   const joinResult = await sessionHub.join();
+    //   if (!joinResult.Successful || joinResult.State == null) {
+    //     this.router.navigate(['/sessions']);
+    //     return;
+    //   }
+    //
+    //   this.sessionHub = sessionHub;
+    //   this.sessionStateService.setState(joinResult.State);
+    //
+    // } catch (error) {
+    //   console.error('Error joining session:', error);
+    //   this.router.navigate(['/sessions']);
+    // }
   }
 
   // private async startHubListeners() {

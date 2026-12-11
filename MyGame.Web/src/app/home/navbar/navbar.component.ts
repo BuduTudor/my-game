@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { AuthenticationService } from '@/src/app/authentication/authentication.service';
 import { ProfileService } from '@/src/app/authentication/profile.service';
 import { CollapseDirective } from 'ngx-bootstrap/collapse';
@@ -9,17 +9,14 @@ import { TranslatePipe } from '@ngx-translate/core';
   selector: 'app-navbar',
   templateUrl: './navbar.component.html',
   styleUrls: ['./navbar.component.scss'],
-  imports: [CollapseDirective, RouterLink, TranslatePipe],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  imports: [CollapseDirective, RouterLink, TranslatePipe]
 })
 export class NavbarComponent {
+  private authenticationService = inject(AuthenticationService);
+  private profileService = inject(ProfileService);
+
   profile = this.profileService.user;
   isCollapsed = signal(true);
-
-  constructor(
-    private authenticationService: AuthenticationService,
-    private profileService: ProfileService
-  ) { }
 
   get isLoggedIn() {
     return this.authenticationService.isLoggedIn();

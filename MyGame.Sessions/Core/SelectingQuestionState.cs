@@ -2,10 +2,12 @@ using System.Security.Cryptography;
 using Mediator;
 using MyGame.Security.Contracts.Services;
 using MyGame.Sessions.Contracts.Commands;
+using MyGame.Sessions.Contracts.Events;
 using MyGame.Sessions.Contracts.Models;
 
 namespace MyGame.Sessions.Core;
 
+[SessionState("session:state:selecting-question:v1")]
 public class SelectingQuestionState : CommonSessionState
 {
     public SelectingQuestionState()
@@ -14,8 +16,8 @@ public class SelectingQuestionState : CommonSessionState
     
     public SelectingQuestionState(Session session)
     {
-        session.GameState.PlayAreaState = SessionPlayAreaState.SelectingQuestion;
-        session.GameState.Timer = SessionTimer.Create(session.Rules.TimeToChooseQuestionByPlayers);
+        session.GameState.PlayAreaState = SessionPlayAreaState.DisplayingQuestions;
+        session.GameState.Timer = SessionTimer.Create(TimeSpan.FromSeconds(session.Rules.TimeToChooseQuestionByPlayers));
     }
 
     protected override void HandleStateSpecificCommand(Session session, object command, IUserContext userContext)
@@ -24,7 +26,7 @@ public class SelectingQuestionState : CommonSessionState
         {
             if (!session.CanExecuteAction(userContext.Id)) return;
             
-            SelectQuestion(session, selectQuestionCommand.QuestionId);
+            SelectQuestion(session, selectQuestionCommand.QuestionId, userContext.Id);
         }
     }
 
@@ -32,39 +34,17 @@ public class SelectingQuestionState : CommonSessionState
     {
         if (!session.GameState.Timer.IsExpired()) return;
 
-        var allRemainingQuestions = session
-            .GameState
-            .Round
-            .Themes
-            .SelectMany(x => x
-                .Questions
-                .Where(y => !y.Done))
-            .ToArray();
-        var nextQuestionIndex = RandomNumberGenerator.GetInt32(0, allRemainingQuestions.Length);
-        SelectQuestion(session, allRemainingQuestions[nextQuestionIndex].Id);
+        var nextQuestionIndex = RandomNumberGenerator.GetInt32(0, session.RemainingQuestions.Count);
+        SelectQuestion(session, session.RemainingQuestions.ElementAt(nextQuestionIndex));
     }
 
-    private void SelectQuestion(Session session, Guid questionId)
+    private void SelectQuestion(Session session, Guid questionId, Guid? selectedBy = null)
     {
         if (session.GameState.CurrentQuestion != null) return;
-
-        foreach (var theme in session.Package.Rounds[session.GameState.CurrentRound - 1].Themes)
-        {
-            foreach (var question in theme.Questions.Where(question => question.Id == questionId))
-            {
-                session.GameState.CurrentQuestion = question;
-                break;
-            }
-
-            if (session.GameState.CurrentQuestion != null) break;
-        }
-
-        if (session.GameState.CurrentQuestion == null)
-        {
-            // TODO: Decide what to do in this case
-            return;
-        }
         
-        
+        session.GameState.CurrentQuestion = questionId;
+        session.AddEvent(new QuestionSelected { QuestionId = questionId, SelectedBy = selectedBy });
+
+        session.State = new HighlightingSelectedQuestionState(session);
     }
 }

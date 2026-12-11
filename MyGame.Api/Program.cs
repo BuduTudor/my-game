@@ -1,4 +1,6 @@
 using FluentValidation.AspNetCore;
+using MessagePack;
+using MessagePack.Resolvers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using MyGame.Database;
@@ -31,7 +33,12 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddSignalR()
-    .AddMessagePackProtocol();
+    .AddMessagePackProtocol(options =>
+    {
+        options.SerializerOptions = MessagePackSerializerOptions.Standard
+            .WithResolver(ContractlessStandardResolver.Instance)
+            .WithSecurity(MessagePackSecurity.UntrustedData);
+    });
 
 builder.Services.AddMediator(config =>
 {

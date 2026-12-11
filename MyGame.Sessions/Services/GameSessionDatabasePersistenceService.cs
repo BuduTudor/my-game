@@ -53,7 +53,8 @@ internal class GameSessionDatabasePersistenceService(
                     Id = @event.Id,
                     SessionId = eventsBatch.SessionId,
                     Name = @event.GetType().Name,
-                    Data = JsonSerializer.Serialize(@event)
+                    Data = JsonSerializer.Serialize(@event),
+                    CreatedAt = @event.CreatedAt
                 });
             }
             

@@ -1,0 +1,24 @@
+@if (isVisible()) {
+  <div class="session-questions">
+    @for (theme of themes(); track theme.id; let row = $index) {
+      <div class="session-questions-theme"
+           [style.grid-row]="row + 1">
+        <div class="session-questions-cell session-questions-cell--theme">
+          {{!theme.finished ? theme.name : '\u00A0'}}
+        </div>
+        @for (question of theme.questions; track question.id; let col = $index) {
+          <div class="session-questions-cell session-questions-cell--question"
+               [style.grid-row]="row + 1"
+               [style.grid-column]="col + 2"
+               [ngClass]="{ 'session-questions-cell--active': question.selectable, 'session-questions-cell--selected': question.selected }"
+               (click)="selectQuestion(question)">
+            @if (!question.answered) {
+              <span>{{question.price}}</span>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+}

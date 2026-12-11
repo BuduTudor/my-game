@@ -1,4 +1,5 @@
 ﻿using Mediator;
+using MyGame.Packages.Contracts.Models;
 using MyGame.Security.Contracts.Models;
 using MyGame.Sessions.Contracts.Models;
 
@@ -15,4 +16,5 @@ public class JoinSessionResult(bool successful, SessionGameState? state = null, 
     public bool Successful { get; set; } = successful;
     public SessionGameState? State { get; set; } = state;
     public bool NewPlayer { get; set; } = newPlayer;
+    public Package? Package { get; set; }
 }

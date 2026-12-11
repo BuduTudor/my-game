@@ -1,0 +1,63 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col">
+      <pagination [totalItems]="totalSessions()"
+        [itemsPerPage]="pageSize()"
+        [customPreviousTemplate]="previousTemplate"
+        [customNextTemplate]="nextTemplate"
+        (pageChanged)="pageChanged($event)"
+        class="justify-content-end">
+      </pagination>
+      <ng-template #previousTemplate>
+        {{ "Portal.Previous" | translate }}
+      </ng-template>
+      <ng-template #nextTemplate>
+        {{ "Portal.Next" | translate }}
+      </ng-template>
+    </div>
+  </div>
+</div>
+
+@for (session of sessions(); track session.id) {
+  <div class="container-fluid">
+    <div class="card p-3 mb-2">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-6">
+            <div>
+              <b>{{ "Portal.GameName" | translate }}: </b>{{session.name}}
+            </div>
+            <div>
+              <b>{{ "Portal.Showman" | translate }}: </b> {{session.showman}}
+            </div>
+            <div>
+              <b>{{ "Portal.Round" | translate }}: </b> {{session.currentRound}} / {{session.totalRounds}}
+            </div>
+            <div>
+              <b>{{ "Portal.StartedAt" | translate }}: </b> {{session.createdOn | date:'dd/MM/yyyy HH:mm'}}
+            </div>
+            <div>
+              <b>{{ "Portal.Status" | translate }}: </b>
+              @if (session.finishedOn) {
+                {{ "Portal.GameFinishedAt" | translate }} {{ session.finishedOn | date:'dd/MM/yyyy HH:mm' }}
+              } @else {
+                {{ "Portal.GameInProgress" | translate }}
+              }
+            </div>
+          </div>
+          <div class="col">
+            <b>{{ "Portal.Players" | translate }}:</b>
+            @for (player of session.players; track $index) {
+              {{player}}
+            }
+          </div>
+          <div class="col-2 text-right">
+            @if (session.canJoin) {
+              <a class="btn btn-primary" [routerLink]="['/sessions', session.id]">{{ "Portal.Join" | translate }}</a>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,44 @@
+:host {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.themes-viewport {
+  --scroll-duration: 8s;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+}
+
+.themes-scroller {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  transform: translateY(50cqh);
+  animation: scroll-up var(--scroll-duration) linear forwards;
+  will-change: transform;
+}
+
+.theme {
+  padding: 0.5rem 1rem;
+  font-size: 2rem;
+}
+
+@keyframes scroll-up {
+  from {
+    transform: translateY(50cqh);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}

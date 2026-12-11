@@ -6,7 +6,7 @@ import { MyGameService } from '../my-game.service';
 import { NgClass } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ProfileService } from '@/src/app/authentication/profile.service';
-import { SessionParticipant } from "../models/session-participant";
+import { SessionParticipant } from "@/src/app/sessions/models/session-participant";
 
 @Component({
     selector: 'app-my-game-player',

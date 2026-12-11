@@ -1,0 +1,61 @@
+<div class="player-box" [ngClass]="{ 'player-box-showman': showman() }">
+  <div class="player-box-nick-name" [ngClass]="{ 'player-box-nick-name-selecting': isSelecting(), 'player-box-nick-name-selectable': isSelectable() }">
+    @if (!player().Free) {
+      <div>
+        @if (player().IsDisconnected) {
+          {{ "Game.Disconnected" | translate }}
+        } @else {
+          {{ player().DisplayName }}
+        }
+      </div>
+    } @else {
+      {{ "Game.FreeSlot" | translate }}
+    }
+  </div>
+  <div class="player-box-avatar"
+        [ngClass]="{ 'player-box-selecting': isSelecting(), 'player-box-selectable': isSelectable(), 'player-box-selectable-clickable': isSelectable() }">
+    <img
+      [src]="avatar()"
+      (click)="onPlayerClick()">
+  </div>
+
+  @if (canDisplayReadiness()) {
+    <div class="player-readiness">
+      @if (canChangeReadiness()) {
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="onReadyClick()">
+          @if (player().IsReady) {
+            {{ "Game.Ready" | translate }}
+          } @else {
+            {{ "Game.NotReady" | translate }}
+          }
+        </button>
+      } @else {
+        <span>
+          @if (player().IsReady) {
+            {{ "Game.Ready" | translate }}
+          } @else {
+            {{ "Game.NotReady" | translate }}
+          }
+        </span>
+      }
+    </div>
+  }
+
+  @if (canDisplayPlayerScore()) {
+    <div class="player-box-score"
+         [ngClass]="{ 'player-box-score-changeable': canChangePlayerScore() }"
+         (click)="changePlayerScore()">
+      {{player().Score}}
+    </div>
+  }
+
+  @if (canDisplayBetValue()) {
+    <div class="player-box-question-price">
+      {{ betValue() | translate }}
+    </div>
+  }
+
+</div>

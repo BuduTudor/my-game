@@ -7,6 +7,7 @@ using MyGame.Sessions.Contracts.Models;
 using System.Text.Json;
 using MyGame.Packages.Contracts.Queries;
 using MyGame.Security.Contracts.Services;
+using MyGame.Sessions.Core;
 
 namespace MyGame.Sessions.CommandHandlers;
 
@@ -34,12 +35,12 @@ public class CreateGameSessionCommandHandler(
             MaximumNumberOfPlayers = command.MaximumNumberOfPlayers,
             RunningState = SessionRunningState.NotStarted,
             PlayAreaState = SessionPlayAreaState.Empty,
-            CurrentRound = 0,
-            TotalRounds = package.Rounds.Count
+            CurrentRound = 0
         };
         
         var sessionEntity = new SessionEntity
         {
+            Id = Guid.NewGuid(),
             Name = command.Name,
             CreatedAt = DateTimeOffset.UtcNow,
             MaximumNumberOfPlayers = command.MaximumNumberOfPlayers,
@@ -52,7 +53,8 @@ public class CreateGameSessionCommandHandler(
         sessionEntity.GameState = new SessionGameStateEntity
         {
             SessionId = sessionEntity.Id,
-            Json = JsonSerializer.Serialize(state)
+            Json = JsonSerializer.Serialize(state),
+            Name = typeof(SessionNotStartedState).GetStateName()
         };
 
         await context.Sessions.AddAsync(sessionEntity, cancellationToken);

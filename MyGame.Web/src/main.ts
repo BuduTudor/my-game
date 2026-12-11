@@ -22,9 +22,10 @@ import { ProfileComponent } from './app/authentication/profile/profile.component
 import { ProfileResolver } from './app/authentication/profile/profile.resolver';
 import { RegisterComponent } from './app/authentication/register/register.component';
 import { LayoutComponent } from './app/home/layout/layout.component';
-import { MyGameSessionComponent } from './app/myGame/my-game-session/my-game-session.component';
 import { UnauthenticatedOnlyGuard } from './app/authentication/guards/unauthenticated-only.guard';
-import { routes as myGameRoutes } from './app/myGame/routes';
+import { layoutRoutes as packagesStandaloneRoutes } from './app/packages/routes';
+import { layoutRoutes as sessionsLayoutRoutes } from './app/sessions/routes';
+import { standaloneRoutes as sessionsStandaloneRoutes } from './app/sessions/routes';
 import { of, switchMap } from 'rxjs';
 
 function loadProfileFactory(profileService: ProfileService) {
@@ -53,20 +54,25 @@ const routes: Routes = [
     component: LayoutComponent,
     canActivate: [IsLoggedInGuard],
     children: [
+      ...sessionsLayoutRoutes,
+      ...packagesStandaloneRoutes,
       {
         path: 'profile',
         component: ProfileComponent,
         resolve: {
           profile: ProfileResolver
         }
-      },
-      ...myGameRoutes
+      }
     ]
   },
+  ...sessionsStandaloneRoutes,
   {
-    path: 'sessions/:sessionId',
-    component: MyGameSessionComponent,
-    canActivate: [IsLoggedInGuard]
+    path: '',
+    component: LayoutComponent,
+    canActivate: [IsLoggedInGuard],
+    children: [
+
+    ]
   },
   {
     path: '**',

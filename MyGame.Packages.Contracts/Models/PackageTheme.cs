@@ -14,5 +14,5 @@ public class PackageTheme
     public string? Comments { get; init; }
 
     [JsonPropertyName("questions")]
-    public List<PackageQuestion> Questions { get; } = [];
+    public List<PackageQuestion> Questions { get; set; } = [];
 }

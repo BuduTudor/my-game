@@ -1,0 +1,15 @@
+@if (sessionJoined) {
+  <div class="session-main-grid">
+    <mg-session-sidebar></mg-session-sidebar>
+    <div class="session-main-grid-view">
+      <div class="session-main-grid-view-content">
+        <mg-session-round-presentation></mg-session-round-presentation>
+        <mg-session-questions></mg-session-questions>
+      </div>
+      <div class="session-main-grid-view-timer">
+        <mg-session-timer></mg-session-timer>
+      </div>
+    </div>
+    <mg-session-players></mg-session-players>
+  </div>
+}

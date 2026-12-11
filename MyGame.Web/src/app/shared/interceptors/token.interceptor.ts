@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpEvent, HttpInterceptor, HttpHandler, HttpRequest } from '@angular/common/http';
 
 import { Observable, throwError } from 'rxjs';
@@ -7,9 +7,7 @@ import { AuthenticationService } from "@/src/app/authentication/authentication.s
 
 @Injectable()
 export class TokenInterceptor implements HttpInterceptor {
-  constructor(
-    private authenticationService: AuthenticationService
-  ) {}
+  private authenticationService = inject(AuthenticationService)
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     let request = req;
@@ -28,6 +26,6 @@ export class TokenInterceptor implements HttpInterceptor {
 
         return throwError(() => err);
       })
-    );;
+    );
   }
 }

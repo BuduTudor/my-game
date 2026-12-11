@@ -1,0 +1,37 @@
+.session-main-grid {
+  display: grid;
+  grid-template-rows: auto 300px;
+  grid-template-columns: 300px auto;
+  height: 100vh;
+  background: linear-gradient(#273FB9, #001752);
+  color: rgb(255, 212, 46);
+}
+
+.session-main-grid-view {
+  grid-row: 1 / 2;
+  grid-column: 2 / 3;
+  display: grid;
+  grid-template-rows: auto 20px;
+}
+
+.session-main-grid-view-content {
+  grid-row: 1 / 2;
+}
+
+.session-main-grid-view-timer {
+  grid-row: 2 / 3;
+}
+
+.session-main-grid-view-timer > * {
+  display: flex;
+}
+
+mg-session-sidebar {
+  grid-row: 1 / 2;
+  grid-column: 1 / 2;
+}
+
+mg-session-players {
+  grid-row: 2 / 3;
+  grid-column: 1 / 3;
+}

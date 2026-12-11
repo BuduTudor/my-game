@@ -4,7 +4,7 @@ public enum SessionPlayAreaState
 {
     Empty,
     PresentingRound,
-    SelectingQuestion,
+    DisplayingQuestions,
     DisplayingSelectedQuestion,
     DisplayingSecretQuestionMessage,
     DisplayingNoRiskMessage,

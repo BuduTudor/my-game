@@ -1,0 +1,55 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col">
+      <a class="btn btn-primary" [routerLink]="['/packages/add']">{{ "Portal.UploadPackage" | translate }}</a>
+    </div>
+    <div class="col">
+      <pagination [totalItems]="totalPackages()"
+        [itemsPerPage]="pageSize()"
+        [customPreviousTemplate]="previousTemplate"
+        [customNextTemplate]="nextTemplate"
+        (pageChanged)="pageChanged($event)"
+        class="justify-content-end">
+      </pagination>
+      <ng-template #previousTemplate>
+        {{ "Portal.Previous" | translate }}
+      </ng-template>
+      <ng-template #nextTemplate>
+        {{ "Portal.Next" | translate }}
+      </ng-template>
+    </div>
+  </div>
+</div>
+
+@for (pack of packages(); track pack.id) {
+  <div class="container-fluid">
+    <div class="card p-3 mb-2">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-5">
+            <div>
+              <b>{{ "Portal.Name" | translate }}: </b> <a [routerLink]="['/packages/', pack.id]">{{pack.name}}</a>
+            </div>
+            <div>
+              <b>{{ "Portal.UploadedOn" | translate }}: </b> {{pack.uploadedOn | date:'dd/MM/yyyy'}}
+            </div>
+            <div>
+              <b>{{ "Portal.UploadedBy" | translate }}: </b> {{pack.uploadedBy}}
+            </div>
+          </div>
+          <div class="col-5">
+            <b>{{ "Portal.Rounds" | translate }}: </b>
+            @for (round of pack.rounds; track round) {
+              <div>
+                {{round}}
+              </div>
+            }
+          </div>
+          <div class="col-2 text-right">
+            <a class="btn btn-primary" [routerLink]="['/sessions/create/', pack.id]">{{ "Portal.NewGame" | translate }}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}
