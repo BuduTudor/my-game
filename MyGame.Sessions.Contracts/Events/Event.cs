@@ -2,6 +2,28 @@ using System.Text.Json.Serialization;
 
 namespace MyGame.Sessions.Contracts.Events;
 
+[JsonPolymorphic]
+[JsonDerivedType(typeof(DisplayingSelectedQuestion))]
+[JsonDerivedType(typeof(PlayerAdded))]
+[JsonDerivedType(typeof(PlayerNotReady))]
+[JsonDerivedType(typeof(PlayerReady))]
+[JsonDerivedType(typeof(PlayerSelected))]
+[JsonDerivedType(typeof(PlayerAnswering))]
+[JsonDerivedType(typeof(PresentingRound))]
+[JsonDerivedType(typeof(QuestionAnswered))]
+[JsonDerivedType(typeof(QuestionSelected))]
+[JsonDerivedType(typeof(QuestionSkipped))]
+[JsonDerivedType(typeof(SelectingPlayer))]
+[JsonDerivedType(typeof(SelectingQuestion))]
+[JsonDerivedType(typeof(SessionPaused))]
+[JsonDerivedType(typeof(SessionRestarted))]
+[JsonDerivedType(typeof(SessionStarted))]
+[JsonDerivedType(typeof(SessionUnpaused))]
+[JsonDerivedType(typeof(UserConnected))]
+[JsonDerivedType(typeof(UserDisconnected))]
+[JsonDerivedType(typeof(UserJoined))]
+[JsonDerivedType(typeof(PlayerWantsToAnswerQuestion))]
+[JsonDerivedType(typeof(DisplayingFinalResults))]
 public abstract class Event
 {
     [JsonPropertyName("id")]

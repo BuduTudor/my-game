@@ -66,6 +66,48 @@ export class SessionHub {
       });
   }
 
+  selectQuestion(questionId: string) {
+    return this.connection.invoke("SelectQuestion", this.sessionId, questionId)
+      .catch(() => {
+        console.log("Error selecting question");
+      });
+  }
+
+  sendIntentionToAnswer() {
+    return this.connection.invoke("SendIntentionToAnswer", this.sessionId)
+      .catch(() => {
+        console.log("Error sending intention to answer");
+      });
+  }
+
+  submitAnswerCorrectness(isCorrect: boolean) {
+    return this.connection.invoke("SubmitAnswerCorrectness", this.sessionId, isCorrect)
+      .catch(() => {
+        console.log("Error submitting answer correctness");
+      });
+  }
+
+  submitAnswer(option: number | null, text: string | null) {
+    return this.connection.invoke("SubmitAnswer", this.sessionId, option, text)
+      .catch(() => {
+        console.log("Error submitting answer");
+      });
+  }
+
+  submitBet(amount: number, isPass: boolean, isFullSend: boolean) {
+    return this.connection.invoke("SubmitBet", this.sessionId, amount, isPass, isFullSend)
+      .catch(() => {
+        console.log("Error submitting bet");
+      });
+  }
+
+  submitFinaleBet(betPrice: number) {
+    return this.connection.invoke("SubmitFinaleBet", this.sessionId, betPrice)
+      .catch(() => {
+        console.log("Error submitting finale bet");
+      });
+  }
+
   disconnect() {
     this.connection.stop();
   }

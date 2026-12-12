@@ -7,3 +7,13 @@ export interface SessionParticipant {
   Score: number;
   Free?: boolean;
 }
+
+export interface SessionPlayer extends SessionParticipant {
+  HasIntention: boolean;
+  Tried: boolean;
+  PassedBet: boolean;
+  BetAmount: number | null;
+  FullSend: boolean;
+  ChosenOption: number | null;
+  WrittenAnswer: string | null;
+}

@@ -12,6 +12,7 @@ public class PresentingRoundState : CommonSessionState
     
     public PresentingRoundState(Session session)
     {
+        session.GameState.Action = new SessionAction();
         session.GameState.Timer = SessionTimer.Create(TimeSpan.FromSeconds(8));
         session.GameState.PlayAreaState = SessionPlayAreaState.PresentingRound;
         session.AddEvent(new PresentingRound { Round = session.GameState.CurrentRound });
@@ -21,19 +22,13 @@ public class PresentingRoundState : CommonSessionState
     {
         if (!session.GameState.Timer.IsExpired()) return;
         
-        if (session.GameState.NextActionExecutedBy == null)
+        session.GameState.Action = new SessionAction
         {
-            session.GameState.NextActionExecutedBy = session.GameState.Showman.Id;
-            session.GameState.CurrentActionSelectablePlayers = session.GameState.Players.Where(x => !x.IsDisconnected)
-                .Select(x => x.Id).ToHashSet();
-            session.GameState.PlayAreaState = SessionPlayAreaState.DisplayingQuestions;
-            session.State = new SelectingPlayerState(session);
-            session.AddEvent(new SelectingPlayer());
-        }
-        else
-        {
-            session.State = new SelectingQuestionState(session);
-            session.AddEvent(new SelectingQuestion());
-        }
+            Kind = SessionActionKind.SelectPlayer,
+            Actor = session.GameState.Showman.Id
+        };
+        session.GameState.PlayAreaState = SessionPlayAreaState.DisplayingQuestions;
+        session.State = new SelectingPlayerState(session);
+        session.AddEvent(new SelectingPlayer());
     }
 }

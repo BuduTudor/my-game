@@ -67,6 +67,46 @@ public class SessionHub(
         await mediator.Send(new AddSessionCommand(sessionId, new AddPlayerCommand(sessionId)));
     }
 
+    public async Task SelectQuestion(Guid sessionId, Guid questionId)
+    {
+        await mediator.Send(new AddSessionCommand(sessionId, new SelectQuestionCommand(sessionId, questionId)));
+    }
+    
+    public async Task SendIntentionToAnswer(Guid sessionId)
+    {
+        await mediator.Send(new AddSessionCommand(sessionId, new SendIntentionToAnswerCommand(sessionId)));
+    }
+
+    public async Task SubmitAnswerCorrectness(Guid sessionId, bool isCorrect)
+    {
+        await mediator.Send(new AddSessionCommand(sessionId, new SubmitAnswerCorrectnessCommand(sessionId, isCorrect)));
+    }
+
+    public async Task SubmitAnswer(Guid sessionId, int? option, string? text)
+    {
+        await mediator.Send(new AddSessionCommand(sessionId, new SubmitAnswerCommand(sessionId, option, text)));
+    }
+
+    public async Task SubmitBet(Guid sessionId, int amount, bool isPass, bool isFullSend)
+    {
+        await mediator.Send(new AddSessionCommand(sessionId, new SubmitBetCommand
+        {
+            SessionId = sessionId,
+            Amount = amount,
+            IsPass = isPass,
+            IsFullSend = isFullSend
+        }));
+    }
+
+    public async Task SubmitFinaleBet(Guid sessionId, int betPrice)
+    {
+        await mediator.Send(new AddSessionCommand(sessionId, new SubmitFinaleBetCommand
+        {
+            SessionId = sessionId,
+            BetPrice = betPrice
+        }));
+    }
+
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
         if (SessionIdLookup.TryGetValue(Context.ConnectionId, out var sessionId))

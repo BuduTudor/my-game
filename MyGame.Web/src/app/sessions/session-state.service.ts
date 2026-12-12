@@ -1,10 +1,11 @@
-import { Injectable, signal } from "@angular/core";
+import { Injectable, Signal, signal } from "@angular/core";
 import { SessionState } from "@/src/app/sessions/models/session-state";
 import { SessionRunningState } from "@/src/app/sessions/models/session-running-state";
 import { SessionPlayAreaState } from "@/src/app/sessions/models/session-play-area-state";
 import { Package } from "@/src/app/packages/models/package";
 import { SessionHub } from "@/src/app/sessions/session.hub";
-import { SessionActionState } from "@/src/app/sessions/models/session-action-state";
+import { SessionActionKind } from "@/src/app/sessions/models/session-action-kind";
+import { PackageQuestion } from "@/src/app/packages/models/package-question";
 
 const getDefaultState: () => SessionState = () => {
   return {
@@ -18,19 +19,21 @@ const getDefaultState: () => SessionState = () => {
     Players: [],
     MaximumNumberOfPlayers: 1,
     RunningState: SessionRunningState.NotStarted,
-    CurrentActionParticipants: [],
-    CurrentActionSelectablePlayers: [],
+    Action: {
+      Kind: SessionActionKind.None,
+      Actor: null,
+      Target: null,
+      LastIntentAt: null
+    },
     Timer: {
       TotalDuration: 0,
       RemainingDuration: 0
     },
     PlayAreaState: SessionPlayAreaState.Empty,
-    ActionState: SessionActionState.None,
     CurrentRound: 0,
     CurrentQuestion: null,
     AnsweredQuestions: [],
-    FinishedThemes: [],
-    NextActionExecutedBy: ''
+    FinishedThemes: []
   };
 }
 
@@ -48,6 +51,7 @@ export class SessionStateService {
   private _state = signal<SessionState>(getDefaultState());
   private _package = signal<Package>(getDefaultPackage());
   private _sessionHub = signal<SessionHub | null>(null);
+  private _questions = signal<Map<string, PackageQuestion>>(new Map());
 
   get state() {
     return this._state.asReadonly();
@@ -61,10 +65,24 @@ export class SessionStateService {
     return this._sessionHub;
   }
 
+  get questions() {
+    return this._questions.asReadonly();
+  }
+
   initialize(state: SessionState, pack: Package, hub: SessionHub) {
     this._state.set(state);
     this._package.set(pack);
     this._sessionHub.set(hub);
+    const questions: Map<string, PackageQuestion> = new Map();
+    for (const round of pack.Rounds) {
+      for (const theme of round.Themes) {
+        for (const question of theme.Questions) {
+          questions.set(question.Id, question);
+        }
+      }
+    }
+
+    this._questions.set(questions);
   }
 
   updateState(state: SessionState) {

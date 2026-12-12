@@ -1,8 +1,6 @@
-using Mediator;
-
 namespace MyGame.Sessions.Contracts.Commands;
 
-public class SubmitPlayerAnswerRequestCommand(Guid sessionId) : ICommand
+public class SendIntentionToAnswerCommand(Guid sessionId)
 {
     public Guid SessionId { get; } = sessionId;
 }

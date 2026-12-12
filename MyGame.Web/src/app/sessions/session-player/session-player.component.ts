@@ -2,9 +2,10 @@ import { Component, computed, inject, input } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ProfileService } from '@/src/app/authentication/profile.service';
-import { SessionParticipant } from "@/src/app/sessions/models/session-participant";
+import { SessionParticipant, SessionPlayer } from "@/src/app/sessions/models/session-participant";
 import { SessionStateService } from "@/src/app/sessions/session-state.service";
 import { SessionRunningState } from "@/src/app/sessions/models/session-running-state";
+import { SessionActionKind } from "@/src/app/sessions/models/session-action-kind";
 
 @Component({
   selector: 'mg-session-player',
@@ -21,8 +22,18 @@ export class SessionPlayerComponent {
 
   avatar = computed(() => this.player().Avatar || 'https://static.wikia.nocookie.net/siivagunner/images/4/40/Gachimuchi.jpg');
   userId = computed(() => this.profileService.userId());
-  isSelecting = computed(() => this.state().NextActionExecutedBy == this.player().Id);
-  isSelectable = computed(() => this.state().CurrentActionSelectablePlayers.includes(this.player().Id));
+  isSelecting = computed(() => this.state().Action.Actor == this.player().Id);
+  isSelectable = computed(() => {
+    const state = this.state();
+    return state.Action.Kind == SessionActionKind.SelectPlayer &&
+      state.Action.Actor == this.userId() &&
+      this.player().Id != state.Showman.Id &&
+      !this.player().IsDisconnected;
+  });
+  hasIntention = computed(() => {
+    const player = this.player() as SessionPlayer;
+    return player.HasIntention;
+  });
   canDisplayReadiness = computed(() => {
     const state = this.state();
     return state.RunningState == SessionRunningState.NotStarted &&

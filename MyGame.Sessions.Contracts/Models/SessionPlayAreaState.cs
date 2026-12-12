@@ -6,6 +6,7 @@ public enum SessionPlayAreaState
     PresentingRound,
     DisplayingQuestions,
     DisplayingSelectedQuestion,
+    DisplayingAnswer,
     DisplayingSecretQuestionMessage,
     DisplayingNoRiskMessage,
     DisplayingNoQuestionMessage,

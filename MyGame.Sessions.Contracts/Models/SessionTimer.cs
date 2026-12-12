@@ -16,12 +16,12 @@ public class SessionTimer
     public void Unpause()
     {
         PausedAt = null;
-        StartedAt = DateTimeOffset.UtcNow.AddMilliseconds(250);
+        StartedAt = DateTimeOffset.UtcNow.AddMilliseconds(50);
     }
 
     public static SessionTimer Create(TimeSpan duration) => new()
     {
-        StartedAt = DateTimeOffset.UtcNow.AddMilliseconds(250),
+        StartedAt = DateTimeOffset.UtcNow.AddMilliseconds(50),
         RemainingDuration = duration.TotalMilliseconds,
         TotalDuration = duration.TotalMilliseconds
     };

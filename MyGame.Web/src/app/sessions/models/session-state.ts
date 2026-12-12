@@ -1,23 +1,19 @@
-import { SessionParticipant } from "./session-participant";
+import { SessionParticipant, SessionPlayer } from "./session-participant";
 import { SessionRunningState } from "@/src/app/sessions/models/session-running-state";
 import { SessionTimer } from "@/src/app/sessions/models/session-timer";
 import { SessionPlayAreaState } from "@/src/app/sessions/models/session-play-area-state";
-import { SessionActionState } from "@/src/app/sessions/models/session-action-state";
+import { SessionAction } from "./session-action";
 
 export interface SessionState {
   Showman: SessionParticipant;
-  Players: SessionParticipant[];
+  Players: SessionPlayer[];
   MaximumNumberOfPlayers: number;
   RunningState: SessionRunningState;
-  CurrentActionParticipants: SessionParticipant[];
-  CurrentActionSelectablePlayers: string[];
+  Action: SessionAction;
   Timer: SessionTimer;
   PlayAreaState: SessionPlayAreaState;
-  ActionState: SessionActionState;
   CurrentRound: number;
   CurrentQuestion: string | null;
   AnsweredQuestions: string[];
   FinishedThemes: string[];
-  NextActionExecutedBy: string;
 }
-

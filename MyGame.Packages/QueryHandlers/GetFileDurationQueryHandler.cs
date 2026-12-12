@@ -29,14 +29,19 @@ public partial class GetFileDurationQueryHandler(
                 RedirectStandardOutput = true
             };
             process.Start();
-            await process.WaitForExitAsync(cancellationToken);
             var output = await process.StandardOutput.ReadToEndAsync(cancellationToken);
-            var durationMatch = DurationRegex.Matches(output).Single();
+            await process.WaitForExitAsync(cancellationToken);
+            var durationMatch = DurationRegex.Matches(output).SingleOrDefault();
+            if (durationMatch is null)
+            {
+                logger.LogError("Could not find duration in ffprobe output for {Path}:\n{Output}", query.FilePath, output);
+                return null;
+            }
             return (int)Math.Ceiling(double.Parse(durationMatch.Groups[1].Value, CultureInfo.InvariantCulture));
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Could not get duration for {Path}", storageOptions.Value.FfProbePath);
+            logger.LogError(ex, "Could not get duration for {Path}", query.FilePath);
             return null;
         }
     }

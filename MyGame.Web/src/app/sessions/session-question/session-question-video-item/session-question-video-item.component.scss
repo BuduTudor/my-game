@@ -1,0 +1,36 @@
+
+@media screen and (max-height: 1440px) {
+  video {
+    max-height: 700px;
+  }
+}
+
+@media screen and (max-height: 1080px) {
+  video {
+    max-height: 550px;
+  }
+}
+
+@media screen and (max-height: 920px) {
+  video {
+    max-height: 450px;
+  }
+}
+
+@media screen and (max-height: 820px) {
+  video {
+    max-height: 400px;
+  }
+}
+
+@media screen and (max-height: 720px) {
+  video {
+    max-height: 350px;
+  }
+}
+
+@media screen and (max-height: 620px) {
+  video {
+    max-height: 300px;
+  }
+}

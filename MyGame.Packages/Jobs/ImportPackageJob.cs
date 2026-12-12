@@ -112,7 +112,7 @@ public partial class ImportPackageJob(
                 var fileName = matches.Groups[2].Value;
                 var newFileName = $"{Guid.NewGuid()}{Path.GetExtension(fileName)}";
 
-                content.Replace($"@{Uri.UnescapeDataString(fileName)}", newFileName);
+                content.Replace($"{Uri.UnescapeDataString(fileName)}", newFileName);
                 zip.FileName = $"{prefix}/{newFileName}";
                 zip.Extract(extractPath);
             }

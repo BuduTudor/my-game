@@ -23,7 +23,8 @@ public class SelectingPlayerState : CommonSessionState
     {
         if (command is SelectPlayerCommand selectPlayerCommand)
         {
-            if (session.GameState.NextActionExecutedBy != userContext.Id) return;
+            if (session.GameState.Action.Kind != SessionActionKind.SelectPlayer ||
+                session.GameState.Action.Actor != userContext.Id) return;
 
             SelectPlayer(session, selectPlayerCommand.PlayerId, userContext.Id);
         }
@@ -31,15 +32,25 @@ public class SelectingPlayerState : CommonSessionState
 
     public override void HandleTick(Session session)
     {
-        var randomIndex = RandomNumberGenerator.GetInt32(0, session.GameState.CurrentActionSelectablePlayers.Count);
-        SelectPlayer(session, session.GameState.CurrentActionSelectablePlayers.ElementAt(randomIndex));
+        if (!session.GameState.Timer.IsExpired()) return;
+        
+        var selectable = session.GameState.Players
+            .Where(x => !x.IsDisconnected && x.Id != session.GameState.Action.Actor)
+            .ToList();
+        if (selectable.Count == 0) return;
+
+        SelectPlayer(session, selectable[RandomNumberGenerator.GetInt32(0, selectable.Count)].Id);
     }
 
     private static void SelectPlayer(Session session, Guid playerId, Guid? selectedBy = null)
     {
-        session.GameState.NextActionExecutedBy = playerId;
-        session.GameState.CurrentActionSelectablePlayers.Clear();
-        session.GameState.ActionState = SessionActionState.SelectingQuestion;
+        if (!session.GameState.Players.Any(x => x.Id == playerId)) return;
+
+        session.GameState.Action = new SessionAction
+        {
+            Kind = SessionActionKind.SelectQuestion,
+            Actor = playerId
+        };
         session.AddEvent(new PlayerSelected { PlayerId = playerId, SelectedBy = selectedBy });
         session.State = new SelectingQuestionState(session);
     }

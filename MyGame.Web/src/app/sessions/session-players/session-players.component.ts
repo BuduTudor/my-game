@@ -31,7 +31,14 @@ export class MyGamePlayersComponent {
         Score: 0,
         IsReady: false,
         IsDisconnected: false,
-        Free: true
+        Free: true,
+        HasIntention: false,
+        Tried: false,
+        PassedBet: false,
+        BetAmount: null,
+        FullSend: false,
+        ChosenOption: null,
+        WrittenAnswer: null
       });
     }
     return players;

@@ -8,17 +8,20 @@ import { TranslatePipe } from "@ngx-translate/core";
 import { SessionRunningState } from "@/src/app/sessions/models/session-running-state";
 import { BsModalService } from "ngx-bootstrap/modal";
 import { ConfirmationModalComponent } from "@/src/app/shared/modals/confirmation-modal/confirmation-modal.component";
+import {
+  SessionQuestionShowmanAnswerComponent
+} from "@/src/app/sessions/session-question/session-question-showman-answer/session-question-showman-answer.component";
 
 @Component({
     selector: 'mg-session-sidebar',
     templateUrl: './session-sidebar.component.html',
     styleUrls: ['./session-sidebar.component.scss'],
-    imports: [
-      RouterLink,
-      SessionPlayerComponent,
-      // MyGameQuestionAnswerComponent,
-      TranslatePipe
-    ]
+  imports: [
+    RouterLink,
+    SessionPlayerComponent,
+    TranslatePipe,
+    SessionQuestionShowmanAnswerComponent
+  ]
 })
 export class SessionSidebarComponent {
   private sessionStateService = inject(SessionStateService);
@@ -59,7 +62,6 @@ export class SessionSidebarComponent {
   get state() {
     return this.sessionStateService.state;
   }
-
 
   start() {
     this.sessionStateService.sessionHub()?.start();

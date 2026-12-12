@@ -14,10 +14,10 @@
     </div>
   }
 
-<!--  <div class="my-game-main-grid-sidebar-question">-->
-<!--    <app-my-game-question-answer *ngIf="!!state.currentQuestion" [state]="state">-->
-<!--    </app-my-game-question-answer>-->
-<!--  </div>-->
+  <div class="my-game-main-grid-sidebar-question">
+    <mg-session-question-showman-answer></mg-session-question-showman-answer>
+  </div>
+
   <div class="my-game-main-grid-sidebar-round-controls">
     @if (canSkipRound()) {
       <button

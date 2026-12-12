@@ -31,6 +31,15 @@
   border: 5px solid #ffd42e;
 }
 
+.player-box-nick-name.player-box-intent {
+  color: #ff8366;
+}
+
+.player-box-avatar.player-box-intent img {
+  border: 5px solid #ff8366;
+  box-shadow: 0 0 25px #ff8366;
+}
+
 .player-box-avatar.player-box-selectable-clickable img:hover {
   border: 5px solid #fff;
   box-shadow: 0px 0px 25px #fff;

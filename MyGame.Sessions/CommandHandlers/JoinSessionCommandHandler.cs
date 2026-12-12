@@ -106,18 +106,6 @@ public class JoinSessionCommandHandler(
             State = (ISessionState)Activator.CreateInstance(stateType)!
         };
 
-        var roundIndex = session.GameState.CurrentRound - 1;
-        if (roundIndex >= 0 && roundIndex < session.Package.Rounds.Count)
-        {
-            session.RemainingQuestions = session
-                .Package
-                .Rounds[session.GameState.CurrentRound - 1]
-                .Themes
-                .SelectMany(x => x.Questions.Select(y => y.Id))
-                .Except(session.GameState.AnsweredQuestions)
-                .ToHashSet();
-        }
-
         return gameSessionStorage.Add(session);
     }
 

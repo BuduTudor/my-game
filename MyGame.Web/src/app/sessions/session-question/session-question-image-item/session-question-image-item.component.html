@@ -1,0 +1,7 @@
+<div>
+  @if (hasImage()) {
+    <img [src]="url()" alt="Image for the question"/>
+  } @else {
+    {{ "Game.ImageNotFound" | translate }}
+  }
+</div>

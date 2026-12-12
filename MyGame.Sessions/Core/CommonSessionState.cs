@@ -60,7 +60,7 @@ public abstract class CommonSessionState : ISessionState
             participant.IsDisconnected = false;
             participant.DisplayName = command.User?.NickName ?? userContext.Username;
             participant.Avatar = command.User?.Avatar ?? participant.Avatar;
-            session.AddEvent(new UserConnected(participant));
+            session.AddEvent(new UserConnected { UserId = participant.Id, DisplayName = participant.DisplayName });
             return new JoinSessionResult(true, session.GameState);
         }
 
@@ -77,14 +77,14 @@ public abstract class CommonSessionState : ISessionState
                 Avatar = command.User?.Avatar
             };
             session.GameState.Players.Add(player);
-            session.AddEvent(new UserJoined(player));
+            session.AddEvent(new UserJoined { UserId = player.Id, DisplayName = player.DisplayName });
             return new JoinSessionResult(true, session.GameState, true);
         }
 
         player.IsDisconnected = false;
         player.DisplayName = command.User?.NickName ?? userContext.Username;
         player.Avatar = command.User?.Avatar ?? player.Avatar;
-        session.AddEvent(new UserConnected(player));
+        session.AddEvent(new UserConnected { UserId = player.Id, DisplayName = player.DisplayName });
         return new JoinSessionResult(true, session.GameState);
     }
 
@@ -94,7 +94,7 @@ public abstract class CommonSessionState : ISessionState
         {
             var participant = session.GameState.Showman;
             participant.IsDisconnected = true;
-            session.AddEvent(new UserDisconnected(participant));
+            session.AddEvent(new UserDisconnected { UserId = participant.Id, DisplayName = participant.DisplayName });
             return;
         }
 
@@ -102,7 +102,7 @@ public abstract class CommonSessionState : ISessionState
         if (player != null)
         {
             player.IsDisconnected = true;
-            session.AddEvent(new UserDisconnected(player));
+            session.AddEvent(new UserDisconnected { UserId = player.Id, DisplayName = player.DisplayName });
         }
     }
     
@@ -112,7 +112,7 @@ public abstract class CommonSessionState : ISessionState
 
         session.GameState.RunningState = SessionRunningState.Running;
         session.TransitionToNextRound();
-        session.AddEvent(new GameSessionStarted());
+        session.AddEvent(new SessionStarted());
         session.State = new PresentingRoundState(session);
     }
 
@@ -121,15 +121,25 @@ public abstract class CommonSessionState : ISessionState
         if (!IsShowman(session, userContext)) return;
 
         session.GameState.RunningState = SessionRunningState.NotStarted;
-        session.GameState.CurrentActionParticipants.Clear();
-        session.GameState.CurrentActionSelectablePlayers.Clear();
+        session.GameState.ClearQuestionStatus();
+        session.GameState.Action = new SessionAction();
         session.GameState.Timer = SessionTimer.Create(TimeSpan.Zero);
         session.GameState.PlayAreaState = SessionPlayAreaState.Empty;
         session.GameState.CurrentRound = 0;
         session.GameState.CurrentQuestion = null;
         session.GameState.AnsweredQuestions.Clear();
         session.GameState.FinishedThemes.Clear();
-        session.GameState.NextActionExecutedBy = null;
+        foreach (var player in session.GameState.Players)
+        {
+            player.Score = 0;
+            player.HasIntention = false;
+            player.Tried = false;
+            player.PassedBet = false;
+            player.BetAmount = 0;
+            player.FullSend = false;
+            player.ChosenOption = 0;
+            player.WrittenAnswer = null;
+        }
         session.State = new SessionNotStartedState();
         session.AddEvent(new SessionRestarted());
     }

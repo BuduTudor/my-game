@@ -1,9 +1,11 @@
-using MyGame.Sessions.Contracts.Models;
+using System.Text.Json.Serialization;
 
 namespace MyGame.Sessions.Contracts.Events;
 
-public class UserDisconnected(SessionParticipant participant) : Event
+public class UserDisconnected : Event
 {
-    public Guid UserId { get; } = participant.Id;
-    public string DisplayName { get; } = participant.DisplayName;
+    [JsonPropertyName("userId")]
+    public required Guid UserId { get; set; }
+    [JsonPropertyName("displayName")]
+    public required string DisplayName { get; set; }
 }

@@ -1,5 +1,4 @@
-using Mediator;
-using MyGame.Security.Contracts.Services;
+using MyGame.Sessions.Contracts.Events;
 using MyGame.Sessions.Contracts.Models;
 
 namespace MyGame.Sessions.Core;
@@ -18,5 +17,9 @@ public class HighlightingSelectedQuestionState : CommonSessionState
 
     public override void HandleTick(Session session)
     {
+        if (!session.GameState.Timer.IsExpired()) return;
+
+        session.State = new DisplayingSelectedQuestionState(session);
+        session.AddEvent(new DisplayingSelectedQuestion { QuestionId = session.GameState.CurrentQuestion ?? Guid.Empty });        
     }
 }

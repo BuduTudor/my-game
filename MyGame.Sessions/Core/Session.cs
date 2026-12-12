@@ -5,13 +5,28 @@ using MyGame.Sessions.Contracts.Models;
 
 namespace MyGame.Sessions.Core;
 
-public class Session(Guid sessionId, SessionGameState gameState, Package package, GameSessionRules rules)
+public class Session
 {
-    public Guid Id { get; } = sessionId;
+    public Session(Guid sessionId, SessionGameState gameState, Package package, GameSessionRules rules)
+    {
+        Id = sessionId;
+        Package = package;
+        Rules = rules;
+        GameState = gameState;
+        Questions = package
+            .Rounds
+            .SelectMany(x => x.Themes)
+            .SelectMany(x => x.Questions)
+            .ToDictionary(x => x.Id, x => x);
+        UpdateRemainingQuestions();
+    }
+    
+    public Guid Id { get; }
     public ISessionState State { get; set; } = new SessionNotStartedState();
-    public Package Package { get; set; } = package;
-    public GameSessionRules Rules { get; } = rules;
-    public SessionGameState GameState { get; } = gameState;
+    public Package Package { get; set; }
+    public GameSessionRules Rules { get; }
+    public SessionGameState GameState { get; }
+    public Dictionary<Guid, PackageQuestion> Questions { get; set; } = new();
     public HashSet<Guid> RemainingQuestions { get; set; } = new();
 
     public Channel<SessionCommandEnvelope> Commands { get; } = Channel.CreateUnbounded<SessionCommandEnvelope>();
@@ -40,11 +55,6 @@ public class Session(Guid sessionId, SessionGameState gameState, Package package
         }
     }
 
-    public bool CanExecuteAction(Guid userId)
-    {
-        return GameState.Showman.Id == userId || GameState.CurrentActionParticipants.Any(x => x.Id == userId);
-    }
-
     public void TransitionToNextRound()
     {
         if (GameState.CurrentRound + 1 > Package.Rounds.Count) return;
@@ -52,11 +62,21 @@ public class Session(Guid sessionId, SessionGameState gameState, Package package
         GameState.CurrentRound++;
         GameState.AnsweredQuestions.Clear();
         GameState.FinishedThemes.Clear();
-        RemainingQuestions = Package
-            .Rounds[GameState.CurrentRound - 1]
-            .Themes
-            .SelectMany(x => x.Questions.Select(y => y.Id))
-            .Except(GameState.AnsweredQuestions)
-            .ToHashSet();
+        UpdateRemainingQuestions();
+    }
+
+    public void UpdateRemainingQuestions()
+    {
+        RemainingQuestions.Clear();
+        var roundIndex = GameState.CurrentRound - 1;
+        if (roundIndex >= 0 && roundIndex < Package.Rounds.Count)
+        {
+            RemainingQuestions = Package
+                .Rounds[roundIndex]
+                .Themes
+                .SelectMany(x => x.Questions.Select(y => y.Id))
+                .Except(GameState.AnsweredQuestions)
+                .ToHashSet();
+        }
     }
 }

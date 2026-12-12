@@ -49,7 +49,7 @@ public class SessionNotStartedState : CommonSessionState
     {
         session.GameState.RunningState = SessionRunningState.Running;
         session.TransitionToNextRound();
-        session.AddEvent(new GameSessionStarted());
+        session.AddEvent(new SessionStarted());
         session.State = new PresentingRoundState(session);
     }
 }

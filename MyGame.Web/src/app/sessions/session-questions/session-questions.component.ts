@@ -4,7 +4,7 @@ import { ProfileService } from "@/src/app/authentication/profile.service";
 import { SessionRunningState } from "@/src/app/sessions/models/session-running-state";
 import { SessionPlayAreaState } from "@/src/app/sessions/models/session-play-area-state";
 import { NgClass } from "@angular/common";
-import { SessionActionState } from "@/src/app/sessions/models/session-action-state";
+import { SessionActionKind } from "@/src/app/sessions/models/session-action-kind";
 
 interface ThemeRow {
   id: string;
@@ -35,8 +35,8 @@ export class SessionQuestionsComponent {
     const state = this.sessionStateService.state();
     return state.RunningState == SessionRunningState.Running &&
       state.PlayAreaState == SessionPlayAreaState.DisplayingQuestions &&
-      state.ActionState == SessionActionState.SelectingQuestion &&
-      state.NextActionExecutedBy == this.profileService.userId()
+      state.Action.Kind == SessionActionKind.SelectQuestion &&
+      state.Action.Actor == this.profileService.userId()
   });
   answeredQuestions = computed(() => new Set(this.sessionStateService.state().AnsweredQuestions));
   themes = computed<ThemeRow[]>(() => {
@@ -88,6 +88,6 @@ export class SessionQuestionsComponent {
     if (!question.selectable)
       return;
 
-
+    this.sessionStateService.sessionHub()?.selectQuestion(question.id);
   }
 }

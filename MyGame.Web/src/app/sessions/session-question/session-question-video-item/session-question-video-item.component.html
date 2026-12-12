@@ -1,0 +1,7 @@
+@if (hasVideo()) {
+  <video [mgPlayback]="playing()" [src]="url()" (ended)="finished.emit()" playsinline></video>
+} @else {
+  <div>
+    {{ "Game.VideoNotFound" | translate }}
+  </div>
+}

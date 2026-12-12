@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SignalrService } from "@/src/app/shared/signalr/signalr.service";
 import { SessionStateService } from "@/src/app/sessions/session-state.service";
@@ -10,17 +10,26 @@ import {
   SessionRoundPresentationComponent
 } from "@/src/app/sessions/session-round-presentation/session-round-presentation.component";
 import { SessionQuestionsComponent } from "@/src/app/sessions/session-questions/session-questions.component";
+import { SessionQuestionComponent } from "@/src/app/sessions/session-question/session-question.component";
+import { SessionRunningState } from "@/src/app/sessions/models/session-running-state";
+import { SessionActionKind } from "@/src/app/sessions/models/session-action-kind";
+import { ProfileService } from "@/src/app/authentication/profile.service";
+import { PackageAnswerType } from "@/src/app/packages/models/package-answer-type";
 
 @Component({
   selector: 'mg-session',
   templateUrl: './session.component.html',
   styleUrls: ['./session.component.scss'],
+  host: {
+    '(document:keydown.space)': 'onSpace($event)'
+  },
   imports: [
     SessionSidebarComponent,
     MyGamePlayersComponent,
     SessionTimerComponent,
     SessionRoundPresentationComponent,
-    SessionQuestionsComponent
+    SessionQuestionsComponent,
+    SessionQuestionComponent
   ]
 })
 export class SessionComponent implements OnInit, OnDestroy {
@@ -28,7 +37,25 @@ export class SessionComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private signalrService = inject(SignalrService);
   private sessionStateService = inject(SessionStateService);
+  private profileService = inject(ProfileService);
   private sessionHub = signal<SessionHub | null>(null);
+  private isSendingIntentionToAnswer = signal(false);
+  private canIntentToAnswer = computed(() => {
+    const state = this.sessionStateService.state();
+    const questions = this.sessionStateService.questions();
+    const question = state.CurrentQuestion != null && questions.has(state.CurrentQuestion)
+      ? questions.get(state.CurrentQuestion)!
+      : null;
+
+    const thisPlayer = state.Players.find(x => x.Id == this.profileService.userId());
+
+    return state.RunningState == SessionRunningState.Running &&
+      question != null &&
+      state.Action.Kind == SessionActionKind.WaitIntent &&
+      thisPlayer != null &&
+      !thisPlayer.Tried &&
+      question.AnswerType != PackageAnswerType.Selection;
+  })
 
   ngOnInit(): void {
     this.activatedRoute.params.subscribe(x => {
@@ -62,5 +89,29 @@ export class SessionComponent implements OnInit, OnDestroy {
       console.error('Error joining session:', error);
       this.router.navigate(['/sessions']);
     }
+  }
+
+  protected onSpace(event: Event) {
+    const keyboardEvent = event as KeyboardEvent;
+    if (keyboardEvent.repeat ||
+      this.isTypingTarget(event.target) ||
+      this.isSendingIntentionToAnswer() ||
+      this.sessionHub() == null ||
+      !this.canIntentToAnswer()) return;
+
+    this.isSendingIntentionToAnswer.set(true);
+    keyboardEvent.preventDefault();
+    this.sessionHub()?.sendIntentionToAnswer()
+      .then(() => this.isSendingIntentionToAnswer.set(false))
+      .catch(() => this.isSendingIntentionToAnswer.set(false));
+  }
+
+  private isTypingTarget(target: EventTarget | null): boolean {
+    const el = target as HTMLElement | null;
+    if (!el) return false;
+    return (
+      el.isContentEditable ||
+      ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(el.tagName)
+    );
   }
 }
