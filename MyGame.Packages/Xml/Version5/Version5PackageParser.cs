@@ -215,23 +215,23 @@ internal class Version5PackageParser(
         return result;
     }
     
-    private async Task<(string?, int?)> LoadContent(XmlItem item, MediaType mediaType, Guid packageId)
+    private async Task<(string?, int)> LoadContent(XmlItem item, MediaType mediaType, Guid packageId)
     {
         var folder = ToFolder(mediaType);
 
-        if (mediaType == MediaType.Text)
+        if (mediaType is MediaType.Text or MediaType.OralText)
         {
-            return (item.Text, null);
+            return (item.Text, (int)Math.Ceiling((double)(item.Text ?? "").Length / 20) + 2);
         }
 
         var assetPath = $"package/assets/{packageId}/{folder}/{item.Text?.Trim()}";
-        var filePath = Path.Combine(storageOptions.Value.Path, packageId.ToString(), folder, item.Text?.Trim() ?? string.Empty);
+        var filePath = Path.Combine(storageOptions.Value.Path, "Packages", packageId.ToString(), folder, item.Text?.Trim() ?? string.Empty);
 
-        int? duration = mediaType switch
+        var duration = mediaType switch
         {
             MediaType.Image => 3,
             MediaType.Audio or MediaType.Video => await GetMediaDuration(packageId, mediaType, filePath, 20),
-            _ => null
+            _ => 5
         };
         
         return (assetPath, duration);

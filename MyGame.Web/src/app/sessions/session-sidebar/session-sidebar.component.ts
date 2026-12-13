@@ -102,6 +102,6 @@ export class SessionSidebarComponent {
   }
 
   skipQuestion() {
-    // this.myGameService.skipQuestion(this.state.id).subscribe(() => {});
+    this.sessionStateService.sessionHub()?.skipQuestion();
   }
 }

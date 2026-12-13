@@ -1,8 +1,6 @@
-﻿using Mediator;
+﻿namespace MyGame.Sessions.Contracts.Commands;
 
-namespace MyGame.Sessions.Contracts.Commands;
-
-public class ChangePlayerScoreCommand : ICommand
+public class ChangePlayerScoreCommand
 {
     public Guid SessionId { get; set; }
     public Guid PlayerId { get; set; }

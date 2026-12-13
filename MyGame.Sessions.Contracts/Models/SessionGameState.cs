@@ -14,18 +14,4 @@ public class SessionGameState
     public HashSet<Guid> AnsweredQuestions { get; set; } = new();
     public HashSet<Guid> FinishedThemes { get; set; } = new();
     public DateTimeOffset? LastEventOccurredAt { get; set; }
-
-    public void ClearQuestionStatus()
-    {
-        foreach (var player in Players)
-        {
-            player.HasIntention = false;
-            player.Tried = false;
-            player.PassedBet = false;
-            player.BetAmount = null;
-            player.FullSend = false;
-            player.ChosenOption = null;
-            player.WrittenAnswer = null;
-        }
-    }
 }

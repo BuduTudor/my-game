@@ -19,6 +19,6 @@ export class SessionQuestionImageItemComponent {
   hasImage = computed(() => this.url() !== null);
 
   constructor() {
-    emitAfter(() => 3000, () => this.finished.emit());
+    emitAfter(() => this.item().Duration * 1000, () => this.finished.emit());
   }
 }

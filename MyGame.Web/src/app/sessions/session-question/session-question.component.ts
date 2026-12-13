@@ -41,9 +41,6 @@ export class SessionQuestionComponent {
       ? questions.get(state.CurrentQuestion)!
       : null;
   });
-  revealing = computed(() =>
-    this.sessionStateService.state().PlayAreaState == SessionPlayAreaState.DisplayingAnswer
-  );
   visible = computed(() => {
     const state = this.sessionStateService.state();
     return (state.PlayAreaState == SessionPlayAreaState.DisplayingSelectedQuestion) &&
@@ -51,8 +48,7 @@ export class SessionQuestionComponent {
   });
   private items = computed(() => {
     const question = this.question();
-    if (question == null) return [];
-    return (this.revealing() ? question.AnswerItems : question.QuestionItems) ?? [];
+    return question == null ? [] : question.QuestionItems;
   }, { equal: sameItems });
   private itemIndex = linkedSignal({ source: this.items, computation: () => 0 });
   currentItem = computed(() => this.items()[this.itemIndex()]);

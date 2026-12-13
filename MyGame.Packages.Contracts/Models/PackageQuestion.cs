@@ -34,10 +34,10 @@ public class PackageQuestion
     [JsonPropertyName("comments")]
     public string? Comments { get; set; }
     
-    [JsonPropertyName("questionParts")]
+    [JsonPropertyName("questionItems")]
     public List<QuestionItem> QuestionItems { get; set; } = [];
     
-    [JsonPropertyName("answerParts")]
+    [JsonPropertyName("answerItems")]
     public List<QuestionItem> AnswerItems { get; set; } = [];
 
     [JsonPropertyName("rightAnswerSource")]

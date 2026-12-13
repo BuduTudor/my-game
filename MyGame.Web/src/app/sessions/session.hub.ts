@@ -108,6 +108,13 @@ export class SessionHub {
       });
   }
 
+  skipQuestion() {
+    return this.connection.invoke("SkipQuestion", this.sessionId)
+      .catch(() => {
+        console.log("Error submitting finale bet");
+      });
+  }
+
   disconnect() {
     this.connection.stop();
   }

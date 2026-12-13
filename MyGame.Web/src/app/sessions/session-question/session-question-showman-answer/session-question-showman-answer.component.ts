@@ -5,6 +5,7 @@ import { ProfileService } from "@/src/app/authentication/profile.service";
 import { SessionRunningState } from "@/src/app/sessions/models/session-running-state";
 import { PackageAnswerType } from "@/src/app/packages/models/package-answer-type";
 import { SessionActionKind } from "@/src/app/sessions/models/session-action-kind";
+import { SessionPlayAreaState } from "@/src/app/sessions/models/session-play-area-state";
 
 @Component({
   imports: [
@@ -30,13 +31,17 @@ export class SessionQuestionShowmanAnswerComponent {
     this.question() != null);
   canDisplayDecisionControls = computed(() => {
     const state = this.sessionStateService.state()
-    return state.RunningState == SessionRunningState.Running &&
+    return state.PlayAreaState == SessionPlayAreaState.DisplayingSelectedQuestion &&
       state.Action.Kind == SessionActionKind.Answer &&
       this.question()?.AnswerType != PackageAnswerType.Selection;
   });
+  canDecide = computed(() => {
+    return this.canDisplayDecisionControls() &&
+      this.sessionStateService.state().RunningState == SessionRunningState.Running;
+  });
 
   decide(correct: boolean) {
-    if (!this.canDisplayDecisionControls()) return;
+    if (!this.canDecide()) return;
 
     this.sessionStateService.sessionHub()?.submitAnswerCorrectness(correct);
   }

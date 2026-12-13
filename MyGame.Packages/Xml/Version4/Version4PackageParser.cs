@@ -149,33 +149,33 @@ internal class Version4PackageParser(
         }
     }
 
-    private async Task<(string?, int?)> LoadContent(XmlPackageRoundThemeQuestionAtom? atom, Guid packageId)
+    private async Task<(string?, int)> LoadContent(XmlPackageRoundThemeQuestionAtom? atom, Guid packageId)
     {
-        if (atom == null) return (null, null);
+        if (atom == null) return (null, 2);
 
         var mediaType = atom.ToMediaType();
         var folder = mediaType.ToFolder();
 
         if (mediaType is QuestionMediaType.Marker or QuestionMediaType.Say)
         {
-            return (null, null);
+            return (null, 2);
         }
 
         if (mediaType == QuestionMediaType.Text)
         {
-            return (atom.Text, null);
+            return (atom.Text, (int)Math.Ceiling((double)(atom.Text ?? "").Length / 20) + 2);
         }
 
         if (mediaType == QuestionMediaType.Image)
         {
             var path = Path.Combine(storageOptions.Value.Path, packageId.ToString(), folder, atom.Text);
-            if (!File.Exists(path)) return (null, null);
+            if (!File.Exists(path)) return (null, 3);
 
             return ($"package/assets/{packageId}/{folder}/{atom.Text}", 3);
         }
 
-        var mediaPath = Path.Combine(storageOptions.Value.Path, packageId.ToString(), folder, atom.Text);
-        if (!File.Exists(mediaPath)) return (null, null);
+        var mediaPath = Path.Combine(storageOptions.Value.Path, "Packages", packageId.ToString(), folder, atom.Text);
+        if (!File.Exists(mediaPath)) return (null, 2);
 
         await SendUploadProgress(packageId, "Portal.DurationLookup", new { mediaType = mediaType.ToString() });
 

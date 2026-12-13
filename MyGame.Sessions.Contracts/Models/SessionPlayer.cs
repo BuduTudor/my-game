@@ -9,4 +9,15 @@ public class SessionPlayer : SessionParticipant
     public bool FullSend { get; set; }
     public int? ChosenOption { get; set; }
     public string? WrittenAnswer { get; set; }
+
+    public void ClearQuestionStatus()
+    {
+        HasIntention = false;
+        Tried = false;
+        PassedBet = false;
+        BetAmount = null;
+        FullSend = false;
+        ChosenOption = null;
+        WrittenAnswer = null;
+    }
 }

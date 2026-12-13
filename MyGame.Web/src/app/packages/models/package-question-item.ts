@@ -4,5 +4,5 @@ export interface PackageQuestionItem {
   Id: string;
   MediaType: MediaType;
   Value: string | null;
-  Duration: number | null;
+  Duration: number;
 }

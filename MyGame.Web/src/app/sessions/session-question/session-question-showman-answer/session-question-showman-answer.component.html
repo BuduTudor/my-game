@@ -9,10 +9,10 @@
 
     @if (canDisplayDecisionControls()) {
       <div class="session-showman-decision-controls">
-        <button type="button" class="btn btn-primary" (click)="decide(true)">
+        <button type="button" class="btn btn-primary" (click)="decide(true)" [disabled]="!canDecide()">
           {{ "Game.Correct" | translate }}
         </button>
-        <button type="button" class="btn btn-danger" (click)="decide(false)">
+        <button type="button" class="btn btn-danger" (click)="decide(false)" [disabled]="!canDecide()">
           {{ "Game.Wrong" | translate }}
         </button>
       </div>

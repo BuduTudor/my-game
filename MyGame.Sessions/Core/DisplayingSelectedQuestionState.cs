@@ -21,7 +21,10 @@ public class DisplayingSelectedQuestionState : CommonSessionState
     public DisplayingSelectedQuestionState(Session session)
     {
         var state = session.GameState;
-        state.ClearQuestionStatus();
+        foreach (var player in state.Players)
+        {
+            player.ClearQuestionStatus();
+        }
         state.PlayAreaState = SessionPlayAreaState.DisplayingSelectedQuestion;
         state.Action = new SessionAction { Kind = SessionActionKind.WaitIntent, Target = state.Action.Target };
         state.Timer = SessionTimer.Create(TimeSpan.FromSeconds(session.Rules.TimeToAnswerQuestion));
@@ -84,7 +87,8 @@ public class DisplayingSelectedQuestionState : CommonSessionState
 
     private static void HandleIntention(Session session, Guid playerId)
     {
-        if (session.GameState.Action.Kind != SessionActionKind.WaitIntent) return;
+        if (session.GameState.Action.Kind != SessionActionKind.WaitIntent ||
+            session.GameState.RunningState != SessionRunningState.Running) return;
 
         var player = session.GameState.Players.FirstOrDefault(x => x.Id == playerId);
         if (player == null || player.Tried) return;
@@ -104,7 +108,8 @@ public class DisplayingSelectedQuestionState : CommonSessionState
 
     private void HandleAnswerCorrectness(Session session, bool isCorrect, IUserContext userContext)
     {
-        if (!IsShowman(session, userContext)) return;
+        if (!IsShowman(session, userContext) ||
+            session.GameState.RunningState != SessionRunningState.Running) return;
 
         if (session.GameState.Action is not { Kind: SessionActionKind.Answer, Actor: { } actorId }) return;
 
@@ -163,12 +168,13 @@ public class DisplayingSelectedQuestionState : CommonSessionState
 
     private static void HandleSkip(Session session, IUserContext userContext)
     {
-        if (!IsShowman(session, userContext)) return;
+        if (!IsShowman(session, userContext) ||
+            session.GameState.RunningState != SessionRunningState.Running) return;
 
+        EndQuestion(session);
+        
         if (session.GameState.CurrentQuestion is { } questionId)
             session.AddEvent(new QuestionSkipped { QuestionId = questionId });
-        
-        EndQuestion(session);
     }
 
     private static void EndQuestion(Session session, Guid? answeredBy = null, PackageQuestion? question = null)
@@ -182,20 +188,14 @@ public class DisplayingSelectedQuestionState : CommonSessionState
             MarkThemeCompletion(session);
         }
 
-        state.ClearQuestionStatus();
+        foreach (var player in state.Players)
+        {
+            player.ClearQuestionStatus();
+        }
 
         var duration = question == null || question.AnswerItems.Count == 0
             ? TimeSpan.FromSeconds(5)
-            : TimeSpan.FromSeconds(question.AnswerItems.Sum(x =>
-            {
-                if (x.MediaType is MediaType.Text or MediaType.OralText)
-                    return (x.Value ?? "").Length / 20 + 2;
-
-                if (x.MediaType == MediaType.Image)
-                    return 3;
-
-                return x.Duration ?? 5;
-            }));
+            : TimeSpan.FromSeconds(question.AnswerItems.Sum(x => x.Duration));
         state.Timer = SessionTimer.Create(duration);
         state.Action.Actor = null;
         state.Action.Target = answeredBy ?? state.Action.Target;

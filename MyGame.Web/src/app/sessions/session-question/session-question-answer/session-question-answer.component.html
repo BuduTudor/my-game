@@ -1,0 +1,28 @@
+@if (visible()) {
+  <div class="question-grid">
+    <div class="question-content">
+      @let item = currentItem();
+      @switch (item.MediaType) {
+        @case (MediaType.Text) {
+          <mg-session-question-text-item [item]="item" (finished)="onPartFinished()"></mg-session-question-text-item>
+        }
+        @case (MediaType.OralText) {
+          <mg-session-question-text-item [item]="item" (finished)="onPartFinished()"></mg-session-question-text-item>
+        }
+        @case (MediaType.Image) {
+          <mg-session-question-image-item [item]="item" (finished)="onPartFinished()"></mg-session-question-image-item>
+        }
+        @case (MediaType.Audio) {
+          <mg-session-question-audio-item [item]="item" [playing]="playing()" (finished)="onPartFinished()"></mg-session-question-audio-item>
+        }
+        @case (MediaType.Video) {
+          <mg-session-question-video-item [item]="item" [playing]="playing()" (finished)="onPartFinished()"></mg-session-question-video-item>
+        }
+        @default {
+          {{item.Value}}
+        }
+      }
+    </div>
+  </div>
+
+}

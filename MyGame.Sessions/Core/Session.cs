@@ -65,7 +65,7 @@ public class Session
         UpdateRemainingQuestions();
     }
 
-    public void UpdateRemainingQuestions()
+    private void UpdateRemainingQuestions()
     {
         RemainingQuestions.Clear();
         var roundIndex = GameState.CurrentRound - 1;

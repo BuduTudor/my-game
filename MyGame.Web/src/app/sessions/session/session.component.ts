@@ -15,6 +15,9 @@ import { SessionRunningState } from "@/src/app/sessions/models/session-running-s
 import { SessionActionKind } from "@/src/app/sessions/models/session-action-kind";
 import { ProfileService } from "@/src/app/authentication/profile.service";
 import { PackageAnswerType } from "@/src/app/packages/models/package-answer-type";
+import {
+  SessionQuestionAnswerComponent
+} from "@/src/app/sessions/session-question/session-question-answer/session-question-answer.component";
 
 @Component({
   selector: 'mg-session',
@@ -29,7 +32,8 @@ import { PackageAnswerType } from "@/src/app/packages/models/package-answer-type
     SessionTimerComponent,
     SessionRoundPresentationComponent,
     SessionQuestionsComponent,
-    SessionQuestionComponent
+    SessionQuestionComponent,
+    SessionQuestionAnswerComponent
   ]
 })
 export class SessionComponent implements OnInit, OnDestroy {

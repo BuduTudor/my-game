@@ -107,6 +107,11 @@ public class SessionHub(
         }));
     }
 
+    public async Task SkipQuestion(Guid sessionId)
+    {
+        await mediator.Send(new AddSessionCommand(sessionId, new SkipCurrentQuestionCommand(sessionId)));
+    }
+
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
         if (SessionIdLookup.TryGetValue(Context.ConnectionId, out var sessionId))

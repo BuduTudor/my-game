@@ -16,7 +16,7 @@ export class SessionQuestionTextItemComponent {
 
   constructor() {
     emitAfter(
-      () => ((this.item().Value ?? '').length / 20) * 1000 + 2000,
+      () => this.item().Duration * 1000,
       () => this.finished.emit()
     );
   }

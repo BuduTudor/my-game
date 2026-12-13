@@ -1,8 +1,6 @@
-﻿using Mediator;
+﻿namespace MyGame.Sessions.Contracts.Commands;
 
-namespace MyGame.Sessions.Contracts.Commands;
-
-public class SubmitBetCommand : ICommand
+public class SubmitBetCommand
 {
     public Guid SessionId { get; set; }
     public int Amount { get; set; }

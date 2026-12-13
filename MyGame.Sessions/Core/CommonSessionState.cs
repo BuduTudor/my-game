@@ -121,7 +121,6 @@ public abstract class CommonSessionState : ISessionState
         if (!IsShowman(session, userContext)) return;
 
         session.GameState.RunningState = SessionRunningState.NotStarted;
-        session.GameState.ClearQuestionStatus();
         session.GameState.Action = new SessionAction();
         session.GameState.Timer = SessionTimer.Create(TimeSpan.Zero);
         session.GameState.PlayAreaState = SessionPlayAreaState.Empty;
@@ -131,14 +130,8 @@ public abstract class CommonSessionState : ISessionState
         session.GameState.FinishedThemes.Clear();
         foreach (var player in session.GameState.Players)
         {
-            player.Score = 0;
-            player.HasIntention = false;
-            player.Tried = false;
-            player.PassedBet = false;
-            player.BetAmount = 0;
-            player.FullSend = false;
-            player.ChosenOption = 0;
-            player.WrittenAnswer = null;
+            player.IsReady = false;
+            player.ClearQuestionStatus();
         }
         session.State = new SessionNotStartedState();
         session.AddEvent(new SessionRestarted());
