@@ -137,7 +137,7 @@ public partial class ImportPackageJob(
         });
     }
 
-    [GeneratedRegex("(Images|Video|Audio)/(.*)")]
+    [GeneratedRegex("(Images|Video|Audio|Html)/(.*)")]
     private static partial Regex CreateFolderRegex();
 
 }

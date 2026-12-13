@@ -17,6 +17,9 @@ import {
 import {
   SessionQuestionVideoItemComponent
 } from "@/src/app/sessions/session-question/session-question-video-item/session-question-video-item.component";
+import {
+  SessionQuestionHtmlItemComponent
+} from "@/src/app/sessions/session-question/session-question-html-item/session-question-html-item.component";
 
 const sameItems = (a: PackageQuestionItem[], b: PackageQuestionItem[]) => a.length == b.length && a.every((item, index) => item.Id == b[index].Id);
 
@@ -25,7 +28,8 @@ const sameItems = (a: PackageQuestionItem[], b: PackageQuestionItem[]) => a.leng
     SessionQuestionTextItemComponent,
     SessionQuestionImageItemComponent,
     SessionQuestionAudioItemComponent,
-    SessionQuestionVideoItemComponent
+    SessionQuestionVideoItemComponent,
+    SessionQuestionHtmlItemComponent
   ],
   selector: 'mg-session-question',
   styleUrl: './session-question.component.scss',

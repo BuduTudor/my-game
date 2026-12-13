@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="HtmlSanitizer" />
     <PackageReference Include="Quartz" />
     <PackageReference Include="ProDotNetZip" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

@@ -4,6 +4,7 @@ using Mediator;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Options;
 using MyGame.Infrastructure.Configuration;
+using MyGame.Packages.Contracts.Commands;
 using MyGame.Packages.Contracts.Messages;
 using MyGame.Packages.Contracts.Models;
 using MyGame.Packages.Contracts.Queries;
@@ -233,6 +234,11 @@ internal class Version5PackageParser(
             MediaType.Audio or MediaType.Video => await GetMediaDuration(packageId, mediaType, filePath, 20),
             _ => 5
         };
+        
+        if (mediaType == MediaType.Html)
+        {
+            await mediator.Send(new SanitizeHtmlContentCommand(filePath));
+        }
         
         return (assetPath, duration);
     }

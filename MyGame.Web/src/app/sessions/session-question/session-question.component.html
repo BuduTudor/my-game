@@ -21,6 +21,9 @@
         @case (MediaType.Video) {
           <mg-session-question-video-item [item]="item" [playing]="playing()" (finished)="onPartFinished()"></mg-session-question-video-item>
         }
+        @case (MediaType.Html) {
+          <mg-session-question-html-item [item]="item" (finished)="onPartFinished()"></mg-session-question-html-item>
+        }
         @default {
           {{item.Value}}
         }

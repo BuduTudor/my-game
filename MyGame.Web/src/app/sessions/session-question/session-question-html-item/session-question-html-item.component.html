@@ -1,0 +1,11 @@
+<div>
+  @if (hasHtml()) {
+    <iframe
+      [src]="url()"
+      sandbox=""
+      referrerpolicy="no-referrer">
+    </iframe>
+  } @else {
+    {{ "Game.HtmlNotFound" | translate }}
+  }
+</div>
