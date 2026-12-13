@@ -2,6 +2,8 @@ namespace MyGame.Sessions.Contracts.Models;
 
 public class SessionPlayer : SessionParticipant
 {
+    public bool IsReady { get; set; }
+    public int Score { get; set; }
     public bool HasIntention { get; set; }
     public bool Tried { get; set; }
     public bool PassedBet { get; set; }

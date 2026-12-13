@@ -30,6 +30,17 @@ export class SessionPlayerComponent {
       this.player().Id != state.Showman.Id &&
       !this.player().IsDisconnected;
   });
+  canBeSelectedByActor = computed(() => {
+    const state = this.state();
+    return state.Action.Kind == SessionActionKind.SelectPlayer &&
+      this.player().Id != state.Showman.Id &&
+      this.player().Id != state.Action.Actor &&
+      !this.player().IsDisconnected;
+  });
+  canBeSelectedByMe = computed(() => {
+    const state = this.state();
+    return this.canBeSelectedByActor() && state.Action.Actor == this.userId();
+  });
   hasIntention = computed(() => {
     const player = this.player() as SessionPlayer;
     return player.HasIntention;
@@ -48,6 +59,10 @@ export class SessionPlayerComponent {
     return state.RunningState != SessionRunningState.NotStarted &&
       this.player().Id != state.Showman.Id &&
       state.Players.some(x => x.Id == this.player().Id);
+  });
+  score = computed(() => {
+    const player = this.player() as SessionPlayer;
+    return player.Score;
   });
   canChangePlayerScore = computed(() => {
     const state = this.state();
@@ -71,7 +86,7 @@ export class SessionPlayerComponent {
   }
 
   onPlayerClick() {
-    if (!this.isSelectable()) return;
+    if (!this.canBeSelectedByMe()) return;
 
     this.sessionStateService.sessionHub()?.selectPlayer(this.player().Id);
   }

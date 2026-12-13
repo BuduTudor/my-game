@@ -18,7 +18,7 @@ public class DisplayingSelectedQuestionState : CommonSessionState
     {
     }
     
-    public DisplayingSelectedQuestionState(Session session)
+    public DisplayingSelectedQuestionState(Session session, bool actorAlreadySelected = false)
     {
         var state = session.GameState;
         foreach (var player in state.Players)
@@ -26,8 +26,11 @@ public class DisplayingSelectedQuestionState : CommonSessionState
             player.ClearQuestionStatus();
         }
         state.PlayAreaState = SessionPlayAreaState.DisplayingSelectedQuestion;
-        state.Action = new SessionAction { Kind = SessionActionKind.WaitIntent, Target = state.Action.Target };
-        state.Timer = SessionTimer.Create(TimeSpan.FromSeconds(session.Rules.TimeToAnswerQuestion));
+        if (!actorAlreadySelected)
+        {
+            state.Action = new SessionAction { Kind = SessionActionKind.WaitIntent, Target = state.Action.Target };
+        }
+        state.Timer = SessionTimer.Create(TimeSpan.FromSeconds(session.Rules.TimeToAnswerQuestion + session.GetSelectedQuestion()?.GetQuestionDuration() ?? 0));
     }
 
     protected override void HandleStateSpecificCommand(Session session, object command, IUserContext userContext)
@@ -145,12 +148,17 @@ public class DisplayingSelectedQuestionState : CommonSessionState
         else
         {
             answeringPlayer.Score -= price;
-            if (!session.GameState.Players.Any(x => x is { IsDisconnected: false, Tried: false } && x.Id != answeringPlayer.Id))
+            if (question.QuestionType == QuestionType.WithSecret ||
+                question.QuestionType == QuestionType.WithSecretAndCostAnnouncedBeforeGiving ||
+                question.QuestionType == QuestionType.WithSecretWithoutQuestion ||
+                question.QuestionType == QuestionType.WithStake ||
+                !session.GameState.Players.Any(x => x is { IsDisconnected: false, Tried: false } && x.Id != answeringPlayer.Id))
             {
                 EndQuestion(session, question: question);
             }
             else
             {
+                session.GameState.Action.Actor = null;
                 session.GameState.Action.Kind = SessionActionKind.WaitIntent;
                 session.GameState.Action.LastIntentAt = null;
                 session.GameState.Timer = _remainingTimerToSendIntent ?? session.GameState.Timer;
@@ -193,10 +201,6 @@ public class DisplayingSelectedQuestionState : CommonSessionState
             player.ClearQuestionStatus();
         }
 
-        var duration = question == null || question.AnswerItems.Count == 0
-            ? TimeSpan.FromSeconds(5)
-            : TimeSpan.FromSeconds(question.AnswerItems.Sum(x => x.Duration));
-        state.Timer = SessionTimer.Create(duration);
         state.Action.Actor = null;
         state.Action.Target = answeredBy ?? state.Action.Target;
         session.State = new DisplayingQuestionAnswerState(session);

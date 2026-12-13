@@ -18,6 +18,9 @@ import { PackageAnswerType } from "@/src/app/packages/models/package-answer-type
 import {
   SessionQuestionAnswerComponent
 } from "@/src/app/sessions/session-question/session-question-answer/session-question-answer.component";
+import {
+  SessionSecretQuestionMessageComponent
+} from "@/src/app/sessions/session-secret-question-message/session-secret-question-message.component";
 
 @Component({
   selector: 'mg-session',
@@ -33,7 +36,8 @@ import {
     SessionRoundPresentationComponent,
     SessionQuestionsComponent,
     SessionQuestionComponent,
-    SessionQuestionAnswerComponent
+    SessionQuestionAnswerComponent,
+    SessionSecretQuestionMessageComponent
   ]
 })
 export class SessionComponent implements OnInit, OnDestroy {

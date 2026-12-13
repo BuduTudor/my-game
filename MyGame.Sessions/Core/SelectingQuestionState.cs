@@ -42,16 +42,11 @@ public class SelectingQuestionState : CommonSessionState
 
     private static void SelectQuestion(Session session, Guid questionId, Guid? selectedBy = null)
     {
-        if (session.GameState.CurrentQuestion != null) return;
-        if (!session.RemainingQuestions.Contains(questionId)) return;
+        if (session.GameState.CurrentQuestion != null ||
+            !session.RemainingQuestions.Contains(questionId)) return;
 
-        // The picker owns the question for its lifetime; if no one answers it
-        // correctly, they pick the next question.
-        var picker = session.GameState.Action.Actor;
         session.GameState.CurrentQuestion = questionId;
-        session.GameState.Action = new SessionAction { Target = picker };
-        session.AddEvent(new QuestionSelected { QuestionId = questionId, SelectedBy = selectedBy });
-
         session.State = new HighlightingSelectedQuestionState(session);
+        session.AddEvent(new QuestionSelected { QuestionId = questionId, SelectedBy = selectedBy });
     }
 }

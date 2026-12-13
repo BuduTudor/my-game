@@ -24,6 +24,8 @@ namespace MyGame.Sessions.Contracts.Events;
 [JsonDerivedType(typeof(UserJoined))]
 [JsonDerivedType(typeof(PlayerWantsToAnswerQuestion))]
 [JsonDerivedType(typeof(DisplayingFinalResults))]
+[JsonDerivedType(typeof(DisplayingQuestionAnswer))]
+[JsonDerivedType(typeof(SecretQuestionSelected))]
 public abstract class Event
 {
     [JsonPropertyName("id")]

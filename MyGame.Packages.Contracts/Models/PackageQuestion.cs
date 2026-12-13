@@ -45,4 +45,14 @@ public class PackageQuestion
     
     [JsonPropertyName("rightAnswer")]
     public string? RightAnswer { get; set; }
+
+    public int GetQuestionDuration()
+    {
+        return QuestionItems.Count == 0 ? 0 : QuestionItems.Sum(x => x.Duration);
+    }
+    
+    public int GetAnswerDuration()
+    {
+        return AnswerItems.Count == 0 ? 0 : AnswerItems.Sum(x => x.Duration);
+    }
 }

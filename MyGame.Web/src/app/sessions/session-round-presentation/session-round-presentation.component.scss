@@ -6,7 +6,7 @@
 }
 
 .themes-viewport {
-  --scroll-duration: 8s;
+  --scroll-duration: 6s;
 
   position: relative;
   width: 100%;
@@ -24,7 +24,7 @@
   padding: 0;
   list-style: none;
   text-align: center;
-  transform: translateY(50cqh);
+  transform: translateY(66cqh);
   animation: scroll-up var(--scroll-duration) linear forwards;
   will-change: transform;
 }
@@ -36,9 +36,9 @@
 
 @keyframes scroll-up {
   from {
-    transform: translateY(50cqh);
+    transform: translateY(33cqh);
   }
   to {
-    transform: translateY(-100%);
+    transform: translateY(-66%);
   }
 }

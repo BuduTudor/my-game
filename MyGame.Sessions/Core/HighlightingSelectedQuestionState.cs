@@ -1,3 +1,4 @@
+using MyGame.Packages.Contracts.Models;
 using MyGame.Sessions.Contracts.Events;
 using MyGame.Sessions.Contracts.Models;
 
@@ -19,7 +20,38 @@ public class HighlightingSelectedQuestionState : CommonSessionState
     {
         if (!session.GameState.Timer.IsExpired()) return;
 
-        session.State = new DisplayingSelectedQuestionState(session);
-        session.AddEvent(new DisplayingSelectedQuestion { QuestionId = session.GameState.CurrentQuestion ?? Guid.Empty });        
+        var question = session.GetSelectedQuestion();
+        if (question == null)
+        {
+            session.State = new SelectingQuestionState(session);
+            session.AddEvent(new SelectingQuestion());
+            return;
+        }
+
+        switch (question.QuestionType)
+        {
+            case QuestionType.WithSecret or QuestionType.WithSecretAndCostAnnouncedBeforeGiving
+                or QuestionType.WithSecretWithoutQuestion:
+                session.State = new DisplayingSecretQuestionMessageState(session);
+                session.AddEvent(new SecretQuestionSelected { QuestionId = question.Id });
+                break;
+            case QuestionType.NoRisk:
+                break;
+            case QuestionType.WithStake:
+                // TODO: Implement bet
+                break;
+            case QuestionType.WithStakeForAll:
+                // TODO: Implement bet for all
+                break;
+            case QuestionType.ForAll:
+                // TODO: Implement
+                break;
+            default:
+                var picker = session.GameState.Action.Actor;
+                session.GameState.Action = new SessionAction { Target = picker };
+                session.State = new DisplayingSelectedQuestionState(session);
+                session.AddEvent(new DisplayingSelectedQuestion { QuestionId = session.GameState.CurrentQuestion ?? Guid.Empty });
+                break;
+        }
     }
 }

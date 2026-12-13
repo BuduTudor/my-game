@@ -13,7 +13,10 @@ public class DisplayingQuestionAnswerState : CommonSessionState
 
     public DisplayingQuestionAnswerState(Session session)
     {
+        var duration = Math.Max(session.GetSelectedQuestion()?.GetAnswerDuration() ?? 5, 5);
+        session.GameState.Timer = SessionTimer.Create(TimeSpan.FromSeconds(duration));
         session.GameState.PlayAreaState = SessionPlayAreaState.DisplayingAnswer;
+        session.AddEvent(new DisplayingQuestionAnswer { QuestionId = session.GameState.CurrentQuestion });
     }
     
     public override void HandleTick(Session session)

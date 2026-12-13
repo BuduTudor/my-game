@@ -13,7 +13,7 @@
     }
   </div>
   <div class="player-box-avatar"
-        [ngClass]="{ 'player-box-selecting': isSelecting(), 'player-box-selectable': isSelectable(), 'player-box-selectable-clickable': isSelectable(), 'player-box-intent': hasIntention() }">
+        [ngClass]="{ 'player-box-selecting': isSelecting(), 'player-box-selectable': canBeSelectedByActor(), 'player-box-selectable-clickable': canBeSelectedByMe(), 'player-box-intent': hasIntention() }">
     <img
       [src]="avatar()"
       (click)="onPlayerClick()">
@@ -48,7 +48,7 @@
     <div class="player-box-score"
          [ngClass]="{ 'player-box-score-changeable': canChangePlayerScore() }"
          (click)="changePlayerScore()">
-      {{player().Score}}
+      {{score()}}
     </div>
   }
 

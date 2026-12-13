@@ -13,7 +13,7 @@ public class PresentingRoundState : CommonSessionState
     public PresentingRoundState(Session session)
     {
         session.GameState.Action = new SessionAction();
-        session.GameState.Timer = SessionTimer.Create(TimeSpan.FromSeconds(8));
+        session.GameState.Timer = SessionTimer.Create(TimeSpan.FromSeconds(6));
         session.GameState.PlayAreaState = SessionPlayAreaState.PresentingRound;
         session.AddEvent(new PresentingRound { Round = session.GameState.CurrentRound });
     }

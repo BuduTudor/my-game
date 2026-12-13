@@ -131,6 +131,7 @@ public abstract class CommonSessionState : ISessionState
         foreach (var player in session.GameState.Players)
         {
             player.IsReady = false;
+            player.Score = 0;
             player.ClearQuestionStatus();
         }
         session.State = new SessionNotStartedState();

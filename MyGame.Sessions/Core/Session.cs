@@ -23,11 +23,11 @@ public class Session
     
     public Guid Id { get; }
     public ISessionState State { get; set; } = new SessionNotStartedState();
-    public Package Package { get; set; }
+    public Package Package { get; }
     public GameSessionRules Rules { get; }
     public SessionGameState GameState { get; }
-    public Dictionary<Guid, PackageQuestion> Questions { get; set; } = new();
-    public HashSet<Guid> RemainingQuestions { get; set; } = new();
+    public Dictionary<Guid, PackageQuestion> Questions { get; }
+    public HashSet<Guid> RemainingQuestions { get; private set; } = new();
 
     public Channel<SessionCommandEnvelope> Commands { get; } = Channel.CreateUnbounded<SessionCommandEnvelope>();
 
@@ -63,6 +63,11 @@ public class Session
         GameState.AnsweredQuestions.Clear();
         GameState.FinishedThemes.Clear();
         UpdateRemainingQuestions();
+    }
+
+    public PackageQuestion? GetSelectedQuestion()
+    {
+        return Questions.GetValueOrDefault(GameState.CurrentQuestion ?? Guid.Empty);
     }
 
     private void UpdateRemainingQuestions()

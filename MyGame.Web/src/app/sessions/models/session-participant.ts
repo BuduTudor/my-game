@@ -4,11 +4,11 @@ export interface SessionParticipant {
   IsDisconnected: boolean;
   IsReady: boolean;
   Avatar?: string;
-  Score: number;
   Free?: boolean;
 }
 
 export interface SessionPlayer extends SessionParticipant {
+  Score: number;
   HasIntention: boolean;
   Tried: boolean;
   PassedBet: boolean;
