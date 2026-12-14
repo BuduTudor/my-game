@@ -278,11 +278,7 @@ public class DisplayingSelectedQuestionState : CommonSessionState
                 EndQuestion(session);
             }
         }
-        else if (question.QuestionType is QuestionType.NoRisk or
-                 QuestionType.WithSecret or
-                 QuestionType.WithSecretAndCostAnnouncedBeforeGiving or
-                 QuestionType.WithSecretWithoutQuestion or
-                 QuestionType.WithStake)
+        else
         {
             EndQuestion(session, player.Id);
         }

@@ -129,6 +129,13 @@ export class SessionHub {
       });
   }
 
+  changePlayerScore(playerId: string, score: number) {
+    return this.connection.invoke("ChangePlayerScore", this.sessionId, playerId, score)
+      .catch(() => {
+        console.log("Error changing player score");
+      });
+  }
+
   disconnect() {
     this.connection.stop();
   }

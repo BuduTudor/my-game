@@ -1,0 +1,20 @@
+<div class="modal-header">
+  <h4 class="modal-title pull-left">{{ "Game.ChangeScoreForPlayer" | translate }}: {{player.DisplayName}}</h4>
+</div>
+<div class="modal-body">
+  <form [formGroup]="scoreForm">
+    <fieldset>
+      <label for="score"><b>{{ "Game.PlayerScore" | translate }}:</b></label>
+      <input
+        type="number"
+        class="form-control"
+        id="score"
+        name="score"
+        formControlName="score" />
+    </fieldset>
+  </form>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-primary" (click)="changeScore()" [disabled]="scoreForm.invalid">{{ "Game.Change" | translate }}</button>
+  <button type="button" class="btn btn-primary" (click)="cancel()">{{ "Game.Cancel" | translate }}</button>
+</div>

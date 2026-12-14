@@ -1,8 +1,8 @@
 ﻿namespace MyGame.Sessions.Contracts.Commands;
 
-public class ChangePlayerScoreCommand
+public class ChangePlayerScoreCommand(Guid sessionId, Guid playerId, int score)
 {
-    public Guid SessionId { get; set; }
-    public Guid PlayerId { get; set; }
-    public int Score { get; set; }
+    public Guid SessionId { get; } = sessionId;
+    public Guid PlayerId { get; } = playerId;
+    public int Score { get; } = score;
 }

@@ -41,6 +41,10 @@ public abstract class CommonSessionState : ISessionState
             case SelectNextRoundCommand:
                 HandleNextRound(session, userContext);
                 return null;
+            
+            case ChangePlayerScoreCommand changePlayerScoreCommand:
+                HandleChangePlayerScore(session, changePlayerScoreCommand, userContext);
+                return null;
 
             default:
                 HandleStateSpecificCommand(session, command, userContext);
@@ -178,6 +182,17 @@ public abstract class CommonSessionState : ISessionState
         session.AddEvent(new PresentingRound { Round = session.GameState.CurrentRound });
     }
 
+    private static void HandleChangePlayerScore(Session session, ChangePlayerScoreCommand changePlayerScoreCommand, IUserContext userContext)
+    {
+        if (!IsShowman(session, userContext)) return;
+        
+        var player = session.GameState.Players.FirstOrDefault(x => x.Id == changePlayerScoreCommand.PlayerId);
+        if (player == null) return;
+
+        player.Score = changePlayerScoreCommand.Score;
+        session.AddEvent(new PlayerScoreChanged { PlayerId = player.Id, Score = player.Score });
+    }
+    
     protected static bool IsShowman(Session session, IUserContext userContext) => session.GameState.Showman.Id == userContext.Id;
     
     protected static bool IsPlayer(Session session, IUserContext userContext) => session.GameState.Players.Any(x => x.Id == userContext.Id);

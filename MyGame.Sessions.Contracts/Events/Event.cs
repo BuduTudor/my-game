@@ -31,6 +31,7 @@ namespace MyGame.Sessions.Contracts.Events;
 [JsonDerivedType(typeof(NoRiskQuestionSelected))]
 [JsonDerivedType(typeof(QuestionFinished))]
 [JsonDerivedType(typeof(PlayerHasSentWrittenAnswer))]
+[JsonDerivedType(typeof(PlayerScoreChanged))]
 public abstract class Event
 {
     [JsonPropertyName("id")]

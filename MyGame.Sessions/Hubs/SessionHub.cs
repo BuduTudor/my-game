@@ -122,6 +122,11 @@ public class SessionHub(
         await mediator.Send(new AddSessionCommand(sessionId, new SelectNextRoundCommand(sessionId)));
     }
 
+    public async Task ChangePlayerScore(Guid sessionId, Guid playerId, int score)
+    {
+        await mediator.Send(new AddSessionCommand(sessionId, new ChangePlayerScoreCommand(sessionId, playerId, score)));
+    }
+
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
         if (SessionIdLookup.TryGetValue(Context.ConnectionId, out var sessionId))

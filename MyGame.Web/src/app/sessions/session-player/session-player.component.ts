@@ -7,6 +7,11 @@ import { SessionStateService } from "@/src/app/sessions/session-state.service";
 import { SessionRunningState } from "@/src/app/sessions/models/session-running-state";
 import { SessionActionKind } from "@/src/app/sessions/models/session-action-kind";
 import { PackageQuestionType } from "@/src/app/packages/models/package-question-type";
+import { ConfirmationModalComponent } from "@/src/app/shared/modals/confirmation-modal/confirmation-modal.component";
+import { BsModalService } from "ngx-bootstrap/modal";
+import {
+  SessionPlayerChangeScoreComponent
+} from "@/src/app/sessions/session-player-change-score/session-player-change-score.component";
 
 @Component({
   selector: 'mg-session-player',
@@ -17,6 +22,7 @@ import { PackageQuestionType } from "@/src/app/packages/models/package-question-
 export class SessionPlayerComponent {
   private profileService = inject(ProfileService);
   private sessionStateService = inject(SessionStateService);
+  private modalService = inject(BsModalService);
 
   player = input.required<SessionParticipant>();
   showman = input<boolean>(false);
@@ -87,7 +93,7 @@ export class SessionPlayerComponent {
   });
   canChangePlayerScore = computed(() => {
     const state = this.state();
-    return state.Showman.Id == this.player().Id;
+    return state.Showman.Id == this.profileService.userId();
   });
   canDisplayBetValue = computed(() => {
     return false;
@@ -122,5 +128,14 @@ export class SessionPlayerComponent {
 
   changePlayerScore() {
     if (!this.canChangePlayerScore()) return;
+
+    this.modalService.show(SessionPlayerChangeScoreComponent, {
+      class: 'modal-dialog-centered',
+      backdrop: true,
+      ignoreBackdropClick: true,
+      initialState: {
+        player: this.player() as SessionPlayer
+      }
+    });
   }
 }
