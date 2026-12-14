@@ -117,6 +117,11 @@ public class SessionHub(
         await mediator.Send(new AddSessionCommand(sessionId, new SubmitQuestionPriceCommand(sessionId, price)));
     }
 
+    public async Task SelectNextRound(Guid sessionId)
+    {
+        await mediator.Send(new AddSessionCommand(sessionId, new SelectNextRoundCommand(sessionId)));
+    }
+
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
         if (SessionIdLookup.TryGetValue(Context.ConnectionId, out var sessionId))

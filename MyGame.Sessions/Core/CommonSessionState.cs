@@ -37,6 +37,10 @@ public abstract class CommonSessionState : ISessionState
             case AddPlayerCommand:
                 HandleAddPlayer(session, userContext);
                 return null;
+            
+            case SelectNextRoundCommand:
+                HandleNextRound(session, userContext);
+                return null;
 
             default:
                 HandleStateSpecificCommand(session, command, userContext);
@@ -163,6 +167,15 @@ public abstract class CommonSessionState : ISessionState
 
         ++session.GameState.MaximumNumberOfPlayers;
         session.AddEvent(new PlayerAdded());
+    }
+    
+    private static void HandleNextRound(Session session, IUserContext userContext)
+    {
+        if (!IsShowman(session, userContext)) return;
+
+        session.GameState.CurrentRound++;
+        session.State = new PresentingRoundState(session);
+        session.AddEvent(new PresentingRound { Round = session.GameState.CurrentRound });
     }
 
     protected static bool IsShowman(Session session, IUserContext userContext) => session.GameState.Showman.Id == userContext.Id;

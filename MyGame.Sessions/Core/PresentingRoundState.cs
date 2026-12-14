@@ -21,14 +21,41 @@ public class PresentingRoundState : CommonSessionState
     public override void HandleTick(Session session)
     {
         if (!session.GameState.Timer.IsExpired()) return;
-        
-        session.GameState.Action = new SessionAction
+
+        if (session.GameState.CurrentRound == 1)
         {
-            Kind = SessionActionKind.SelectPlayer,
-            Actor = session.GameState.Showman.Id
-        };
-        session.GameState.PlayAreaState = SessionPlayAreaState.DisplayingQuestions;
-        session.State = new SelectingPlayerState(session);
-        session.AddEvent(new SelectingPlayer());
+            session.GameState.Action = new SessionAction
+            {
+                Kind = SessionActionKind.SelectPlayer,
+                Actor = session.GameState.Showman.Id
+            };
+            session.GameState.PlayAreaState = SessionPlayAreaState.DisplayingQuestions;
+            session.State = new SelectingPlayerState(session);
+            session.AddEvent(new SelectingPlayer());
+        }
+        else if (session.GameState.CurrentRound < session.Package.Rounds.Count)
+        {
+            SessionPlayer? player = null;
+            foreach (var connectedPlayer in session.GameState.Players.Where(x => !x.IsDisconnected))
+            {
+                if (player == null || connectedPlayer.Score < player.Score)
+                {
+                    player = connectedPlayer;
+                }
+            }
+
+            session.GameState.Action = new SessionAction
+            {
+                Kind = SessionActionKind.SelectQuestion,
+                Actor = player?.Id ?? session.GameState.Showman.Id
+            };
+            session.GameState.PlayAreaState = SessionPlayAreaState.DisplayingQuestions;
+            session.State = new SelectingQuestionState(session);
+            session.AddEvent(new SelectingQuestion());
+        }
+        else
+        {
+            // TODO: Implement
+        }
     }
 }

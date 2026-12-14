@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnInit, ChangeDetectionStrategy, computed } from '@angular/core';
+import { Component, inject, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { ProfileService } from '@/src/app/authentication/profile.service';
@@ -11,16 +11,18 @@ import { ConfirmationModalComponent } from "@/src/app/shared/modals/confirmation
 import {
   SessionQuestionShowmanAnswerComponent
 } from "@/src/app/sessions/session-question/session-question-showman-answer/session-question-showman-answer.component";
+import { TooltipDirective } from "ngx-bootstrap/tooltip";
 
 @Component({
-    selector: 'mg-session-sidebar',
-    templateUrl: './session-sidebar.component.html',
-    styleUrls: ['./session-sidebar.component.scss'],
+  selector: 'mg-session-sidebar',
+  templateUrl: './session-sidebar.component.html',
+  styleUrls: ['./session-sidebar.component.scss'],
   imports: [
     RouterLink,
     SessionPlayerComponent,
     TranslatePipe,
-    SessionQuestionShowmanAnswerComponent
+    SessionQuestionShowmanAnswerComponent,
+    TooltipDirective
   ]
 })
 export class SessionSidebarComponent {
@@ -30,20 +32,13 @@ export class SessionSidebarComponent {
 
   canDisplayRoundNumber = computed(() => this.state().RunningState != SessionRunningState.NotStarted);
   totalNumberOfRounds = computed(() => this.sessionStateService.package().Rounds.length);
-  canSkipRound = computed(() => {
+  canViewShowmanControls = computed(() => {
     const state = this.state();
-    return state.RunningState == SessionRunningState.Running &&
-      state.Showman.Id == this.profileService.userId();
+    return state.Showman.Id == this.profileService.userId();
   });
-  canSkipQuestion = computed(() => {
-    const state = this.state();
-    return state.RunningState == SessionRunningState.Running &&
-      state.Showman.Id == this.profileService.userId();
-  });
-  canStartGame = computed(() => {
-    const state = this.state();
-    return state.RunningState == SessionRunningState.NotStarted &&
-      state.Showman.Id == this.profileService.userId();
+  canExecuteShowmanControls = computed(() => {
+    return this.canViewShowmanControls() &&
+      (this.sessionStateService.state().RunningState == SessionRunningState.Running || this.sessionStateService.state().RunningState == SessionRunningState.NotStarted);
   });
   canPause = computed(() => {
     const state = this.state();
@@ -53,17 +48,15 @@ export class SessionSidebarComponent {
     const state = this.state();
     return state.RunningState == SessionRunningState.Paused;
   });
-  canRestart = computed(() => {
-    const state = this.state();
-    return state.RunningState != SessionRunningState.NotStarted &&
-      state.Showman.Id == this.profileService.userId();
-  })
+  started = computed(() => this.sessionStateService.state().RunningState != SessionRunningState.NotStarted);
 
   get state() {
     return this.sessionStateService.state;
   }
 
   start() {
+    if (!this.canExecuteShowmanControls()) return;
+
     this.sessionStateService.sessionHub()?.start();
   }
 
@@ -76,6 +69,8 @@ export class SessionSidebarComponent {
   }
 
   restart() {
+    if (!this.canExecuteShowmanControls()) return;
+
     const modal = this.modalService.show(ConfirmationModalComponent, {
       class: 'modal-dialog-centered',
         backdrop: true,
@@ -89,19 +84,23 @@ export class SessionSidebarComponent {
   }
 
   nextRound() {
-    // const modal = this.modalService.show(ConfirmationModalComponent, {
-    //   class: 'modal-dialog-centered',
-    //     backdrop: true,
-    //     ignoreBackdropClick: true
-    // });
-    // modal.onHide?.subscribe((value: boolean) => {
-    //   if (typeof(value) === 'boolean' && value) {
-    //     this.myGameService.nextRound(this.state.id).subscribe(() => {});
-    //   }
-    // });
+    if (!this.canExecuteShowmanControls()) return;
+
+    const modal = this.modalService.show(ConfirmationModalComponent, {
+      class: 'modal-dialog-centered',
+        backdrop: true,
+        ignoreBackdropClick: true
+    });
+    modal.onHide?.subscribe((value: boolean) => {
+      if (typeof(value) === 'boolean' && value) {
+        this.sessionStateService.sessionHub()?.selectNextRound();
+      }
+    });
   }
 
   skipQuestion() {
+    if (!this.canExecuteShowmanControls()) return;
+
     this.sessionStateService.sessionHub()?.skipQuestion();
   }
 }

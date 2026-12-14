@@ -22,7 +22,8 @@ public class DisplayingNoRiskMessageState : CommonSessionState
         if (!session.GameState.Timer.IsExpired()) return;
 
         session.GameState.Action.Kind = SessionActionKind.Answer;
-        session.State = new DisplayingSelectedQuestionState(session, true);
+        session.GameState.Action.Target = session.GameState.Action.Actor;
+        session.State = new DisplayingSelectedQuestionState(session);
         session.AddEvent(new DisplayingSelectedQuestion { QuestionId = session.GameState.CurrentQuestion ?? Guid.Empty });
     }
 }

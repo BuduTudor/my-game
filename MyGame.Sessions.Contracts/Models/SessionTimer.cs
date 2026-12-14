@@ -9,6 +9,8 @@ public class SessionTimer
 
     public void Pause()
     {
+        if (PausedAt != null) return;
+        
         PausedAt = DateTimeOffset.UtcNow;
         RemainingDuration -= (DateTime.UtcNow - StartedAt).TotalMilliseconds;
     }

@@ -28,6 +28,7 @@ public class HighlightingSelectedQuestionState : CommonSessionState
             return;
         }
 
+        var picker = session.GameState.Action.Actor;
         switch (question.QuestionType)
         {
             case QuestionType.WithSecret or QuestionType.WithSecretAndCostAnnouncedBeforeGiving
@@ -46,11 +47,21 @@ public class HighlightingSelectedQuestionState : CommonSessionState
                 // TODO: Implement bet for all
                 break;
             case QuestionType.ForAll:
-                // TODO: Implement
+                session.GameState.Action = new SessionAction
+                {
+                    Actor = null,
+                    Kind = SessionActionKind.Answer,
+                    Target = picker
+                };
+                session.State = new DisplayingSelectedQuestionState(session);
+                session.AddEvent(new DisplayingSelectedQuestion { QuestionId = session.GameState.CurrentQuestion ?? Guid.Empty });
                 break;
             default:
-                var picker = session.GameState.Action.Actor;
-                session.GameState.Action = new SessionAction { Target = picker };
+                session.GameState.Action = new SessionAction
+                {
+                    Target = picker,
+                    Kind = SessionActionKind.WaitIntent
+                };
                 session.State = new DisplayingSelectedQuestionState(session);
                 session.AddEvent(new DisplayingSelectedQuestion { QuestionId = session.GameState.CurrentQuestion ?? Guid.Empty });
                 break;

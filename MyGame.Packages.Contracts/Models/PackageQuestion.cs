@@ -20,7 +20,7 @@ public class PackageQuestion
     public QuestionSelectionMode SelectionMode { get; set; } = QuestionSelectionMode.ExceptCurrent;
     
     [JsonPropertyName("answerOptions")]
-    public ICollection<AnswerOption> AnswerOptions { get; set; } = [];
+    public List<AnswerOption> AnswerOptions { get; set; } = [];
 
     [JsonPropertyName("displayPrice")]
     public int DisplayPrice { get; init; }
@@ -55,4 +55,6 @@ public class PackageQuestion
     {
         return AnswerItems.Count == 0 ? 0 : AnswerItems.Sum(x => x.Duration);
     }
+    
+    public bool IsForAll() => QuestionType is QuestionType.ForAll or QuestionType.WithStakeForAll;
 }

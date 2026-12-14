@@ -19,13 +19,6 @@ export class SessionQuestionShowmanAnswerComponent {
   private sessionStateService = inject(SessionStateService);
   private profileService = inject(ProfileService);
 
-  question = computed(() => {
-    const state = this.sessionStateService.state();
-    const questions = this.sessionStateService.questions();
-    return state.CurrentQuestion != null && questions.has(state.CurrentQuestion)
-      ? questions.get(state.CurrentQuestion)!
-      : null;
-  });
   canDisplayAnswer = computed(() =>
     this.sessionStateService.state().Showman.Id === this.profileService.userId() &&
     this.question() != null);
@@ -39,6 +32,10 @@ export class SessionQuestionShowmanAnswerComponent {
     return this.canDisplayDecisionControls() &&
       this.sessionStateService.state().RunningState == SessionRunningState.Running;
   });
+
+  get question() {
+    return this.sessionStateService.question;
+  }
 
   decide(correct: boolean) {
     if (!this.canDecide()) return;

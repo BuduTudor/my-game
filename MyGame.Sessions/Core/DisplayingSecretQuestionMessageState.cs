@@ -73,7 +73,7 @@ public class DisplayingSecretQuestionMessageState : CommonSessionState
         }
         else
         {
-            session.State = new DisplayingSelectedQuestionState(session, true);
+            session.State = new DisplayingSelectedQuestionState(session);
             session.AddEvent(new DisplayingSelectedQuestion { QuestionId = session.GameState.CurrentQuestion!.Value });
         }
     }

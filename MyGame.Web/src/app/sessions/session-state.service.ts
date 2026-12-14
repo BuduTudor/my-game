@@ -1,4 +1,4 @@
-import { Injectable, Signal, signal } from "@angular/core";
+import { computed, Injectable, Signal, signal } from "@angular/core";
 import { SessionState } from "@/src/app/sessions/models/session-state";
 import { SessionRunningState } from "@/src/app/sessions/models/session-running-state";
 import { SessionPlayAreaState } from "@/src/app/sessions/models/session-play-area-state";
@@ -95,4 +95,12 @@ export class SessionStateService {
     this._package.set(getDefaultPackage());
     this._sessionHub.set(null);
   }
+
+  question = computed(() => {
+    const questions = this.questions();
+    const state = this.state();
+    return state.CurrentQuestion != null && questions.has(state.CurrentQuestion)
+      ? questions.get(state.CurrentQuestion)!
+      : null;
+  })
 }

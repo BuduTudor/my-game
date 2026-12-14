@@ -18,43 +18,75 @@
     <mg-session-question-showman-answer></mg-session-question-showman-answer>
   </div>
 
-  <div class="my-game-main-grid-sidebar-round-controls">
-    @if (canSkipRound()) {
-      <button
-        type="button"
-        class="btn btn-primary"
-        (click)="nextRound()">
-        {{ "Game.NextRound" | translate }}
-      </button>
-    }
-    @if (canSkipQuestion()) {
-      <button
-        type="button"
-        class="btn btn-primary"
-        (click)="skipQuestion()">
-        {{ "Game.SkipQuestion" | translate }}
-      </button>
-    }
-  </div>
+  @if (canViewShowmanControls()) {
+    <div class="my-game-main-grid-sidebar-showman-controls">
+      @if (started()) {
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="restart()"
+          [disabled]="!canExecuteShowmanControls()"
+          [tooltip]="'Game.Restart' | translate">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-skip-start-circle" viewBox="0 0 16 16">
+            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+            <path d="M10.229 5.055a.5.5 0 0 0-.52.038L7 7.028V5.5a.5.5 0 0 0-1 0v5a.5.5 0 0 0 1 0V8.972l2.71 1.935a.5.5 0 0 0 .79-.407v-5a.5.5 0 0 0-.271-.445"/>
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="skipQuestion()"
+          [disabled]="!canExecuteShowmanControls()"
+          [tooltip]="'Game.SkipQuestion' | translate">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-fast-forward-circle" viewBox="0 0 16 16">
+            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+            <path d="M4.271 5.055a.5.5 0 0 1 .52.038L8 7.386V5.5a.5.5 0 0 1 .79-.407l3.5 2.5a.5.5 0 0 1 0 .814l-3.5 2.5A.5.5 0 0 1 8 10.5V8.614l-3.21 2.293A.5.5 0 0 1 4 10.5v-5a.5.5 0 0 1 .271-.445"/>
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="nextRound()"
+          [disabled]="!canExecuteShowmanControls()"
+          [tooltip]="'Game.NextRound' | translate">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-skip-end-circle" viewBox="0 0 16 16">
+            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+            <path d="M6.271 5.055a.5.5 0 0 1 .52.038L9.5 7.028V5.5a.5.5 0 0 1 1 0v5a.5.5 0 0 1-1 0V8.972l-2.71 1.935A.5.5 0 0 1 6 10.5v-5a.5.5 0 0 1 .271-.445"/>
+          </svg>
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="start()"
+          [disabled]="!canExecuteShowmanControls()"
+          [tooltip]="'Game.Start' | translate">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-play-circle" viewBox="0 0 16 16">
+            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+            <path d="M6.271 5.055a.5.5 0 0 1 .52.038l3.5 2.5a.5.5 0 0 1 0 .814l-3.5 2.5A.5.5 0 0 1 6 10.5v-5a.5.5 0 0 1 .271-.445"/>
+          </svg>
+        </button>
+      }
+    </div>
+  }
+
   <div class="my-game-main-grid-sidebar-start-pause-controls">
-    @if (canStartGame()) {
-      <button type="button" class="btn btn-primary" (click)="start()">
-        {{ "Game.Start" | translate }}
-      </button>
-    }
     @if (canPause()) {
-      <button type="button" class="btn btn-primary" (click)="pause()">
-        {{ "Game.Pause" | translate }}
+      <button type="button" class="btn btn-primary" (click)="pause()"
+              [tooltip]="'Game.Pause' | translate">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pause-circle" viewBox="0 0 16 16">
+          <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+          <path d="M5 6.25a1.25 1.25 0 1 1 2.5 0v3.5a1.25 1.25 0 1 1-2.5 0zm3.5 0a1.25 1.25 0 1 1 2.5 0v3.5a1.25 1.25 0 1 1-2.5 0z"/>
+        </svg>
       </button>
     }
     @if (canUnpause()) {
-      <button type="button" class="btn btn-primary" (click)="unpause()">
-        {{ "Game.Unpause" | translate }}
-      </button>
-    }
-    @if (canRestart()) {
-      <button type="button" class="btn btn-primary" (click)="restart()">
-        {{ "Game.Restart" | translate }}
+      <button type="button" class="btn btn-primary" (click)="unpause()"
+              [tooltip]="'Game.Unpause' | translate">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-play-circle" viewBox="0 0 16 16">
+          <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+          <path d="M6.271 5.055a.5.5 0 0 1 .52.038l3.5 2.5a.5.5 0 0 1 0 .814l-3.5 2.5A.5.5 0 0 1 6 10.5v-5a.5.5 0 0 1 .271-.445"/>
+        </svg>
       </button>
     }
   </div>

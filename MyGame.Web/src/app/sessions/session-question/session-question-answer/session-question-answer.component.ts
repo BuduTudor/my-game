@@ -38,19 +38,12 @@ const sameItems = (a: PackageQuestionItem[], b: PackageQuestionItem[]) => a.leng
 export class SessionQuestionAnswerComponent {
   private sessionStateService = inject(SessionStateService);
 
-  question = computed(() => {
-    const questions = this.sessionStateService.questions();
-    const state = this.sessionStateService.state();
-    return state.CurrentQuestion != null && questions.has(state.CurrentQuestion)
-      ? questions.get(state.CurrentQuestion)!
-      : null;
-  });
   visible = computed(() => {
     const state = this.sessionStateService.state();
-    return state.PlayAreaState == SessionPlayAreaState.DisplayingAnswer && this.question() != null;
+    return state.PlayAreaState == SessionPlayAreaState.DisplayingAnswer && this.sessionStateService.question() != null;
   });
   private items = computed(() => {
-    const question = this.question();
+    const question = this.sessionStateService.question();
     return question == null ? [] : (question.AnswerItems.length == 0 ? [{ MediaType: MediaType.Text, Id: question.Id, Value: question?.RightAnswer, Duration: 0 }] : question.AnswerItems);
   }, { equal: sameItems });
   private itemIndex = linkedSignal({ source: this.items, computation: () => 0 });
@@ -58,7 +51,7 @@ export class SessionQuestionAnswerComponent {
 
   playing = computed(() => {
     const state = this.sessionStateService.state();
-    return this.question() != null &&
+    return this.sessionStateService.question() != null &&
       state.RunningState == SessionRunningState.Running &&
       state.Action.Kind != SessionActionKind.Answer;
   });

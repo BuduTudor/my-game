@@ -6,6 +6,7 @@ import { SessionParticipant, SessionPlayer } from "@/src/app/sessions/models/ses
 import { SessionStateService } from "@/src/app/sessions/session-state.service";
 import { SessionRunningState } from "@/src/app/sessions/models/session-running-state";
 import { SessionActionKind } from "@/src/app/sessions/models/session-action-kind";
+import { PackageQuestionType } from "@/src/app/packages/models/package-question-type";
 
 @Component({
   selector: 'mg-session-player',
@@ -22,7 +23,19 @@ export class SessionPlayerComponent {
 
   avatar = computed(() => this.player().Avatar || 'https://static.wikia.nocookie.net/siivagunner/images/4/40/Gachimuchi.jpg');
   userId = computed(() => this.profileService.userId());
-  isSelecting = computed(() => this.state().Action.Actor == this.player().Id);
+  isSelecting = computed(() => {
+    const state = this.sessionStateService.state();
+    const question = this.sessionStateService.question();
+
+    return state.Action.Actor == this.player().Id ||
+      (
+        state.Action.Kind == SessionActionKind.Answer &&
+        state.Showman.Id != this.player().Id &&
+        state.Action.Actor == null &&
+        question != null &&
+        (question.QuestionType === PackageQuestionType.ForAll || question.QuestionType === PackageQuestionType.WithStakeForAll)
+      )
+  });
   isSelectable = computed(() => {
     const state = this.state();
     return state.Action.Kind == SessionActionKind.SelectPlayer &&

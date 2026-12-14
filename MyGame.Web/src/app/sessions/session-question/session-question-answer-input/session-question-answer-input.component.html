@@ -1,0 +1,32 @@
+@if (visible()) {
+  <div class="question-answer-input">
+    @switch (question()!.AnswerType) {
+      @case (PackageAnswerType.Number) {
+        <div class="question-number-input">
+          <input id="number-answer-input" name="number-answer-input" class="form-control"
+            type="number"
+            [disabled]="!canExecuteActions() || numberSubmitted()"
+            (input)="onNumberInput($event)">
+          <button type="button" class="btn btn-primary number-submit"
+            [disabled]="!canExecuteActions() || numberSubmitted() || numberResponse() == null"
+            (click)="submitNumber()">
+            {{ "Game.SubmitAnswer" | translate }}
+          </button>
+        </div>
+      }
+      @case (PackageAnswerType.Selection) {
+        <div class="question-selection-input">
+          @for (option of question()!.AnswerOptions; track $index) {
+            <button type="button" class="selection-option"
+                    [ngClass]="{ 'selection-option--selectable': canExecuteActions() }"
+              [class.selected]="chosenOption() == $index"
+              [disabled]="!canExecuteActions() || chosenOption() != null"
+              (click)="selectOption($index)">
+              {{ option.Value }}
+            </button>
+          }
+        </div>
+      }
+    }
+  </div>
+}

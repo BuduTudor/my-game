@@ -15,14 +15,6 @@ export class SessionQuestionPriceComponent {
   private sessionStateService = inject(SessionStateService);
   private profileService = inject(ProfileService);
 
-  question = computed(() => {
-    const questions = this.sessionStateService.questions();
-    const state = this.sessionStateService.state();
-    return state.CurrentQuestion != null && questions.has(state.CurrentQuestion)
-      ? questions.get(state.CurrentQuestion)!
-      : null;
-  });
-
   priceSet = computed(() => this.question()?.PriceNumberSet ?? null);
 
   visible = computed(() => {
@@ -43,6 +35,10 @@ export class SessionQuestionPriceComponent {
   canReducePrice = computed(() => this.canExecuteActions() && this.price() > this.min());
   canIncreasePrice = computed(() => this.canExecuteActions() && this.price() < this.max());
   canExecuteActions = computed(() => this.sessionStateService.state().RunningState == SessionRunningState.Running)
+
+  get question() {
+    return this.sessionStateService.question;
+  }
 
   changePrice(direction: number) {
     if (!this.canExecuteActions()) return;

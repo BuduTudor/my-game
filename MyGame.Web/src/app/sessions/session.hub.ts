@@ -122,6 +122,13 @@ export class SessionHub {
       });
   }
 
+  selectNextRound() {
+    return this.connection.invoke("SelectNextRound", this.sessionId)
+      .catch(() => {
+        console.log("Error selecting next round");
+      });
+  }
+
   disconnect() {
     this.connection.stop();
   }

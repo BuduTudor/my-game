@@ -58,10 +58,7 @@ export class SessionComponent implements OnInit, OnDestroy {
   private isSendingIntentionToAnswer = signal(false);
   private canIntentToAnswer = computed(() => {
     const state = this.sessionStateService.state();
-    const questions = this.sessionStateService.questions();
-    const question = state.CurrentQuestion != null && questions.has(state.CurrentQuestion)
-      ? questions.get(state.CurrentQuestion)!
-      : null;
+    const question = this.sessionStateService.question();
 
     const thisPlayer = state.Players.find(x => x.Id == this.profileService.userId());
 
@@ -69,8 +66,7 @@ export class SessionComponent implements OnInit, OnDestroy {
       question != null &&
       state.Action.Kind == SessionActionKind.WaitIntent &&
       thisPlayer != null &&
-      !thisPlayer.Tried &&
-      question.AnswerType != PackageAnswerType.Selection;
+      !thisPlayer.Tried;
   })
 
   ngOnInit(): void {
@@ -91,6 +87,7 @@ export class SessionComponent implements OnInit, OnDestroy {
   private async joinSession(sessionId: string) {
     try {
       const hub = await this.signalrService.createHubConnection('session');
+      hub.onclose(() => this.router.navigate(['/sessions']));
       const sessionHub = new SessionHub(hub, sessionId, this.sessionStateService);
       const joinResult = await sessionHub.join();
       if (!joinResult.Successful || joinResult.State == null || joinResult.Package == null) {

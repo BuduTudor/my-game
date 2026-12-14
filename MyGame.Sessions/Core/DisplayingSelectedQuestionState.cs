@@ -16,7 +16,7 @@ public class DisplayingSelectedQuestionState : CommonSessionState
     {
     }
     
-    public DisplayingSelectedQuestionState(Session session, bool actorAlreadySelected = false)
+    public DisplayingSelectedQuestionState(Session session)
     {
         var state = session.GameState;
         foreach (var player in state.Players)
@@ -24,10 +24,6 @@ public class DisplayingSelectedQuestionState : CommonSessionState
             player.ClearQuestionStatus();
         }
         state.PlayAreaState = SessionPlayAreaState.DisplayingSelectedQuestion;
-        if (!actorAlreadySelected)
-        {
-            state.Action = new SessionAction { Kind = SessionActionKind.WaitIntent, Target = state.Action.Target };
-        }
         state.Timer = SessionTimer.Create(TimeSpan.FromSeconds(session.Rules.TimeToAnswerQuestion + session.GetSelectedQuestion()?.GetQuestionDuration() ?? 0));
     }
 
@@ -46,6 +42,10 @@ public class DisplayingSelectedQuestionState : CommonSessionState
             case SkipCurrentQuestionCommand:
                 HandleSkip(session, userContext);
                 break;
+            
+            case SubmitAnswerCommand answerCommand:
+                HandleAnswer(session, answerCommand, userContext);
+                break;
         }
     }
 
@@ -55,9 +55,7 @@ public class DisplayingSelectedQuestionState : CommonSessionState
 
         if (state.Timer.IsExpired())
         {
-            if (state.CurrentQuestion is { } questionId)
-                session.AddEvent(new QuestionAnswered { QuestionId = questionId, Correct = false });
-            EndQuestion(session);
+            HandleTimerExpired(session);
             return;
         }
 
@@ -122,15 +120,13 @@ public class DisplayingSelectedQuestionState : CommonSessionState
 
         if (!session.Questions.TryGetValue(session.GameState.CurrentQuestion ?? Guid.Empty, out var question)) return;
 
-        var price = question.QuestionType == QuestionType.NoRisk
-            ? 0
-            : answeringPlayer.BetAmount ?? session.GameState.QuestionPrice ?? question.DisplayPrice;
+        var price = GetQuestionPrice(answeringPlayer, session);
 
         if (isCorrect)
         {
             answeringPlayer.AnswerCorrect = true;
             answeringPlayer.Score += price;
-            EndQuestion(session, answeringPlayer.Id, question);
+            EndQuestion(session, answeringPlayer.Id);
             session.AddEvent(new QuestionAnswered
             {
                 QuestionId = session.GameState.CurrentQuestion ?? Guid.Empty,
@@ -150,7 +146,7 @@ public class DisplayingSelectedQuestionState : CommonSessionState
                 question.QuestionType == QuestionType.NoRisk ||
                 !session.GameState.Players.Any(x => x is { IsDisconnected: false, Tried: false } && x.Id != answeringPlayer.Id))
             {
-                EndQuestion(session, question: question);
+                EndQuestion(session);
             }
             else
             {
@@ -159,6 +155,7 @@ public class DisplayingSelectedQuestionState : CommonSessionState
                 session.GameState.Action.LastIntentAt = null;
                 session.GameState.Timer = session.GameState.PreviousTimer ?? SessionTimer.Create(TimeSpan.FromSeconds(session.Rules.TimeToAnswerQuestion));
                 session.GameState.Timer.Unpause();
+                session.GameState.PreviousTimer = null;
             }
             
             session.AddEvent(new QuestionAnswered
@@ -182,7 +179,180 @@ public class DisplayingSelectedQuestionState : CommonSessionState
             session.AddEvent(new QuestionSkipped { QuestionId = questionId });
     }
 
-    private static void EndQuestion(Session session, Guid? answeredBy = null, PackageQuestion? question = null)
+    private static void HandleAnswer(Session session, SubmitAnswerCommand command, IUserContext userContext)
+    {
+        var state = session.GameState;
+        if (state.RunningState != SessionRunningState.Running) return;
+        
+        var player = state.Players.FirstOrDefault(x => x.Id == userContext.Id);
+        var question = session.GetSelectedQuestion();
+        
+        var connectedPlayers = session.GameState.Players
+            .Where(x => !x.IsDisconnected)
+            .ToArray();
+        if (player is not { Tried: false } ||
+            question == null ||
+            session.GameState.Action.Kind != SessionActionKind.Answer ||
+            (state.Action.Actor != null && state.Action.Actor != player.Id)) return;
+
+        if (question.AnswerType == AnswerType.Text)
+        {
+            player.Tried = true;
+            player.WrittenAnswer = command.Text;
+            session.AddEvent(new PlayerHasSentWrittenAnswer
+                { QuestionId = question.Id, PlayerId = player.Id, Answer = command.Text });
+            if (connectedPlayers.All(x => x.Tried))
+            {
+                // TODO: Proceed to judging
+            }
+            return;
+        }
+
+        var price = GetQuestionPrice(player, session);
+        var correct = false;
+        if (question.AnswerType == AnswerType.Number)
+        {
+            if (command.Option == null) return;
+            
+            if (int.TryParse(question.RightAnswer, out var answer))
+            {
+                var deviation = question.AnswerDeviation ?? 0;
+                correct = Math.Abs(answer - command.Option.Value) <= deviation;
+            }
+            else
+            {
+                price = 0;
+            }
+        }
+        else if (question.AnswerType == AnswerType.Selection)
+        {
+            var correctOptionIndex = -1;
+            for (var i = 0; i < question.AnswerOptions.Count; ++i)
+            {
+                if (question.RightAnswer == question.AnswerOptions[i].Name)
+                {
+                    correctOptionIndex = i;
+                    break;
+                }
+            }
+
+            if (correctOptionIndex == -1)
+            {
+                var userOptionIndex = command.Option ?? -1;
+                correct = userOptionIndex == correctOptionIndex;
+            }
+            else
+            {
+                price = 0;
+            }
+        }
+        
+        player.Score = correct ? player.Score + price : player.Score - price;
+        player.AnswerCorrect = correct;
+        player.Tried = true;
+
+        if (state.PreviousTimer != null)
+        {
+            state.Timer = state.PreviousTimer;
+            state.Timer.Unpause();
+            state.PreviousTimer = null;
+        }
+
+        if (question.IsForAll() && connectedPlayers.All(x => x.Tried))
+        {
+            EndQuestion(session);
+        }
+        else if (question.QuestionType is QuestionType.Standard)
+        {
+            if (correct)
+            {
+                EndQuestion(session, player.Id);
+            }
+            else if (!connectedPlayers.All(x => x.Tried))
+            {
+                state.Action.Kind = SessionActionKind.WaitIntent;
+                state.Action.Actor = null;
+            }
+            else
+            {
+                EndQuestion(session);
+            }
+        }
+        else if (question.QuestionType is QuestionType.NoRisk or
+                 QuestionType.WithSecret or
+                 QuestionType.WithSecretAndCostAnnouncedBeforeGiving or
+                 QuestionType.WithSecretWithoutQuestion or
+                 QuestionType.WithStake)
+        {
+            EndQuestion(session, player.Id);
+        }
+        
+        session.AddEvent(new QuestionAnswered
+        {
+            QuestionId = question.Id,
+            PlayerId = player.Id,
+            Correct = correct,
+            Change = correct ? price : -price
+        });
+    }
+
+    private static void HandleTimerExpired(Session session)
+    {
+        if (session.GameState.Action.Kind == SessionActionKind.WaitIntent)
+        {
+            EndQuestion(session);
+            return;
+        }
+
+        var question = session.GetSelectedQuestion();
+        if (question == null) return;
+
+        var events = new List<Event>();
+        foreach (var player in session.GameState.Players.Where(x => session.GameState.Action.Actor != null
+                 ? session.GameState.Action.Actor == x.Id
+                 : !x.IsDisconnected))
+        {
+            if (player.Tried) continue;
+
+            var price = GetQuestionPrice(player, session);
+            player.AnswerCorrect = false;
+            player.Score -= price;
+            player.Tried = true;
+            events.Add(new QuestionAnswered
+            {
+                QuestionId = question.Id,
+                PlayerId = player.Id,
+                Correct = false,
+                Change = -price
+            });
+        }
+
+        if (session.GameState is { PreviousTimer: not null, Action.Actor: not null })
+        {
+            session.GameState.Action.Actor = null;
+            session.GameState.Action.Kind = SessionActionKind.WaitIntent;
+            session.GameState.Timer = session.GameState.PreviousTimer;
+            session.GameState.PreviousTimer = null;
+            session.GameState.Timer.Unpause();
+
+            var candidates = session.GameState.Players.Where(x => x is { IsDisconnected: false, Tried: false }).ToArray();
+            if (candidates.Length == 0)
+            {
+                EndQuestion(session);
+            }
+        }
+        else
+        {
+            EndQuestion(session);
+        }
+        
+        foreach (var @event in events)
+        {
+            session.AddEvent(@event);
+        }
+    }
+    
+    private static void EndQuestion(Session session, Guid? answeredBy = null)
     {
         var state = session.GameState;
 
@@ -195,7 +365,9 @@ public class DisplayingSelectedQuestionState : CommonSessionState
 
         state.Action.Actor = null;
         state.Action.Target = answeredBy ?? state.Action.Target;
+        state.Action.Kind = SessionActionKind.None;
         session.State = new DisplayingQuestionAnswerState(session);
+        session.AddEvent(new QuestionFinished { QuestionId = state.CurrentQuestion });
     }
 
     private static void MarkThemeCompletion(Session session)
@@ -207,5 +379,14 @@ public class DisplayingSelectedQuestionState : CommonSessionState
             if (theme.Questions.All(x => session.GameState.AnsweredQuestions.Contains(x.Id)))
                 session.GameState.FinishedThemes.Add(theme.Id);
         }
+    }
+
+    private static int GetQuestionPrice(SessionPlayer player, Session session)
+    {
+        var question = session.GetSelectedQuestion();
+        if (question is { QuestionType: QuestionType.NoRisk })
+            return 0;
+
+        return player.BetAmount ?? session.GameState.QuestionPrice ?? question?.DisplayPrice ?? 0;
     }
 }

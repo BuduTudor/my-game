@@ -48,7 +48,7 @@ public class ChoosingQuestionPriceState : CommonSessionState
     {
         session.GameState.Action.Kind = SessionActionKind.Answer;
         session.GameState.QuestionPrice = price;
-        session.State = new DisplayingSelectedQuestionState(session, true);
+        session.State = new DisplayingSelectedQuestionState(session);
         session.AddEvent(new QuestionPriceChosen
         {
             QuestionId = question.Id,

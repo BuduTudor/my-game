@@ -20,6 +20,9 @@ import {
 import {
   SessionQuestionHtmlItemComponent
 } from "@/src/app/sessions/session-question/session-question-html-item/session-question-html-item.component";
+import {
+  SessionQuestionAnswerInputComponent
+} from "@/src/app/sessions/session-question/session-question-answer-input/session-question-answer-input.component";
 
 const sameItems = (a: PackageQuestionItem[], b: PackageQuestionItem[]) => a.length == b.length && a.every((item, index) => item.Id == b[index].Id);
 
@@ -29,7 +32,8 @@ const sameItems = (a: PackageQuestionItem[], b: PackageQuestionItem[]) => a.leng
     SessionQuestionImageItemComponent,
     SessionQuestionAudioItemComponent,
     SessionQuestionVideoItemComponent,
-    SessionQuestionHtmlItemComponent
+    SessionQuestionHtmlItemComponent,
+    SessionQuestionAnswerInputComponent
   ],
   selector: 'mg-session-question',
   styleUrl: './session-question.component.scss',
@@ -38,13 +42,6 @@ const sameItems = (a: PackageQuestionItem[], b: PackageQuestionItem[]) => a.leng
 export class SessionQuestionComponent {
   private sessionStateService = inject(SessionStateService);
 
-  question = computed(() => {
-    const questions = this.sessionStateService.questions();
-    const state = this.sessionStateService.state();
-    return state.CurrentQuestion != null && questions.has(state.CurrentQuestion)
-      ? questions.get(state.CurrentQuestion)!
-      : null;
-  });
   visible = computed(() => {
     const state = this.sessionStateService.state();
     return (state.PlayAreaState == SessionPlayAreaState.DisplayingSelectedQuestion) &&
@@ -65,6 +62,10 @@ export class SessionQuestionComponent {
   });
 
   price = computed(() => this.sessionStateService.state().QuestionPrice ?? this.question()?.DisplayPrice ?? 0)
+
+  get question() {
+    return this.sessionStateService.question;
+  }
 
   onPartFinished() {
     const items = this.items();
