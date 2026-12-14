@@ -107,7 +107,7 @@ public class DisplayingSelectedQuestionState : CommonSessionState
         session.GameState.Action.LastIntentAt = DateTimeOffset.UtcNow;
     }
 
-    private void HandleAnswerCorrectness(Session session, bool isCorrect, IUserContext userContext)
+    private static void HandleAnswerCorrectness(Session session, bool isCorrect, IUserContext userContext)
     {
         if (!IsShowman(session, userContext) ||
             session.GameState.RunningState != SessionRunningState.Running) return;
@@ -122,7 +122,9 @@ public class DisplayingSelectedQuestionState : CommonSessionState
 
         if (!session.Questions.TryGetValue(session.GameState.CurrentQuestion ?? Guid.Empty, out var question)) return;
 
-        var price = answeringPlayer.BetAmount ?? session.GameState.QuestionPrice ?? question.DisplayPrice;
+        var price = question.QuestionType == QuestionType.NoRisk
+            ? 0
+            : answeringPlayer.BetAmount ?? session.GameState.QuestionPrice ?? question.DisplayPrice;
 
         if (isCorrect)
         {
@@ -145,6 +147,7 @@ public class DisplayingSelectedQuestionState : CommonSessionState
                 question.QuestionType == QuestionType.WithSecretAndCostAnnouncedBeforeGiving ||
                 question.QuestionType == QuestionType.WithSecretWithoutQuestion ||
                 question.QuestionType == QuestionType.WithStake ||
+                question.QuestionType == QuestionType.NoRisk ||
                 !session.GameState.Players.Any(x => x is { IsDisconnected: false, Tried: false } && x.Id != answeringPlayer.Id))
             {
                 EndQuestion(session, question: question);

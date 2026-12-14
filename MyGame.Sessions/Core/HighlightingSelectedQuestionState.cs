@@ -36,6 +36,8 @@ public class HighlightingSelectedQuestionState : CommonSessionState
                 session.AddEvent(new SecretQuestionSelected { QuestionId = question.Id });
                 break;
             case QuestionType.NoRisk:
+                session.State = new DisplayingNoRiskMessageState(session);
+                session.AddEvent(new NoRiskQuestionSelected { QuestionId = question.Id });
                 break;
             case QuestionType.WithStake:
                 // TODO: Implement bet
