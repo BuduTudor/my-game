@@ -64,7 +64,17 @@ public class DisplayingSecretQuestionMessageState : CommonSessionState
         session.GameState.Action.Target = playerId;
         session.GameState.Action.Kind = SessionActionKind.Answer;
 
-        session.State = new DisplayingSelectedQuestionState(session, true);
-        session.AddEvent(new DisplayingSelectedQuestion { QuestionId = session.GameState.CurrentQuestion!.Value });
+        var question = session.GetSelectedQuestion()!;
+        if (question.PriceNumberSet is { Step: > 0 } priceSet &&
+            priceSet.Minimum != priceSet.Maximum)
+        {
+            session.State = new ChoosingQuestionPriceState(session);
+            session.AddEvent(new ChoosingQuestionPrice { QuestionId = question.Id });
+        }
+        else
+        {
+            session.State = new DisplayingSelectedQuestionState(session, true);
+            session.AddEvent(new DisplayingSelectedQuestion { QuestionId = session.GameState.CurrentQuestion!.Value });
+        }
     }
 }

@@ -16,4 +16,5 @@ export interface SessionPlayer extends SessionParticipant {
   FullSend: boolean;
   ChosenOption: number | null;
   WrittenAnswer: string | null;
+  AnswerCorrect: boolean | null;
 }

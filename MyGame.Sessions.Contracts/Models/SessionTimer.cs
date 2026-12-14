@@ -15,6 +15,8 @@ public class SessionTimer
     
     public void Unpause()
     {
+        if (PausedAt == null) return;
+        
         PausedAt = null;
         StartedAt = DateTimeOffset.UtcNow.AddMilliseconds(50);
     }

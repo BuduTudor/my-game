@@ -12,8 +12,6 @@ public class DisplayingSelectedQuestionState : CommonSessionState
 {
     private static readonly TimeSpan IntentDebounceDelay = TimeSpan.FromMilliseconds(250);
 
-    private SessionTimer? _remainingTimerToSendIntent;
-
     public DisplayingSelectedQuestionState()
     {
     }
@@ -78,7 +76,7 @@ public class DisplayingSelectedQuestionState : CommonSessionState
             }
 
             state.Timer.Pause();
-            _remainingTimerToSendIntent = state.Timer;
+            state.PreviousTimer = state.Timer;
             state.Timer = SessionTimer.Create(TimeSpan.FromSeconds(session.Rules.TimeToAnswerQuestion));
             session.AddEvent(new PlayerAnswering
             {
@@ -124,17 +122,11 @@ public class DisplayingSelectedQuestionState : CommonSessionState
 
         if (!session.Questions.TryGetValue(session.GameState.CurrentQuestion ?? Guid.Empty, out var question)) return;
 
-        var price = question.PriceNumberSet?.Minimum ?? question.DisplayPrice;
-        if (session.GameState.Action.Actor != null)
-        {
-            if (answeringPlayer is { BetAmount: not null })
-            {
-                price = answeringPlayer.BetAmount.Value;
-            }
-        }
+        var price = answeringPlayer.BetAmount ?? session.GameState.QuestionPrice ?? question.DisplayPrice;
 
         if (isCorrect)
         {
+            answeringPlayer.AnswerCorrect = true;
             answeringPlayer.Score += price;
             EndQuestion(session, answeringPlayer.Id, question);
             session.AddEvent(new QuestionAnswered
@@ -147,6 +139,7 @@ public class DisplayingSelectedQuestionState : CommonSessionState
         }
         else
         {
+            answeringPlayer.AnswerCorrect = false;
             answeringPlayer.Score -= price;
             if (question.QuestionType == QuestionType.WithSecret ||
                 question.QuestionType == QuestionType.WithSecretAndCostAnnouncedBeforeGiving ||
@@ -161,7 +154,8 @@ public class DisplayingSelectedQuestionState : CommonSessionState
                 session.GameState.Action.Actor = null;
                 session.GameState.Action.Kind = SessionActionKind.WaitIntent;
                 session.GameState.Action.LastIntentAt = null;
-                session.GameState.Timer = _remainingTimerToSendIntent ?? session.GameState.Timer;
+                session.GameState.Timer = session.GameState.PreviousTimer ?? SessionTimer.Create(TimeSpan.FromSeconds(session.Rules.TimeToAnswerQuestion));
+                session.GameState.Timer.Unpause();
             }
             
             session.AddEvent(new QuestionAnswered
@@ -194,11 +188,6 @@ public class DisplayingSelectedQuestionState : CommonSessionState
             state.AnsweredQuestions.Add(questionId);
             session.RemainingQuestions.Remove(questionId);
             MarkThemeCompletion(session);
-        }
-
-        foreach (var player in state.Players)
-        {
-            player.ClearQuestionStatus();
         }
 
         state.Action.Actor = null;

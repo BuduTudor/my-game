@@ -1,7 +1,7 @@
 @if (visible()) {
   <div class="question-grid">
     <div class="question-info">
-      {{question()?.Theme}} ({{question()?.DisplayPrice}}) {{question()?.Comments}}
+      {{question()?.Theme}} ({{price()}}) {{question()?.Comments}}
     </div>
     <div class="question-content">
       @let item = currentItem();

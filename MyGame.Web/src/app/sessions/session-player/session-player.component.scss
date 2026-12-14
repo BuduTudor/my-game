@@ -46,6 +46,16 @@
   cursor: pointer;
 }
 
+.player-box-avatar.player-box-answer-correct img {
+  border: 5px solid #127331;
+  box-shadow: 0 0 25px #127331;
+}
+
+.player-box-avatar.player-box-answer-incorrect img {
+  border: 5px solid #d30f0f;
+  box-shadow: 0 0 25px #d30f0f;
+}
+
 .player-box-nick-name {
   grid-row: 1 / 2;
   display: flex;

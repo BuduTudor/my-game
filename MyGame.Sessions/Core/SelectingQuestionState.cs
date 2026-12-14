@@ -46,6 +46,7 @@ public class SelectingQuestionState : CommonSessionState
             !session.RemainingQuestions.Contains(questionId)) return;
 
         session.GameState.CurrentQuestion = questionId;
+        session.GameState.QuestionPrice = session.Questions[questionId].DisplayPrice;
         session.State = new HighlightingSelectedQuestionState(session);
         session.AddEvent(new QuestionSelected { QuestionId = questionId, SelectedBy = selectedBy });
     }

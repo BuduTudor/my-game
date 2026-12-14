@@ -21,6 +21,9 @@ import {
 import {
   SessionSecretQuestionMessageComponent
 } from "@/src/app/sessions/session-secret-question-message/session-secret-question-message.component";
+import {
+  SessionQuestionPriceComponent
+} from "@/src/app/sessions/session-question-price/session-question-price.component";
 
 @Component({
   selector: 'mg-session',
@@ -37,7 +40,8 @@ import {
     SessionQuestionsComponent,
     SessionQuestionComponent,
     SessionQuestionAnswerComponent,
-    SessionSecretQuestionMessageComponent
+    SessionSecretQuestionMessageComponent,
+    SessionQuestionPriceComponent
   ]
 })
 export class SessionComponent implements OnInit, OnDestroy {

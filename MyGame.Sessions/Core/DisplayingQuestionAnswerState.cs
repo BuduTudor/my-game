@@ -25,6 +25,10 @@ public class DisplayingQuestionAnswerState : CommonSessionState
             return;
         
         var state = session.GameState;
+        foreach (var player in state.Players)
+        {
+            player.ClearQuestionStatus();
+        }
         state.CurrentQuestion = null;
 
         if (session.RemainingQuestions.Count > 0)

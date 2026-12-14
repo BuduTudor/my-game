@@ -12,8 +12,7 @@
       {{ "Game.FreeSlot" | translate }}
     }
   </div>
-  <div class="player-box-avatar"
-        [ngClass]="{ 'player-box-selecting': isSelecting(), 'player-box-selectable': canBeSelectedByActor(), 'player-box-selectable-clickable': canBeSelectedByMe(), 'player-box-intent': hasIntention() }">
+  <div class="player-box-avatar" [ngClass]="avatarClass()">
     <img
       [src]="avatar()"
       (click)="onPlayerClick()">

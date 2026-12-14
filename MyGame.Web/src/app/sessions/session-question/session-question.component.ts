@@ -64,6 +64,8 @@ export class SessionQuestionComponent {
       state.Action.Kind != SessionActionKind.Answer;
   });
 
+  price = computed(() => this.sessionStateService.state().QuestionPrice ?? this.question()?.DisplayPrice ?? 0)
+
   onPartFinished() {
     const items = this.items();
     let next = this.itemIndex() + 1;

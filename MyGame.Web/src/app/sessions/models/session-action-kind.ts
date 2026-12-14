@@ -7,5 +7,6 @@ export enum SessionActionKind {
   Bet,
   ChooseOption,
   WriteAnswer,
-  Decide
+  Decide,
+  ChoosePrice
 }

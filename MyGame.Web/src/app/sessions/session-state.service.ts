@@ -32,6 +32,7 @@ const getDefaultState: () => SessionState = () => {
     PlayAreaState: SessionPlayAreaState.Empty,
     CurrentRound: 0,
     CurrentQuestion: null,
+    QuestionPrice: null,
     AnsweredQuestions: [],
     FinishedThemes: []
   };

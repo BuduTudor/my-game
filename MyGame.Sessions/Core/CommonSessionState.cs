@@ -126,6 +126,7 @@ public abstract class CommonSessionState : ISessionState
         session.GameState.PlayAreaState = SessionPlayAreaState.Empty;
         session.GameState.CurrentRound = 0;
         session.GameState.CurrentQuestion = null;
+        session.GameState.QuestionPrice = null;
         session.GameState.AnsweredQuestions.Clear();
         session.GameState.FinishedThemes.Clear();
         foreach (var player in session.GameState.Players)

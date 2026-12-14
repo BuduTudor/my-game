@@ -115,6 +115,13 @@ export class SessionHub {
       });
   }
 
+  submitQuestionPrice(price: number) {
+    return this.connection.invoke("SubmitQuestionPrice", this.sessionId, price)
+      .catch(() => {
+        console.log("Error submitting question price");
+      });
+  }
+
   disconnect() {
     this.connection.stop();
   }

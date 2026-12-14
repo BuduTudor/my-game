@@ -45,6 +45,14 @@ export class SessionPlayerComponent {
     const player = this.player() as SessionPlayer;
     return player.HasIntention;
   });
+  answeredCorrectly = computed(() => {
+    const player = this.player() as SessionPlayer;
+    return player.AnswerCorrect != null && player.AnswerCorrect;
+  });
+  answeredIncorrectly = computed(() => {
+    const player = this.player() as SessionPlayer;
+    return player.AnswerCorrect != null && !player.AnswerCorrect;
+  });
   canDisplayReadiness = computed(() => {
     const state = this.state();
     return state.RunningState == SessionRunningState.NotStarted &&
@@ -73,7 +81,15 @@ export class SessionPlayerComponent {
   });
   betValue = computed(() => {
     return '';
-  })
+  });
+  avatarClass = computed(() => ({
+    'player-box-selecting': this.isSelecting(),
+    'player-box-selectable': this.canBeSelectedByActor(),
+    'player-box-selectable-clickable': this.canBeSelectedByMe(),
+    'player-box-intent': this.hasIntention(),
+    'player-box-answer-correct': this.answeredCorrectly(),
+    'player-box-answer-incorrect': this.answeredIncorrectly()
+  }))
 
   get state() {
     return this.sessionStateService.state;

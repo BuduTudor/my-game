@@ -14,6 +14,7 @@ export interface SessionState {
   PlayAreaState: SessionPlayAreaState;
   CurrentRound: number;
   CurrentQuestion: string | null;
+  QuestionPrice: number | null;
   AnsweredQuestions: string[];
   FinishedThemes: string[];
 }

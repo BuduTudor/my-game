@@ -38,7 +38,8 @@ export class MyGamePlayersComponent {
         BetAmount: null,
         FullSend: false,
         ChosenOption: null,
-        WrittenAnswer: null
+        WrittenAnswer: null,
+        AnswerCorrect: null
       });
     }
     return players;
