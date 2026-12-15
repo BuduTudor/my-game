@@ -1,9 +1,9 @@
-import { MyGamePagination } from "@/src/app/myGame/models/my-game-pagination";
 import { HttpClient } from "@angular/common/http";
 import { map } from "rxjs/operators";
 import { Observable } from "rxjs";
+import { PaginatedResult } from "@/src/app/shared/models/paginated-result";
 
-export function paginate<T>(httpClient: HttpClient, url: string, page: number = 1, pageSize: number = 10): Observable<MyGamePagination<T>> {
+export function paginate<T>(httpClient: HttpClient, url: string, page: number = 1, pageSize: number = 10): Observable<PaginatedResult<T>> {
   return httpClient.get<T[]>(`${url}?page=${page}&pageSize=${pageSize}`, { observe: 'response' })
     .pipe(
       map(x => {
@@ -11,7 +11,7 @@ export function paginate<T>(httpClient: HttpClient, url: string, page: number = 
         const result = x.body || [];
         const totalItemsCount = !isNaN(parseInt(paginationValue[0])) ? parseInt(paginationValue[0]) : result.length;
 
-        return <MyGamePagination<T>>{
+        return <PaginatedResult<T>>{
           items: result,
           totalItems: totalItemsCount
         };
