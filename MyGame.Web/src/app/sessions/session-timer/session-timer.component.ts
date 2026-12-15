@@ -1,6 +1,7 @@
 import { afterRenderEffect, Component, computed, DestroyRef, ElementRef, inject, viewChild } from '@angular/core';
 import { SessionStateService } from "@/src/app/sessions/session-state.service";
 import { SessionRunningState } from "@/src/app/sessions/models/session-running-state";
+import { SessionTimer } from "@/src/app/sessions/models/session-timer";
 
 @Component({
   imports: [],
@@ -26,24 +27,40 @@ export class SessionTimerComponent {
 
       this.stopAnimation();
 
+      const remaining = this.remainingMilliseconds(timer);
+
       const fraction = timer.TotalDuration > 0
-        ? Math.min(Math.max(timer.RemainingDuration / timer.TotalDuration, 0), 1)
+        ? Math.min(Math.max(remaining / timer.TotalDuration, 0), 1)
         : 0;
       const startWidth = `${fraction * 100}%`;
 
       element.style.width = startWidth;
 
-      if (!running || timer.RemainingDuration <= 0) {
+      if (!running || remaining <= 0) {
         return;
       }
 
       this.animation = element.animate(
         [{ width: startWidth }, { width: '0%' }],
-        { duration: timer.RemainingDuration, easing: 'linear', fill: 'forwards' }
+        { duration: remaining, easing: 'linear', fill: 'forwards' }
       );
     });
 
     inject(DestroyRef).onDestroy(() => this.stopAnimation());
+  }
+
+  private remainingMilliseconds(timer: SessionTimer): number {
+    if (timer.PausedAt != null) {
+      return Math.max(0, timer.RemainingDuration);
+    }
+
+    const startedAt = timer.StartedAt[0].getTime();
+    if (Number.isNaN(startedAt)) {
+      return Math.max(0, timer.RemainingDuration);
+    }
+
+    const elapsed = Date.now() - startedAt;
+    return Math.max(0, timer.RemainingDuration - Math.max(0, elapsed));
   }
 
   private stopAnimation() {

@@ -7,7 +7,6 @@ import { SessionStateService } from "@/src/app/sessions/session-state.service";
 import { SessionRunningState } from "@/src/app/sessions/models/session-running-state";
 import { SessionActionKind } from "@/src/app/sessions/models/session-action-kind";
 import { PackageQuestionType } from "@/src/app/packages/models/package-question-type";
-import { ConfirmationModalComponent } from "@/src/app/shared/modals/confirmation-modal/confirmation-modal.component";
 import { BsModalService } from "ngx-bootstrap/modal";
 import {
   SessionPlayerChangeScoreComponent
@@ -32,15 +31,23 @@ export class SessionPlayerComponent {
   isSelecting = computed(() => {
     const state = this.sessionStateService.state();
     const question = this.sessionStateService.question();
+    const participant = this.player();
 
-    return state.Action.Actor == this.player().Id ||
-      (
-        state.Action.Kind == SessionActionKind.Answer &&
-        state.Showman.Id != this.player().Id &&
-        state.Action.Actor == null &&
-        question != null &&
-        (question.QuestionType === PackageQuestionType.ForAll || question.QuestionType === PackageQuestionType.WithStakeForAll)
-      )
+    if (state.Action.Actor !== null) return participant.Id === state.Action.Actor;
+
+    if (participant.Id === state.Showman.Id ||
+      question === null ||
+      (question.QuestionType !== PackageQuestionType.ForAll && question.QuestionType !== PackageQuestionType.WithStakeForAll)) return false;
+
+    const player = participant as SessionPlayer;
+
+    if (state.Action.Kind === SessionActionKind.Bet) return player.BetAmount === null;
+
+    if (state.Action.Kind === SessionActionKind.ChooseOption) return player.ChosenOption === null;
+
+    if (state.Action.Kind === SessionActionKind.WriteAnswer) return player.WrittenAnswer === null;
+
+    return !player.Tried;
   });
   isSelectable = computed(() => {
     const state = this.state();
@@ -96,10 +103,14 @@ export class SessionPlayerComponent {
     return state.Showman.Id == this.profileService.userId();
   });
   canDisplayBetValue = computed(() => {
-    return false;
+    const player = this.player();
+    return (player as SessionPlayer).BetAmount != null;
   });
   betValue = computed(() => {
-    return '';
+    const player = this.player() as SessionPlayer;
+    const state = this.state();
+    const isFinalRound = state.CurrentRound === this.sessionStateService.package().Rounds.length;
+    return player.BetAmount != null ? (isFinalRound ? '#####' : player.BetAmount.toString()) : '';
   });
   avatarClass = computed(() => ({
     'player-box-selecting': this.isSelecting(),

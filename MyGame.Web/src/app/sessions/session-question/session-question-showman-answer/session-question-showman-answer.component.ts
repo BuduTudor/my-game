@@ -24,7 +24,11 @@ export class SessionQuestionShowmanAnswerComponent {
     this.question() != null);
   canDisplayDecisionControls = computed(() => {
     const state = this.sessionStateService.state()
+
+    if (state.Action.Kind === SessionActionKind.Decide) return state.Showman.Id === this.profileService.userId();
+
     return state.PlayAreaState == SessionPlayAreaState.DisplayingSelectedQuestion &&
+      state.Action.Actor != null &&
       state.Action.Kind == SessionActionKind.Answer &&
       this.question()?.AnswerType != PackageAnswerType.Selection;
   });

@@ -102,9 +102,13 @@
     "Min": "Мин",
     "Max": "Макс",
     "BetQuestion": "Вопрос-аукцион",
+    "PlayerIsBetting": "{{name}} делает ставку",
+    "BetForAll": "Все делают ставку",
+    "CurrentBet": "Текущая ставка",
     "ImageNotFound": "Картинка не найдена",
     "AudioNotFound": "Аудио клип не найден",
     "VideoNotFound": "Видео не найдено",
-    "HtmlNotFound": "Html не найден"
+    "HtmlNotFound": "Html не найден",
+    "NoQuestion": "Вопроса нет"
   }
 }

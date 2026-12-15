@@ -101,13 +101,6 @@ export class SessionHub {
       });
   }
 
-  submitFinaleBet(betPrice: number) {
-    return this.connection.invoke("SubmitFinaleBet", this.sessionId, betPrice)
-      .catch(() => {
-        console.log("Error submitting finale bet");
-      });
-  }
-
   skipQuestion() {
     return this.connection.invoke("SkipQuestion", this.sessionId)
       .catch(() => {
@@ -133,6 +126,13 @@ export class SessionHub {
     return this.connection.invoke("ChangePlayerScore", this.sessionId, playerId, score)
       .catch(() => {
         console.log("Error changing player score");
+      });
+  }
+
+  removeFinaleTheme(themeId: string) {
+    return this.connection.invoke("RemoveFinaleTheme", this.sessionId, themeId)
+      .catch(() => {
+        console.log("Error removing finale theme");
       });
   }
 

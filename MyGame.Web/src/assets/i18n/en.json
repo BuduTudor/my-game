@@ -102,9 +102,13 @@
     "Min": "Min",
     "Max": "Max",
     "BetQuestion": "Bet question",
+    "PlayerIsBetting": "{{name}} is betting",
+    "BetForAll": "Everyone make a bet",
+    "CurrentBet": "Current bet",
     "ImageNotFound": "Image not found",
     "AudioNotFound": "Audio not found",
     "VideoNotFound": "Video not found",
-    "HtmlNotFound": "Html not found"
+    "HtmlNotFound": "Html not found",
+    "NoQuestion": "No question"
   }
 }

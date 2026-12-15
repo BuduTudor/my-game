@@ -1,5 +1,6 @@
 using MyGame.Packages.Contracts.Models;
 using MyGame.Sessions.Contracts.Events;
+using MyGame.Sessions.Contracts.Extensions;
 using MyGame.Sessions.Contracts.Models;
 
 namespace MyGame.Sessions.Core;
@@ -27,7 +28,7 @@ public class HighlightingSelectedQuestionState : CommonSessionState
             session.AddEvent(new SelectingQuestion());
             return;
         }
-
+        
         var picker = session.GameState.Action.Actor;
         switch (question.QuestionType)
         {
@@ -41,16 +42,30 @@ public class HighlightingSelectedQuestionState : CommonSessionState
                 session.AddEvent(new NoRiskQuestionSelected { QuestionId = question.Id });
                 break;
             case QuestionType.WithStake:
-                // TODO: Implement bet
+                session.GameState.Action = new SessionAction
+                {
+                    Actor = picker,
+                    Kind = SessionActionKind.Bet,
+                    Target = null
+                };
+                session.State = new BettingQuestionState(session);
+                session.AddEvent(new BettingStarted { QuestionId = session.GameState.CurrentQuestion ?? Guid.Empty });
                 break;
             case QuestionType.WithStakeForAll:
-                // TODO: Implement bet for all
+                session.GameState.Action = new SessionAction
+                {
+                    Actor = null,
+                    Kind = SessionActionKind.Bet,
+                    Target = picker
+                };
+                session.State = new BettingForAllState(session);
+                session.AddEvent(new BettingStarted { QuestionId = session.GameState.CurrentQuestion ?? Guid.Empty });
                 break;
             case QuestionType.ForAll:
                 session.GameState.Action = new SessionAction
                 {
                     Actor = null,
-                    Kind = SessionActionKind.Answer,
+                    Kind = question.GetActionKind(),
                     Target = picker
                 };
                 session.State = new DisplayingSelectedQuestionState(session);

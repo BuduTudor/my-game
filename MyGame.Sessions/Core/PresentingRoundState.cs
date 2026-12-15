@@ -55,7 +55,7 @@ public class PresentingRoundState : CommonSessionState
         }
         else
         {
-            // TODO: Implement
+            session.State = new RemovingFinalThemeQuestionState(session);
         }
     }
 }

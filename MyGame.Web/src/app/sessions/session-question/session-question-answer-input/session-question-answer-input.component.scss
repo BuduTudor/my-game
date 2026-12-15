@@ -6,6 +6,17 @@
   padding: 16px 0;
 }
 
+.question-text-input {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+
+  input {
+    flex: 1;
+  }
+}
+
 .question-number-input {
   display: flex;
   align-items: center;

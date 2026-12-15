@@ -1,0 +1,79 @@
+.bet-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 10;
+}
+
+.bet-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 40px 60px;
+  background: linear-gradient(#273FB9, #001752);
+  color: rgb(255, 212, 46);
+  border: 3px solid rgb(255, 212, 46);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+  font-family: futura, serif;
+}
+
+.bet-title {
+  font-size: 32px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.bet-current {
+  font-size: 28px;
+  text-align: center;
+}
+
+.bet-controls {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.bet-input {
+  font-size: 64px;
+  font-weight: bold;
+  width: 220px;
+  height: 96px;
+  text-align: center;
+  color: rgb(255, 212, 46);
+  background: rgba(0, 0, 0, 0.35);
+  border: 3px solid rgb(255, 212, 46);
+  border-radius: 8px;
+  outline: none;
+  font-family: futura, serif;
+
+  &:focus {
+    box-shadow: 0 0 16px rgba(255, 212, 46, 0.6);
+  }
+}
+
+.bet-step {
+  font-size: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.bet-step > span {
+  display: block;
+}
+
+.bet-actions {
+  display: flex;
+  gap: 24px;
+}
+
+.bet-actions .btn {
+  font-size: 24px;
+  padding: 12px 32px;
+}

@@ -69,6 +69,17 @@ public class Session
     {
         return Questions.GetValueOrDefault(GameState.CurrentQuestion ?? Guid.Empty);
     }
+    
+    public void MarkThemeCompletion()
+    {
+        if (GameState.CurrentRound < 1 || GameState.CurrentRound > Package.Rounds.Count) return;
+
+        foreach (var theme in Package.Rounds[GameState.CurrentRound - 1].Themes)
+        {
+            if (theme.Questions.All(x => GameState.AnsweredQuestions.Contains(x.Id)))
+                GameState.FinishedThemes.Add(theme.Id);
+        }
+    }
 
     private void UpdateRemainingQuestions()
     {

@@ -1,14 +1,26 @@
 @if (visible()) {
   <div class="question-answer-input">
     @switch (question()!.AnswerType) {
+      @case (PackageAnswerType.Text) {
+        <div class="question-text-input">
+          <input id="text-answer-input" name="text-answer-input" class="form-control"
+            [disabled]="!canExecuteActions()"
+            (input)="onTextInput($event)">
+          <button type="button" class="btn btn-primary"
+                  [disabled]="!canExecuteActions() || textInput() == null"
+                  (click)="submitText()">
+            {{ "Game.SubmitAnswer" | translate }}
+          </button>
+        </div>
+      }
       @case (PackageAnswerType.Number) {
         <div class="question-number-input">
           <input id="number-answer-input" name="number-answer-input" class="form-control"
             type="number"
-            [disabled]="!canExecuteActions() || numberSubmitted()"
+            [disabled]="!canExecuteActions()"
             (input)="onNumberInput($event)">
           <button type="button" class="btn btn-primary number-submit"
-            [disabled]="!canExecuteActions() || numberSubmitted() || numberResponse() == null"
+            [disabled]="!canExecuteActions() || numberInput() == null"
             (click)="submitNumber()">
             {{ "Game.SubmitAnswer" | translate }}
           </button>
@@ -19,8 +31,7 @@
           @for (option of question()!.AnswerOptions; track $index) {
             <button type="button" class="selection-option"
                     [ngClass]="{ 'selection-option--selectable': canExecuteActions() }"
-              [class.selected]="chosenOption() == $index"
-              [disabled]="!canExecuteActions() || chosenOption() != null"
+              [disabled]="!canExecuteActions()"
               (click)="selectOption($index)">
               {{ option.Value }}
             </button>

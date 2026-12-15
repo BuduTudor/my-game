@@ -26,6 +26,8 @@ const getDefaultState: () => SessionState = () => {
       LastIntentAt: null
     },
     Timer: {
+      StartedAt: [new Date(0), 0],
+      PausedAt: null,
       TotalDuration: 0,
       RemainingDuration: 0
     },

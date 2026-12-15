@@ -1,0 +1,9 @@
+@if (visible()) {
+  <div class="themes">
+    @for (theme of themes(); track theme.id) {
+      <div class="theme" [ngClass]="{ 'theme--removable': theme.removable, 'theme--selected': theme.selected }" (click)="removeTheme(theme)">
+        {{ !theme.removed || theme.selected ? theme.name : '\u00A0' }}
+      </div>
+    }
+  </div>
+}

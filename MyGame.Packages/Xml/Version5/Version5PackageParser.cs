@@ -52,6 +52,12 @@ internal class Version5PackageParser(
         {
             var theme = await CreateTheme(packageId, xmlTheme);
             round.Themes.Add(theme);
+            if (!round.IsFinal) continue;
+            
+            foreach (var question in theme.Questions)
+            {
+                question.QuestionType = QuestionType.WithStakeForAll;
+            }
         }
         
         return round;

@@ -6,6 +6,7 @@ import { SessionRunningState } from "@/src/app/sessions/models/session-running-s
 import { PackageAnswerType } from "@/src/app/packages/models/package-answer-type";
 import { ProfileService } from "@/src/app/authentication/profile.service";
 import { NgClass } from "@angular/common";
+import { PackageQuestionType } from "@/src/app/packages/models/package-question-type";
 
 @Component({
   imports: [TranslatePipe, NgClass],
@@ -26,12 +27,18 @@ export class SessionQuestionAnswerInputComponent {
     const me = this.profileService.userId();
     const player = state.Players.find(x => x.Id == me);
 
-    if (question.AnswerType == PackageAnswerType.Selection) return player != null && !player.Tried;
+    if (question.AnswerType == PackageAnswerType.Selection) return player != null &&
+      player.ChosenOption == null;
 
-    if (question.AnswerType == PackageAnswerType.Number) return state.Action.Kind == SessionActionKind.Answer &&
-      (state.Action.Actor == null || state.Action.Actor == me);
+    if (question.AnswerType == PackageAnswerType.Number) return state.Action.Kind == SessionActionKind.WriteAnswer &&
+      (state.Action.Actor == null || state.Action.Actor == me) &&
+      player != null &&
+      player.ChosenOption == null;
 
-    return false;
+    return player != null &&
+      player.WrittenAnswer == null &&
+      (question.QuestionType === PackageQuestionType.WithStakeForAll || question.QuestionType === PackageQuestionType.ForAll) &&
+      state.Action.Kind == SessionActionKind.WriteAnswer;
   });
 
   canExecuteActions = computed(() => {
@@ -42,25 +49,34 @@ export class SessionQuestionAnswerInputComponent {
     return state.RunningState == SessionRunningState.Running &&
       player != null &&
       !player.Tried &&
-      state.Action.Kind == SessionActionKind.Answer &&
+      (state.Action.Kind == SessionActionKind.WriteAnswer || state.Action.Kind == SessionActionKind.ChooseOption) &&
       (state.Action.Actor == null || state.Action.Actor == me);
   });
 
-  numberResponse = linkedSignal<boolean, number | null>({
+  textInput = linkedSignal<boolean, string | null>({
     source: this.visible,
     computation: () => null
-  })
-  numberSubmitted = linkedSignal<boolean, boolean>({
-    source: this.visible,
-    computation: () => false
-  })
-  chosenOption = linkedSignal<boolean, number | null>({
+  });
+  numberInput = linkedSignal<boolean, number | null>({
     source: this.visible,
     computation: () => null
-  })
+  });
 
   get question() {
     return this.sessionStateService.question;
+  }
+
+  onTextInput(event: Event) {
+    if (!this.canExecuteActions()) return;
+
+    const raw = (event.target as HTMLInputElement).value;
+    if (raw === '') {
+      this.textInput.set(null);
+      return;
+    }
+
+    console.log(raw);
+    this.textInput.set(raw);
   }
 
   onNumberInput(event: Event) {
@@ -68,25 +84,29 @@ export class SessionQuestionAnswerInputComponent {
 
     const raw = (event.target as HTMLInputElement).value;
     if (raw === '') {
-      this.numberResponse.set(null);
+      this.numberInput.set(null);
       return;
     }
 
     const parsed = Number(raw);
-    this.numberResponse.set(Number.isNaN(parsed) ? null : parsed);
+    this.numberInput.set(Number.isNaN(parsed) ? null : parsed);
+  }
+
+  submitText() {
+    if (!this.canExecuteActions() || this.textInput() == null) return;
+
+    this.sessionStateService.sessionHub()?.submitAnswer(null, this.textInput());
   }
 
   submitNumber() {
-    if (!this.canExecuteActions() || this.numberSubmitted() || this.numberResponse() == null) return;
+    if (!this.canExecuteActions() || this.numberInput() == null) return;
 
-    this.sessionStateService.sessionHub()?.submitAnswer(null, String(this.numberResponse()));
-    this.numberSubmitted.set(true);
+    this.sessionStateService.sessionHub()?.submitAnswer(this.numberInput(), null);
   }
 
   selectOption(index: number) {
-    if (!this.canExecuteActions() || this.chosenOption() != null) return;
+    if (!this.canExecuteActions()) return;
 
     this.sessionStateService.sessionHub()?.submitAnswer(index, null);
-    this.chosenOption.set(index);
   }
 }

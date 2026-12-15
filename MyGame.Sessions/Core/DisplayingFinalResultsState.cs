@@ -16,6 +16,7 @@ public class DisplayingFinalResultsState : CommonSessionState
         session.GameState.Action = new SessionAction();
         session.GameState.PlayAreaState = SessionPlayAreaState.DisplayingFinalResults;
         session.GameState.Timer = SessionTimer.Create(TimeSpan.Zero);
+        session.AddEvent(new SessionEnded());
     }
 
     public override void HandleTick(Session session)

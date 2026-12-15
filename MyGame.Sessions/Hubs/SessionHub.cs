@@ -98,15 +98,6 @@ public class SessionHub(
         }));
     }
 
-    public async Task SubmitFinaleBet(Guid sessionId, int betPrice)
-    {
-        await mediator.Send(new AddSessionCommand(sessionId, new SubmitFinaleBetCommand
-        {
-            SessionId = sessionId,
-            BetPrice = betPrice
-        }));
-    }
-
     public async Task SkipQuestion(Guid sessionId)
     {
         await mediator.Send(new AddSessionCommand(sessionId, new SkipCurrentQuestionCommand(sessionId)));
@@ -125,6 +116,11 @@ public class SessionHub(
     public async Task ChangePlayerScore(Guid sessionId, Guid playerId, int score)
     {
         await mediator.Send(new AddSessionCommand(sessionId, new ChangePlayerScoreCommand(sessionId, playerId, score)));
+    }
+
+    public async Task RemoveFinaleTheme(Guid sessionId, Guid themeId)
+    {
+        await mediator.Send(new AddSessionCommand(sessionId, new RemoveFinaleThemeCommand(sessionId, themeId)));
     }
 
     public override async Task OnDisconnectedAsync(Exception? exception)

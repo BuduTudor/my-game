@@ -7,5 +7,8 @@ export enum SessionPlayAreaState {
   DisplayingSecretQuestionMessage,
   DisplayingNoRiskMessage,
   DisplayingNoQuestionMessage,
-  DisplayingFinalResults
+  DisplayingFinalResults,
+  Betting,
+  DisplayingPlayerAnswer,
+  RemovingFinalThemes
 }

@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using MyGame.Packages.Contracts.Models;
 using MyGame.Security.Contracts.Services;
 using MyGame.Sessions.Contracts.Commands;
 using MyGame.Sessions.Contracts.Events;
@@ -65,8 +66,13 @@ public class DisplayingSecretQuestionMessageState : CommonSessionState
         session.GameState.Action.Kind = SessionActionKind.Answer;
 
         var question = session.GetSelectedQuestion()!;
-        if (question.PriceNumberSet is { Step: > 0 } priceSet &&
-            priceSet.Minimum != priceSet.Maximum)
+        if (question.QuestionType == QuestionType.WithSecretWithoutQuestion)
+        {
+            session.State = new DisplayingNoQuestionMessageState(session);
+            session.AddEvent(new DisplayingSelectedQuestion { QuestionId = question.Id });
+        }
+        else if (question.PriceNumberSet is { Step: > 0 } priceSet &&
+                  priceSet.Minimum != priceSet.Maximum)
         {
             session.State = new ChoosingQuestionPriceState(session);
             session.AddEvent(new ChoosingQuestionPrice { QuestionId = question.Id });
@@ -74,7 +80,7 @@ public class DisplayingSecretQuestionMessageState : CommonSessionState
         else
         {
             session.State = new DisplayingSelectedQuestionState(session);
-            session.AddEvent(new DisplayingSelectedQuestion { QuestionId = session.GameState.CurrentQuestion!.Value });
+            session.AddEvent(new DisplayingSelectedQuestion { QuestionId = question.Id });
         }
     }
 }

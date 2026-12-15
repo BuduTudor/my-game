@@ -14,7 +14,6 @@ import { SessionQuestionComponent } from "@/src/app/sessions/session-question/se
 import { SessionRunningState } from "@/src/app/sessions/models/session-running-state";
 import { SessionActionKind } from "@/src/app/sessions/models/session-action-kind";
 import { ProfileService } from "@/src/app/authentication/profile.service";
-import { PackageAnswerType } from "@/src/app/packages/models/package-answer-type";
 import {
   SessionQuestionAnswerComponent
 } from "@/src/app/sessions/session-question/session-question-answer/session-question-answer.component";
@@ -27,6 +26,12 @@ import {
 import {
   SessionNoRiskQuestionMessageComponent
 } from "@/src/app/sessions/session-no-risk-question-message/session-no-risk-question-message.component";
+import {
+  SessionBettingComponent
+} from "@/src/app/sessions/session-betting/session-betting.component";
+import { SessionNoQuestionComponent } from "@/src/app/sessions/session-no-question/session-no-question.component";
+import { SessionPlayerAnswerComponent } from "@/src/app/sessions/session-player-answer/session-player-answer.component";
+import { SessionThemeRemovalComponent } from "@/src/app/sessions/session-theme-removal/session-theme-removal.component";
 
 @Component({
   selector: 'mg-session',
@@ -45,7 +50,11 @@ import {
     SessionQuestionAnswerComponent,
     SessionSecretQuestionMessageComponent,
     SessionQuestionPriceComponent,
-    SessionNoRiskQuestionMessageComponent
+    SessionNoRiskQuestionMessageComponent,
+    SessionBettingComponent,
+    SessionNoQuestionComponent,
+    SessionPlayerAnswerComponent,
+    SessionThemeRemovalComponent
   ]
 })
 export class SessionComponent implements OnInit, OnDestroy {
