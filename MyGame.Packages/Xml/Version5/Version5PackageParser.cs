@@ -21,13 +21,24 @@ internal class Version5PackageParser(
     public async Task<Package?> ParseAsync(Guid packageId, string contentFilePath)
     {
         var serializer = new XmlSerializer(typeof(XmlPackage));
-        using var xmlReader = new XmlTextReader(contentFilePath);
+        await using var stream = new FileStream(contentFilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        using var xmlReader = new XmlTextReader(stream);
         xmlReader.Namespaces = false;
+        xmlReader.DtdProcessing = DtdProcessing.Prohibit;
+        xmlReader.XmlResolver = null;
         
-        if (serializer.Deserialize(xmlReader) is not XmlPackage xmlPackage)
+        XmlPackage? xmlPackage;
+        try
+        {
+            xmlPackage = serializer.Deserialize(xmlReader) as XmlPackage;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or XmlException)
         {
             return null;
         }
+
+        if (xmlPackage == null)
+            return null;
 
         var package = new Package { Id = packageId };
         foreach (var round in xmlPackage.Rounds.Round)
@@ -247,7 +258,11 @@ internal class Version5PackageParser(
         }
 
         var assetPath = $"package/assets/{packageId}/{folder}/{item.Text?.Trim()}";
-        var filePath = Path.Combine(storageOptions.Value.Path, "Packages", packageId.ToString(), folder, item.Text?.Trim() ?? string.Empty);
+        var baseDir = Path.GetFullPath(Path.Combine(storageOptions.Value.Path, "Packages", packageId.ToString(), folder));
+        var fileName = item.Text?.Trim() ?? string.Empty;
+        var filePath = Path.GetFullPath(Path.Combine(baseDir, fileName));
+        if (!filePath.StartsWith(baseDir + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            throw new InvalidOperationException("Invalid media path.");
 
         var duration = mediaType switch
         {

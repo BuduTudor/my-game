@@ -39,7 +39,8 @@ import { ToastService } from "@/src/app/shared/toasts/toast.service";
   templateUrl: './session.component.html',
   styleUrls: ['./session.component.scss'],
   host: {
-    '(document:keydown.space)': 'onSpace($event)'
+    '(document:keydown.space)': 'onSubmitKeyboardPress($event)',
+    '(document:keydown.control)': 'onSubmitKeyboardPress($event)'
   },
   imports: [
     SessionSidebarComponent,
@@ -105,7 +106,6 @@ export class SessionComponent implements OnInit, OnDestroy {
       });
       hub.onreconnecting(() => this.connected.set(false));
       hub.onclose(() => {
-        this.toastService.error('Portal.ConnectionLost');
         this.router.navigate(['/sessions/details', sessionId]);
       });
       const sessionHub = new SessionHub(hub, sessionId, this.sessionStateService);
@@ -120,12 +120,11 @@ export class SessionComponent implements OnInit, OnDestroy {
       this.sessionStateService.initialize(joinResult.State, joinResult.Package, sessionHub);
     } catch (error) {
       this.toastService.error('Portal.CouldNotJoinSession');
-      console.error('Error joining session:', error);
       this.router.navigate(['/sessions/details', sessionId]);
     }
   }
 
-  protected onSpace(event: Event) {
+  protected onSubmitKeyboardPress(event: Event) {
     const keyboardEvent = event as KeyboardEvent;
     if (keyboardEvent.repeat ||
       this.isTypingTarget(event.target) ||

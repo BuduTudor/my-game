@@ -4,13 +4,14 @@
 
     <div>
       <label for="username" class="mb-1 block font-medium text-lg">
-        {{ "Portal.Username" | translate }}
+        {{ "Portal.Email" | translate }}
       </label>
       <input id="username"
              name="username"
              type="text"
              formControlName="username"
              [class]="inputClass(registerForm.get('username'))"
+             placeholder="sample@email.com"
              autocomplete/>
       <mg-form-error [control]="registerForm.get('username')" error="required" message="Portal.Required" />
       <mg-form-error [control]="registerForm.get('username')" error="email" message="Portal.InvalidEmail" />
@@ -27,6 +28,7 @@
              [class]="inputClass(registerForm.get('password'))"
              autocomplete/>
       <mg-form-error [control]="registerForm.get('password')" error="required" message="Portal.Required" />
+      <mg-form-error [control]="registerForm.get('password')" error="minlength" message="Portal.PasswordLengthError" />
     </div>
 
     <div>

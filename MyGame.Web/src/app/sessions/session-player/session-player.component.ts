@@ -39,6 +39,7 @@ export class SessionPlayerComponent {
     if (participant.Id === state.Showman.Id ||
       question === null ||
       participant.Free ||
+      participant.IsDisconnected ||
       (question.QuestionType !== PackageQuestionType.ForAll && question.QuestionType !== PackageQuestionType.WithStakeForAll)) return false;
 
     const player = participant as SessionPlayer;

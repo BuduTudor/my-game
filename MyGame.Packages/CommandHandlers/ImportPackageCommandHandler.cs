@@ -59,7 +59,7 @@ public class ImportPackageCommandHandler(
         return package.Id;
     }
 
-    private async Task<PackageEntity?> GetPackageByChecksum(MyGameContext context, string checksum) => await context
+    private static async Task<PackageEntity?> GetPackageByChecksum(MyGameContext context, string checksum) => await context
         .Packages
         .AsNoTracking()
         .Where(x => x.Checksum == checksum)

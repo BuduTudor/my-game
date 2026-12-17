@@ -21,7 +21,7 @@ export const ui = {
 export function inputClass(control: AbstractControl | null): string {
   const invalid = !!control && control.invalid && control.touched;
   return invalid
-    ? `${ui.input} border-red-400 focus:border-red-500 focus:ring-red-500/25`
+    ? `${ui.input} border-2 border-red-400 focus:border-red-500 focus:ring-red-500/25`
     : ui.input;
 }
 

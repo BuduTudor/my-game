@@ -37,7 +37,7 @@ COPY MyGame.Packages.Contracts/ MyGame.Packages.Contracts/
 COPY MyGame.Packages.Tests/ MyGame.Packages.Tests/
 COPY MyGame.Security.Contracts/ MyGame.Security.Contracts/
 COPY MyGame.Sessions.Contracts/ MyGame.Sessions.Contracts/
-COPY --from=frontend-build /app/client/dist/mygame /src/MyGame.Api/wwwroot/
+COPY --from=frontend-build /app/client/dist/mygame/browser/ /src/MyGame.Api/wwwroot/
 
 RUN dotnet publish MyGame.Api/MyGame.Api.csproj -c Release -o /app/publish --no-restore
 

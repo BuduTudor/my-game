@@ -18,4 +18,7 @@ export class SessionSecretQuestionMessageComponent {
     const state = this.sessionStateService.state();
     return state.PlayAreaState == SessionPlayAreaState.DisplayingSecretQuestionMessage;
   });
+  price = computed(() => {
+    return this.sessionStateService.state().QuestionPrice;
+  })
 }

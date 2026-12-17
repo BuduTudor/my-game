@@ -1,4 +1,4 @@
-import { Component, inject, computed } from '@angular/core';
+import { Component, inject, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { ProfileService } from '@/src/app/authentication/profile.service';
@@ -11,6 +11,7 @@ import {
 } from "@/src/app/sessions/session-question/session-question-showman-answer/session-question-showman-answer.component";
 import { btnClass } from "@/src/app/shared/forms/ui";
 import { ModalService } from "@/src/app/shared/modals/modal.service";
+import { SessionActionKind } from "@/src/app/sessions/models/session-action-kind";
 
 @Component({
   selector: 'mg-session-sidebar',
@@ -46,7 +47,17 @@ export class SessionSidebarComponent {
     const state = this.state();
     return state.RunningState == SessionRunningState.Paused;
   });
+  canShowPlayerControls = computed(() => {
+    const state = this.state();
+    const me = this.profileService.userId();
+    const player = state.Players.find(p => p.Id == me);
+    return me != state.Showman.Id &&
+      state.Action.Kind === SessionActionKind.WaitIntent &&
+      player != null &&
+      !player.Tried;
+  });
   started = computed(() => this.sessionStateService.state().RunningState != SessionRunningState.NotStarted);
+  private submittingIntentToAnswer = signal(false);
 
   get state() {
     return this.sessionStateService.state;
@@ -64,6 +75,15 @@ export class SessionSidebarComponent {
 
   unpause() {
     this.sessionStateService.sessionHub()?.unpause();
+  }
+
+  submitIntentToAnswer() {
+    if (!this.canShowPlayerControls() || this.submittingIntentToAnswer()) return;
+
+    this.submittingIntentToAnswer.set(true);
+    this.sessionStateService.sessionHub()?.sendIntentionToAnswer()
+      .then(() => this.submittingIntentToAnswer.set(false))
+      .catch(() => this.submittingIntentToAnswer.set(false));
   }
 
   async restart() {

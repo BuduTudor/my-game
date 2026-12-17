@@ -76,8 +76,8 @@
     "InvalidEmail": "Неверный адрес электронной почты",
     "FailedToLoadPackages": "Не удалось загрузить пакеты",
     "FailedToChangePlayerScore": "Не удалось изменить очки игрока",
-    "ConnectionLost": "Соединение потеряно",
-    "CouldNotJoinSession": "Не удалось присоединиться к игровой сессии"
+    "CouldNotJoinSession": "Не удалось присоединиться к игровой сессии",
+    "Email": "Электронная почта"
   },
   "Game": {
     "RightAnswer": "Правильный ответ",
@@ -124,7 +124,10 @@
     "AudioNotFound": "Аудио клип не найден",
     "VideoNotFound": "Видео не найдено",
     "HtmlNotFound": "Html не найден",
-    "NoQuestion": "Вопроса нет"
+    "NoQuestion": "Вопроса нет",
+    "Price": "Цена",
+    "Theme": "Тема",
+    "Comments": "Комментарии"
   },
   "common": { "yes": "Да", "no": "Нет" },
   "modals": { "confirmation": { "title": "Вы уверены, что хотите выполнить эту операцию?" } }

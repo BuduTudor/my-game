@@ -1,10 +1,12 @@
 @if (canDisplayAnswer()) {
-  <div class="session-showman-answer-container">
-    <div class="session-showman-answer-title">
+  <div class="session-showman-answer-container border-t-2 pt-3">
+    <div class="session-showman-answer-title text-2xl">
       {{ "Game.RightAnswer" | translate }}:
     </div>
-    <div class="session-showman-right-answer">
-      {{question()?.RightAnswer}}
+    <div class="session-showman-right-answer text-xl">
+      @for (item of answerItems(); track $index) {
+        <span>{{item}}</span>
+      }
     </div>
 
     @if (canDisplayDecisionControls()) {

@@ -106,7 +106,7 @@ export class MyGamePackageUploadComponent implements OnInit, OnDestroy {
     this.hubConnection.on('ProgressUpdate', (event: PackageUploadProgress) => {
       if (event.PackageId != this.uploadedPackageId()) return;
 
-      this.uploadMessages.set([event, ...this.uploadMessages().splice(0, 19)]);
+      this.uploadMessages.update(values => [event, ...values.splice(0, 19)]);
 
       if (event.Message == "Portal.Finished") {
         timer(5000).subscribe(() => {

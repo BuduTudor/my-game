@@ -39,6 +39,10 @@ public partial class ImportPackageJob(
             await myGameContext.SaveChangesAsync(cancellationToken);
 
             var contentFilePath = UnzipPackageContents(package);
+            if (File.Exists(package.UploadedPath))
+            {
+                File.Delete(package.UploadedPath);
+            }
             var packageParser = packageParserFactory.Create(contentFilePath);
             if (packageParser == null)
             {
@@ -112,8 +116,10 @@ public partial class ImportPackageJob(
                 var fileName = matches.Groups[2].Value;
                 var newFileName = $"{Guid.NewGuid()}{Path.GetExtension(fileName)}";
 
-                content.Replace($"{Uri.UnescapeDataString(fileName)}", newFileName);
                 zip.FileName = $"{prefix}/{newFileName}";
+                var previousFileName = Uri.UnescapeDataString(fileName);
+                content.Replace($">{previousFileName}<", $">{newFileName}<");
+                content.Replace($"{prefix}/{previousFileName}", zip.FileName);
                 zip.Extract(extractPath);
             }
             catch (Exception ex)

@@ -1,6 +1,7 @@
 using FluentValidation.AspNetCore;
 using MessagePack;
 using MessagePack.Resolvers;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using MyGame.Database;
@@ -104,10 +105,18 @@ if (!Directory.Exists(packagesPath))
 {
     Directory.CreateDirectory(packagesPath);
 }
+var contentTypeProvider = new FileExtensionContentTypeProvider
+{
+    Mappings =
+    {
+        [".opus"] = "audio/ogg"
+    }
+};
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(packagesPath),
     RequestPath = new PathString("/package/assets"),
+    ContentTypeProvider = contentTypeProvider,
     OnPrepareResponse = ctx =>
     {
         ctx.Context.Response.Headers.Append(

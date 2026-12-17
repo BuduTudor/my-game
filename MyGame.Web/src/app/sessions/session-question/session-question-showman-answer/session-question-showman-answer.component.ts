@@ -7,6 +7,7 @@ import { PackageAnswerType } from "@/src/app/packages/models/package-answer-type
 import { SessionActionKind } from "@/src/app/sessions/models/session-action-kind";
 import { SessionPlayAreaState } from "@/src/app/sessions/models/session-play-area-state";
 import { btnClass } from "@/src/app/shared/forms/ui";
+import { MediaType } from "@/src/app/packages/models/media-type";
 
 @Component({
   imports: [
@@ -37,6 +38,20 @@ export class SessionQuestionShowmanAnswerComponent {
     return this.canDisplayDecisionControls() &&
       this.sessionStateService.state().RunningState == SessionRunningState.Running;
   });
+  answerItems = computed(() => {
+    const question = this.question();
+    if (question == null) return [];
+
+    const items = [];
+    if (question.RightAnswer != null) {
+      items.push(question.RightAnswer);
+    }
+    if (question.AnswerItems.length > 0 && question.AnswerItems[0].MediaType === MediaType.Text){
+      items.push(question.AnswerItems[0].Value);
+    }
+
+    return items;
+  })
 
   get question() {
     return this.sessionStateService.question;
