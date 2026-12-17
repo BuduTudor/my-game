@@ -1,26 +1,54 @@
 #See https://aka.ms/containerfastmode to understand how Visual Studio uses this Dockerfile to build your images for faster debugging.
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-WORKDIR /app
-EXPOSE 80
-EXPOSE 443
+FROM node:26.15.0-alpine AS frontend-build
+WORKDIR /app/client
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+COPY MyGame.Web/package*.json ./
+
+RUN npm ci
+COPY MyGame.Web/ ./
+
+RUN npm run build
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS backend-build
 
 WORKDIR /src
-COPY . .
-RUN dotnet restore "MyGame.Api/MyGame.Api.csproj"
-WORKDIR "/src/MyGame.Api"
-RUN dotnet build "MyGame.Api.csproj" -c Release -o /app/build
+COPY Directory.Packages.props .
+COPY MyGame.Api/MyGame.Api.csproj MyGame.Api/
+COPY MyGame.Database/MyGame.Database.csproj MyGame.Database/
+COPY MyGame.Infrastructure/MyGame.Infrastructure.csproj MyGame.Infrastructure/
+COPY MyGame.Packages/MyGame.Packages.csproj MyGame.Packages/
+COPY MyGame.Security/MyGame.Security.csproj MyGame.Security/
+COPY MyGame.Sessions/MyGame.Sessions.csproj MyGame.Sessions/
+COPY MyGame.Packages.Contracts/MyGame.Packages.Contracts.csproj MyGame.Packages.Contracts/
+COPY MyGame.Packages.Tests/MyGame.Packages.Tests.csproj MyGame.Packages.Tests/
+COPY MyGame.Security.Contracts/MyGame.Security.Contracts.csproj MyGame.Security.Contracts/
+COPY MyGame.Sessions.Contracts/MyGame.Sessions.Contracts.csproj MyGame.Sessions.Contracts/
 
-FROM build AS publish
-RUN dotnet publish "MyGame.Api.csproj" -c Release -o /app/publish
+RUN dotnet restore MyGame.Api/MyGame.Api.csproj
 
-FROM base AS final
+COPY MyGame.Api/ MyGame.Api/
+COPY MyGame.Database/ MyGame.Database/
+COPY MyGame.Infrastructure/ MyGame.Infrastructure/
+COPY MyGame.Packages/ MyGame.Packages/
+COPY MyGame.Security/ MyGame.Security/
+COPY MyGame.Sessions/ MyGame.Sessions/
+COPY MyGame.Packages.Contracts/ MyGame.Packages.Contracts/
+COPY MyGame.Packages.Tests/ MyGame.Packages.Tests/
+COPY MyGame.Security.Contracts/ MyGame.Security.Contracts/
+COPY MyGame.Sessions.Contracts/ MyGame.Sessions.Contracts/
+COPY --from=frontend-build /app/client/dist/mygame /src/MyGame.Api/wwwroot/
+
+RUN dotnet publish MyGame.Api/MyGame.Api.csproj -c Release -o /app/publish --no-restore
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 
 COPY ./ffprobe /usr/bin
 
 WORKDIR /app
-COPY --from=publish /app/publish .
+COPY --from=backend-build /app/publish .
+
+EXPOSE 80
+EXPOSE 8080
 
 ENTRYPOINT ["dotnet", "MyGame.Api.dll"]
