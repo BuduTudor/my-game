@@ -1,0 +1,44 @@
+@let gameSession = session();
+@if (gameSession == null) {
+  <div class="bg-white rounded-lg shadow-md p-4 animate-pulse">
+    <div class="w-full h-64 bg-gray-300 rounded"></div>
+  </div>
+} @else {
+  <div class="flex w-full justify-center">
+    <div class="flex flex-col w-xl gap-6">
+      <div class="text-5xl font-bold text-center border-b-2">
+        {{ gameSession.name }}
+      </div>
+      <div class="text-3xl font-medium text-center">
+        {{ "Portal.PackageName" | translate }}: {{ gameSession.packageName }}
+      </div>
+      <div class="text-3xl font-medium text-center">
+        {{ "Portal.Round" | translate }}: {{gameSession.currentRound}} / {{gameSession.totalRounds}}
+      </div>
+      <h3 class="text-3xl font-medium text-center">
+        {{ "Portal.Players" | translate }}: {{gameSession.players.length}} / {{gameSession.maximumNumberOfPlayers}}
+      </h3>
+      <div class="flex border-y items-center gap-8">
+        <img [src]="gameSession.showman.avatar || 'https://static.wikia.nocookie.net/siivagunner/images/4/40/Gachimuchi.jpg'" alt="Avatar"
+             class="max-w-24 max-h-24"/>
+        <span class="text-2xl font-medium py-6">{{gameSession.showman.name}} ({{ "Portal.Showman" | translate }})</span>
+      </div>
+      @for (player of gameSession.players; track player.id) {
+        <div class="flex border-y items-center gap-8">
+          <img [src]="player.avatar || 'https://static.wikia.nocookie.net/siivagunner/images/4/40/Gachimuchi.jpg'" alt="Avatar"
+               class="max-w-24 max-h-24"/>
+          <span class="text-2xl font-medium py-6">{{player.name}}</span>
+        </div>
+      }
+      @if (canJoin()) {
+        <div class="flex justify-end">
+          <a [class]="btnClass('primary')" [routerLink]="['/sessions', gameSession.id]">
+            {{ "Portal.Join" | translate }}
+          </a>
+        </div>
+      }
+    </div>
+  </div>
+
+}
+

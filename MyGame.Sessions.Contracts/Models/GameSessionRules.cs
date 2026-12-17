@@ -8,5 +8,4 @@ public class GameSessionRules
     public int TimeToMakeABet { get; set; } = 30;
     public int TimeToSelectFinalTheme { get; set; } = 30;
     public int TimeToThinkOnFinalQuestion { get; set; } = 30;
-    public bool NoPenaltyForWrongAnswer { get; set; } = false;
 }

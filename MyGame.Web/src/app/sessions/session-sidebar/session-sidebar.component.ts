@@ -6,12 +6,11 @@ import { SessionStateService } from "../session-state.service";
 import { SessionPlayerComponent } from "@/src/app/sessions/session-player/session-player.component";
 import { TranslatePipe } from "@ngx-translate/core";
 import { SessionRunningState } from "@/src/app/sessions/models/session-running-state";
-import { BsModalService } from "ngx-bootstrap/modal";
-import { ConfirmationModalComponent } from "@/src/app/shared/modals/confirmation-modal/confirmation-modal.component";
 import {
   SessionQuestionShowmanAnswerComponent
 } from "@/src/app/sessions/session-question/session-question-showman-answer/session-question-showman-answer.component";
-import { TooltipDirective } from "ngx-bootstrap/tooltip";
+import { btnClass } from "@/src/app/shared/forms/ui";
+import { ModalService } from "@/src/app/shared/modals/modal.service";
 
 @Component({
   selector: 'mg-session-sidebar',
@@ -21,14 +20,13 @@ import { TooltipDirective } from "ngx-bootstrap/tooltip";
     RouterLink,
     SessionPlayerComponent,
     TranslatePipe,
-    SessionQuestionShowmanAnswerComponent,
-    TooltipDirective
+    SessionQuestionShowmanAnswerComponent
   ]
 })
 export class SessionSidebarComponent {
   private sessionStateService = inject(SessionStateService);
   private profileService = inject(ProfileService);
-  private modalService = inject(BsModalService);
+  private modalService = inject(ModalService);
 
   canDisplayRoundNumber = computed(() => this.state().RunningState != SessionRunningState.NotStarted);
   totalNumberOfRounds = computed(() => this.sessionStateService.package().Rounds.length);
@@ -68,34 +66,20 @@ export class SessionSidebarComponent {
     this.sessionStateService.sessionHub()?.unpause();
   }
 
-  restart() {
+  async restart() {
     if (!this.canExecuteShowmanControls()) return;
 
-    const modal = this.modalService.show(ConfirmationModalComponent, {
-      class: 'modal-dialog-centered',
-        backdrop: true,
-        ignoreBackdropClick: true
-    });
-    modal.onHide?.subscribe((value: boolean) => {
-      if (typeof(value) === 'boolean' && value) {
-        this.sessionStateService.sessionHub()?.restart();
-      }
-    });
+    if (await this.modalService.confirm({ danger: true })) {
+      this.sessionStateService.sessionHub()?.restart();
+    }
   }
 
-  nextRound() {
+  async nextRound() {
     if (!this.canExecuteShowmanControls()) return;
 
-    const modal = this.modalService.show(ConfirmationModalComponent, {
-      class: 'modal-dialog-centered',
-        backdrop: true,
-        ignoreBackdropClick: true
-    });
-    modal.onHide?.subscribe((value: boolean) => {
-      if (typeof(value) === 'boolean' && value) {
-        this.sessionStateService.sessionHub()?.selectNextRound();
-      }
-    });
+    if (await this.modalService.confirm()) {
+      this.sessionStateService.sessionHub()?.selectNextRound();
+    }
   }
 
   skipQuestion() {
@@ -103,4 +87,6 @@ export class SessionSidebarComponent {
 
     this.sessionStateService.sessionHub()?.skipQuestion();
   }
+
+  protected readonly btnClass = btnClass;
 }

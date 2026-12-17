@@ -1,44 +1,44 @@
-<div class="vh-100">
-  <div class="container h-100">
-    <div class="row h-100 align-items-center">
-      <form class="col" [formGroup]="loginForm" (ngSubmit)="handleSubmit()">
-        @if (loginError()) {
-          <div class="mb-3">
-            <div class="alert alert-danger">
-              {{loginError() | translate}}
-            </div>
-          </div>
-        }
+<div class="flex h-screen items-center justify-center p-4">
+  <form class="w-full max-w-sm space-y-4" [formGroup]="loginForm" (ngSubmit)="handleSubmit()">
+    <h1 class="text-7xl text-center">MyGame</h1>
 
-        <div class="mb-3">
-          <label for="username"><b>{{ "Portal.Username" | translate }}</b></label>
-          <input
-            id="username"
-            name="username"
-            type="text"
-            class="form-control"
-            [class.is-invalid]="loginForm.get('username')?.invalid && loginForm.get('username')?.touched"
-            formControlName="username" />
-        </div>
-        <div class="mb-3">
-          <label for="password"><b>{{ "Portal.Password" | translate }}</b></label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            class="form-control"
-            [class.is-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
-            formControlName="password" />
-        </div>
-        <div class="mb-3">
-          <button type="submit" class="btn btn-primary" [disabled]="!canLogIn">
-            {{ "Portal.Login" | translate }}
-          </button>
-        </div>
-        <div class="mb-3">
-          <div>{{ "Portal.NoAccount" | translate }} <a [routerLink]="['/register']" class="link-primary">{{ "Portal.Register" | translate }}</a></div>
-        </div>
-      </form>
+    @if (loginError()) {
+      <div class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-red-700">
+        {{ loginError() | translate }}
+      </div>
+    }
+
+    <div>
+      <label for="username" class="mb-1 block font-medium text-lg">
+        {{ "Portal.Username" | translate }}
+      </label>
+      <input id="username"
+             name="username"
+             type="text" formControlName="username"
+             [class]="inputClass(loginForm.get('username'))" />
+      <mg-form-error [control]="loginForm.get('username')" error="required" message="Portal.Required" />
     </div>
-  </div>
+
+    <div>
+      <label for="password" class="mb-1 block font-medium text-lg">
+        {{ "Portal.Password" | translate }}
+      </label>
+      <input id="password" type="password" formControlName="password"
+             [class]="inputClass(loginForm.get('password'))" />
+      <mg-form-error [control]="loginForm.get('password')" error="required" message="Portal.Required" />
+    </div>
+
+    <button type="submit" [disabled]="!canLogIn"
+            class="w-full"
+            [class]="btnClass('primary')">
+      {{ "Portal.Login" | translate }}
+    </button>
+
+    <div>
+      {{ "Portal.NoAccount" | translate }}
+      <a [routerLink]="['/register']" class="text-accent-400 underline hover:no-underline">
+        <span class="text-white">{{ "Portal.Register" | translate }}</span>
+      </a>
+    </div>
+  </form>
 </div>

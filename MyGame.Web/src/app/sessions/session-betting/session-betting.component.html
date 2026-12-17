@@ -16,33 +16,33 @@
       @if (betWindowVisible()) {
         @if (!leaderFullSend()) {
           <div class="bet-controls">
-            <button type="button" class="btn btn-primary bet-step" (click)="setBet(betMin())" [disabled]="!canControl()">
+            <button type="button" [class]="btnClass('primary')" class="bet-step" (click)="setBet(betMin())" [disabled]="!canControl()">
               <span>{{ "Game.MinimumBet" | translate }}: {{ betMin() }}</span>
             </button>
-            <button type="button" class="btn btn-primary bet-step" (click)="changeBet(-1)" [disabled]="!canControl()">
+            <button type="button" [class]="btnClass('primary')" class="bet-step" (click)="changeBet(-1)" [disabled]="!canControl()">
               <span>&#8722;</span>
             </button>
             <input type="number" class="bet-input" [step]="betStep" [min]="betMin()" [max]="betCeiling()"
                    [value]="betAmount()" (input)="onBetInput($event)" (change)="onBetInput($event)" [disabled]="!canControl()">
-            <button type="button" class="btn btn-primary bet-step" (click)="changeBet(1)" [disabled]="!canControl()">
+            <button type="button" [class]="btnClass('primary')" class="bet-step" (click)="changeBet(1)" [disabled]="!canControl()">
               <span>+</span>
             </button>
-            <button type="button" class="btn btn-primary bet-step" (click)="setBet(betCeiling())" [disabled]="!canControl()">
+            <button type="button" [class]="btnClass('primary')" class="bet-step" (click)="setBet(betCeiling())" [disabled]="!canControl()">
               <span>{{ "Game.MaximumBet" | translate }}: {{ betCeiling() }}</span>
             </button>
           </div>
         }
         <div class="bet-actions">
           @if (!isForAll()) {
-            <button type="button" class="btn btn-primary" (click)="pass()" [disabled]="!canPass() && !canControl()">
+            <button type="button" [class]="btnClass('primary')" (click)="pass()" [disabled]="!canPass() && !canControl()">
               {{ "Game.Pass" | translate }}
             </button>
-            <button type="button" class="btn btn-primary" (click)="fullSend()" [disabled]="!canFullSend() && !canControl()">
+            <button type="button" [class]="btnClass('primary')" (click)="fullSend()" [disabled]="!canFullSend() && !canControl()">
               {{ "Game.FullSend" | translate }}: {{ maxBet() }}
             </button>
           }
           @if (!leaderFullSend()) {
-            <button type="button" class="btn btn-primary" (click)="submit()" [disabled]="!canMakeBet() && !canControl()">
+            <button type="button" [class]="btnClass('primary')" (click)="submit()" [disabled]="!canMakeBet() && !canControl()">
               {{ "Game.MakeBet" | translate }}
             </button>
           }

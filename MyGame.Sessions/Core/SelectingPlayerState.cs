@@ -21,13 +21,13 @@ public class SelectingPlayerState : CommonSessionState
 
     protected override void HandleStateSpecificCommand(Session session, object command, IUserContext userContext)
     {
-        if (command is SelectPlayerCommand selectPlayerCommand)
-        {
-            if (session.GameState.Action.Kind != SessionActionKind.SelectPlayer ||
-                session.GameState.Action.Actor != userContext.Id) return;
+        if (command is not SelectPlayerCommand selectPlayerCommand) return;
 
-            SelectPlayer(session, selectPlayerCommand.PlayerId, userContext.Id);
-        }
+        var state = session.GameState;
+        if (state.Action.Kind != SessionActionKind.SelectPlayer ||
+            state.Action.Actor != userContext.Id) return;
+
+        SelectPlayer(session, selectPlayerCommand.PlayerId, userContext.Id);
     }
 
     public override void HandleTick(Session session)
@@ -44,9 +44,10 @@ public class SelectingPlayerState : CommonSessionState
 
     private static void SelectPlayer(Session session, Guid playerId, Guid? selectedBy = null)
     {
-        if (!session.GameState.Players.Any(x => x.Id == playerId)) return;
+        var state = session.GameState;
+        if (state.Players.All(x => x.Id != playerId)) return;
 
-        session.GameState.Action = new SessionAction
+        state.Action = new SessionAction
         {
             Kind = SessionActionKind.SelectQuestion,
             Actor = playerId

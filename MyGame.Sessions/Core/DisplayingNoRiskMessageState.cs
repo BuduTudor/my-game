@@ -13,17 +13,19 @@ public class DisplayingNoRiskMessageState : CommonSessionState
 
     public DisplayingNoRiskMessageState(Session session)
     {
-        session.GameState.PlayAreaState = SessionPlayAreaState.DisplayingNoRiskMessage;
-        session.GameState.Timer = SessionTimer.Create(TimeSpan.FromSeconds(4));
+        var state = session.GameState;
+        state.PlayAreaState = SessionPlayAreaState.DisplayingNoRiskMessage;
+        state.Timer = SessionTimer.Create(TimeSpan.FromSeconds(4));
     }
     
     public override void HandleTick(Session session)
     {
-        if (!session.GameState.Timer.IsExpired()) return;
+        var state = session.GameState;
+        if (!state.Timer.IsExpired()) return;
 
-        session.GameState.Action.Kind = SessionActionKind.Answer;
-        session.GameState.Action.Target = session.GameState.Action.Actor;
+        state.Action.Kind = SessionActionKind.Answer;
+        state.Action.Target = state.Action.Actor;
         session.State = new DisplayingSelectedQuestionState(session);
-        session.AddEvent(new DisplayingSelectedQuestion { QuestionId = session.GameState.CurrentQuestion ?? Guid.Empty });
+        session.AddEvent(new DisplayingSelectedQuestion { QuestionId = state.CurrentQuestion ?? Guid.Empty });
     }
 }

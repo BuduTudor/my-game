@@ -84,6 +84,7 @@ internal class GameLogicBackgroundService(
                         serializedState,
                         session.State.GetType().GetStateName(),
                         session.GameState.CurrentRound,
+                        session.GameState.MaximumNumberOfPlayers,
                         session.GameState.LastEventOccurredAt,
                         session.GameState.RunningState == SessionRunningState.Finished), cancellationToken);
                     await sessionMessageChannel.Add(new SessionHubMessage(session.Id, "GameState", clonedState), cancellationToken);

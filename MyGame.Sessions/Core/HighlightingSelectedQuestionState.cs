@@ -19,7 +19,8 @@ public class HighlightingSelectedQuestionState : CommonSessionState
 
     public override void HandleTick(Session session)
     {
-        if (!session.GameState.Timer.IsExpired()) return;
+        var state = session.GameState;
+        if (!state.Timer.IsExpired()) return;
 
         var question = session.GetSelectedQuestion();
         if (question == null)
@@ -29,7 +30,7 @@ public class HighlightingSelectedQuestionState : CommonSessionState
             return;
         }
         
-        var picker = session.GameState.Action.Actor;
+        var picker = state.Action.Actor;
         switch (question.QuestionType)
         {
             case QuestionType.WithSecret or QuestionType.WithSecretAndCostAnnouncedBeforeGiving
@@ -42,43 +43,43 @@ public class HighlightingSelectedQuestionState : CommonSessionState
                 session.AddEvent(new NoRiskQuestionSelected { QuestionId = question.Id });
                 break;
             case QuestionType.WithStake:
-                session.GameState.Action = new SessionAction
+                state.Action = new SessionAction
                 {
                     Actor = picker,
                     Kind = SessionActionKind.Bet,
-                    Target = null
+                    Target = picker
                 };
                 session.State = new BettingQuestionState(session);
-                session.AddEvent(new BettingStarted { QuestionId = session.GameState.CurrentQuestion ?? Guid.Empty });
+                session.AddEvent(new BettingStarted { QuestionId = question.Id });
                 break;
             case QuestionType.WithStakeForAll:
-                session.GameState.Action = new SessionAction
+                state.Action = new SessionAction
                 {
                     Actor = null,
                     Kind = SessionActionKind.Bet,
                     Target = picker
                 };
                 session.State = new BettingForAllState(session);
-                session.AddEvent(new BettingStarted { QuestionId = session.GameState.CurrentQuestion ?? Guid.Empty });
+                session.AddEvent(new BettingStarted { QuestionId = question.Id });
                 break;
             case QuestionType.ForAll:
-                session.GameState.Action = new SessionAction
+                state.Action = new SessionAction
                 {
                     Actor = null,
                     Kind = question.GetActionKind(),
                     Target = picker
                 };
                 session.State = new DisplayingSelectedQuestionState(session);
-                session.AddEvent(new DisplayingSelectedQuestion { QuestionId = session.GameState.CurrentQuestion ?? Guid.Empty });
+                session.AddEvent(new DisplayingSelectedQuestion { QuestionId = question.Id });
                 break;
             default:
-                session.GameState.Action = new SessionAction
+                state.Action = new SessionAction
                 {
                     Target = picker,
                     Kind = SessionActionKind.WaitIntent
                 };
                 session.State = new DisplayingSelectedQuestionState(session);
-                session.AddEvent(new DisplayingSelectedQuestion { QuestionId = session.GameState.CurrentQuestion ?? Guid.Empty });
+                session.AddEvent(new DisplayingSelectedQuestion { QuestionId = question.Id });
                 break;
         }
     }

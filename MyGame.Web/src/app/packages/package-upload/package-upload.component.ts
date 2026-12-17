@@ -3,18 +3,19 @@ import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { NonNullableFormBuilder, FormGroup, Validators, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HubConnection } from '@microsoft/signalr';
-import { ProgressbarComponent } from 'ngx-bootstrap/progressbar';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SignalrService } from '@/src/app/shared/signalr/signalr.service';
 import { timer } from "rxjs";
 import { PackageUploadProgress } from "@/src/app/packages/models/package-upload-progress";
 import { PackagesService } from "@/src/app/packages/packages.service";
+import { FormErrorComponent } from "@/src/app/shared/forms/form-error.component";
+import { btnClass, inputClass } from "@/src/app/shared/forms/ui";
 
 @Component({
   selector: 'mg-package-upload',
   templateUrl: './package-upload.component.html',
   styleUrls: ['./package-upload.component.scss'],
-  imports: [ReactiveFormsModule, ProgressbarComponent, TranslatePipe]
+  imports: [ReactiveFormsModule, TranslatePipe, FormErrorComponent]
 })
 export class MyGamePackageUploadComponent implements OnInit, OnDestroy {
   private packagesService = inject(PackagesService);
@@ -109,9 +110,12 @@ export class MyGamePackageUploadComponent implements OnInit, OnDestroy {
 
       if (event.Message == "Portal.Finished") {
         timer(5000).subscribe(() => {
-          this.router.navigate(['/packages/', event.PackageId]);
+          this.router.navigate(['/sessions/create']);
         });
       }
     });
   }
+
+  protected readonly inputClass = inputClass;
+  protected readonly btnClass = btnClass;
 }

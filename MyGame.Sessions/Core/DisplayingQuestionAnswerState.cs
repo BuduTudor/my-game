@@ -13,18 +13,19 @@ public class DisplayingQuestionAnswerState : CommonSessionState
 
     public DisplayingQuestionAnswerState(Session session)
     {
+        var state = session.GameState;
         var duration = Math.Max(session.GetSelectedQuestion()?.GetAnswerDuration() ?? 5, 5);
-        session.GameState.Timer = SessionTimer.Create(TimeSpan.FromSeconds(duration));
-        session.GameState.PlayAreaState = SessionPlayAreaState.DisplayingAnswer;
-        session.AddEvent(new DisplayingQuestionAnswer { QuestionId = session.GameState.CurrentQuestion });
+        state.Timer = SessionTimer.Create(TimeSpan.FromSeconds(duration));
+        state.PlayAreaState = SessionPlayAreaState.DisplayingAnswer;
+        session.AddEvent(new DisplayingQuestionAnswer { QuestionId = state.CurrentQuestion });
     }
     
     public override void HandleTick(Session session)
     {
-        if (!session.GameState.Timer.IsExpired())
+        var state = session.GameState;
+        if (!state.Timer.IsExpired())
             return;
         
-        var state = session.GameState;
         foreach (var player in state.Players)
         {
             player.ClearQuestionStatus();
@@ -36,7 +37,7 @@ public class DisplayingQuestionAnswerState : CommonSessionState
             state.Action = new SessionAction
             {
                 Kind = SessionActionKind.SelectQuestion,
-                Actor = state.Action.Target ?? state.Players.FirstOrDefault(x => x.IsDisconnected == false)?.Id
+                Actor = state.Action.Target ?? state.Players.FirstOrDefault(x => !x.IsDisconnected)?.Id
             };
             session.State = new SelectingQuestionState(session);
             session.AddEvent(new SelectingQuestion());

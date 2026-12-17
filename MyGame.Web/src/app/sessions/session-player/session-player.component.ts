@@ -7,10 +7,11 @@ import { SessionStateService } from "@/src/app/sessions/session-state.service";
 import { SessionRunningState } from "@/src/app/sessions/models/session-running-state";
 import { SessionActionKind } from "@/src/app/sessions/models/session-action-kind";
 import { PackageQuestionType } from "@/src/app/packages/models/package-question-type";
-import { BsModalService } from "ngx-bootstrap/modal";
 import {
   SessionPlayerChangeScoreComponent
 } from "@/src/app/sessions/session-player-change-score/session-player-change-score.component";
+import { btnClass } from "@/src/app/shared/forms/ui";
+import { ModalService } from "@/src/app/shared/modals/modal.service";
 
 @Component({
   selector: 'mg-session-player',
@@ -21,7 +22,7 @@ import {
 export class SessionPlayerComponent {
   private profileService = inject(ProfileService);
   private sessionStateService = inject(SessionStateService);
-  private modalService = inject(BsModalService);
+  private modalService = inject(ModalService);
 
   player = input.required<SessionParticipant>();
   showman = input<boolean>(false);
@@ -37,6 +38,7 @@ export class SessionPlayerComponent {
 
     if (participant.Id === state.Showman.Id ||
       question === null ||
+      participant.Free ||
       (question.QuestionType !== PackageQuestionType.ForAll && question.QuestionType !== PackageQuestionType.WithStakeForAll)) return false;
 
     const player = participant as SessionPlayer;
@@ -49,23 +51,26 @@ export class SessionPlayerComponent {
 
     return !player.Tried;
   });
-  isSelectable = computed(() => {
-    const state = this.state();
-    return state.Action.Kind == SessionActionKind.SelectPlayer &&
-      state.Action.Actor == this.userId() &&
-      this.player().Id != state.Showman.Id &&
-      !this.player().IsDisconnected;
-  });
   canBeSelectedByActor = computed(() => {
     const state = this.state();
-    return state.Action.Kind == SessionActionKind.SelectPlayer &&
-      this.player().Id != state.Showman.Id &&
-      this.player().Id != state.Action.Actor &&
-      !this.player().IsDisconnected;
+    const player = this.player();
+    if (player.Id === state.Showman.Id || player.IsDisconnected || player.Free) return false;
+
+    if (state.Action.Kind === SessionActionKind.SelectPlayer)
+      return player.Id !== state.Action.Actor;
+
+    if (state.Action.Kind === SessionActionKind.Decide)
+      return player.Id === state.Action.Target;
+
+    if (state.Action.Actor == state.Showman.Id)
+      return player.Id === state.Action.Target;
+
+    return false;
   });
   canBeSelectedByMe = computed(() => {
     const state = this.state();
-    return this.canBeSelectedByActor() && state.Action.Actor == this.userId();
+    return this.canBeSelectedByActor() && state.Action.Actor == this.userId() &&
+      state.Action.Kind === SessionActionKind.SelectPlayer;
   });
   hasIntention = computed(() => {
     const player = this.player() as SessionPlayer;
@@ -110,7 +115,7 @@ export class SessionPlayerComponent {
     const player = this.player() as SessionPlayer;
     const state = this.state();
     const isFinalRound = state.CurrentRound === this.sessionStateService.package().Rounds.length;
-    return player.BetAmount != null ? (isFinalRound ? '#####' : player.BetAmount.toString()) : '';
+    return player.BetAmount != null ? (isFinalRound ? '#####' : (player.FullSend ? 'Full Send' : player.BetAmount.toString())) : '';
   });
   avatarClass = computed(() => ({
     'player-box-selecting': this.isSelecting(),
@@ -140,13 +145,11 @@ export class SessionPlayerComponent {
   changePlayerScore() {
     if (!this.canChangePlayerScore()) return;
 
-    this.modalService.show(SessionPlayerChangeScoreComponent, {
-      class: 'modal-dialog-centered',
-      backdrop: true,
-      ignoreBackdropClick: true,
-      initialState: {
-        player: this.player() as SessionPlayer
-      }
+    this.modalService.open(SessionPlayerChangeScoreComponent, {
+      data: this.player() as SessionPlayer,
+      size: 'md'
     });
   }
+
+  protected readonly btnClass = btnClass;
 }

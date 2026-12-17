@@ -11,11 +11,12 @@ public class DisplayingFinalResultsState : CommonSessionState
 
     public DisplayingFinalResultsState(Session session)
     {
-        session.GameState.RunningState = SessionRunningState.Finished;
-        session.GameState.CurrentQuestion = null;
-        session.GameState.Action = new SessionAction();
-        session.GameState.PlayAreaState = SessionPlayAreaState.DisplayingFinalResults;
-        session.GameState.Timer = SessionTimer.Create(TimeSpan.Zero);
+        var state = session.GameState;
+        state.RunningState = SessionRunningState.Finished;
+        state.CurrentQuestion = null;
+        state.Action = new SessionAction();
+        state.PlayAreaState = SessionPlayAreaState.DisplayingFinalResults;
+        state.Timer = SessionTimer.Create(TimeSpan.Zero);
         session.AddEvent(new SessionEnded());
     }
 

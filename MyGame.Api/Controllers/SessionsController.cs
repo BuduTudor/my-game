@@ -20,8 +20,14 @@ public class SessionsController(IMediator mediator)
     }
 
     [HttpGet]
-    public async Task<ActionResult<ICollection<SessionListItem>>> GetSessions([FromQuery] int page = 1, [FromQuery] int pageSize = 10, CancellationToken cancellationToken = default)
+    public async Task<ActionResult<ICollection<SessionListItem>>> GetSessions(CancellationToken cancellationToken = default)
     {
-        return await PaginateAsync(new GetSessionListItemsQuery(page, pageSize), cancellationToken);
+        return await Mediator.Send(new GetActiveSessionsListQuery(), cancellationToken);
+    }
+    
+    [HttpGet("{sessionId:guid}")]
+    public async Task<ActionResult<SessionDetails?>> GetSession(Guid sessionId, CancellationToken cancellationToken = default)
+    {
+        return await Mediator.Send(new GetSessionDetailsQuery(sessionId), cancellationToken);
     }
 }

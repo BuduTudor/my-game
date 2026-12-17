@@ -1,20 +1,23 @@
-<div class="modal-header">
-  <h4 class="modal-title pull-left">{{ "Game.ChangeScoreForPlayer" | translate }}: {{player.DisplayName}}</h4>
-</div>
-<div class="modal-body">
-  <form [formGroup]="scoreForm">
-    <fieldset>
-      <label for="score"><b>{{ "Game.PlayerScore" | translate }}:</b></label>
-      <input
-        type="number"
-        class="form-control"
-        id="score"
-        name="score"
-        formControlName="score" />
-    </fieldset>
-  </form>
-</div>
-<div class="modal-footer">
-  <button type="button" class="btn btn-primary" (click)="changeScore()" [disabled]="scoreForm.invalid">{{ "Game.Change" | translate }}</button>
-  <button type="button" class="btn btn-primary" (click)="cancel()">{{ "Game.Cancel" | translate }}</button>
+<div class="flex flex-col gap-3 bg-blue-800 border-2 border-amber-300">
+  <h4 class="flex text-2xl font-bold p-8 border-b-2 border-amber-300 text-amber-300">
+    {{ "Game.ChangeScoreForPlayer" | translate }}: {{data.DisplayName}}
+  </h4>
+  <div class="flex p-8">
+    <form [formGroup]="scoreForm" class="w-full">
+      <fieldset class="w-full">
+        <label for="score" class="mb-1 block font-medium text-lg text-amber-300">{{ "Game.PlayerScore" | translate }}:</label>
+        <input
+          type="number"
+          class="w-full"
+          id="score"
+          name="score"
+          [class]="inputClass(scoreForm.get('score'))"
+          formControlName="score" />
+      </fieldset>
+    </form>
+  </div>
+  <div class="flex justify-end gap-6 p-4">
+    <button type="button" [class]="btnClass('primary')" (click)="changeScore()" [disabled]="scoreForm.invalid">{{ "Game.Change" | translate }}</button>
+    <button type="button" [class]="btnClass('secondary')" (click)="cancel()">{{ "Game.Cancel" | translate }}</button>
+  </div>
 </div>

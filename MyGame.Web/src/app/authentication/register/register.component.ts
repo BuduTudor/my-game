@@ -1,17 +1,21 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { AbstractControl, NonNullableFormBuilder, FormGroup, ValidationErrors, Validators, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { AuthenticationService } from '../authentication.service';
 import { ProfileService } from '../profile.service';
 
 import { TranslatePipe } from '@ngx-translate/core';
 import { Router, RouterLink } from '@angular/router';
+import { FormErrorComponent } from "@/src/app/shared/forms/form-error.component";
+import { btnClass, inputClass } from "@/src/app/shared/forms/ui";
+import { ToastService } from "@/src/app/shared/toasts/toast.service";
+import { switchMap, throwError } from "rxjs";
+import { catchError } from "rxjs/operators";
 
 @Component({
-    selector: 'app-register',
-    templateUrl: './register.component.html',
-    styleUrls: ['./register.component.scss'],
-    imports: [ReactiveFormsModule, TranslatePipe, RouterLink],
-    changeDetection: ChangeDetectionStrategy.OnPush
+  selector: 'app-register',
+  templateUrl: './register.component.html',
+  styleUrls: ['./register.component.scss'],
+  imports: [ReactiveFormsModule, TranslatePipe, RouterLink, FormErrorComponent]
 })
 export class RegisterComponent implements OnInit {
   registerForm: FormGroup<{
@@ -19,19 +23,22 @@ export class RegisterComponent implements OnInit {
     password: FormControl<string>,
     confirmPassword: FormControl<string>,
     language: FormControl<string>,
+    nickName: FormControl<string>,
   }>;
 
   constructor(
     private formBuilder: NonNullableFormBuilder,
     private authenticationService: AuthenticationService,
     private profileService: ProfileService,
-    private router: Router
+    private router: Router,
+    private toastService: ToastService,
   ) {
     this.registerForm = this.formBuilder.group({
-      username: ['', Validators.required],
+      username: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(8)]],
       confirmPassword: ['', Validators.required],
-      language: [this.profileService.language(), Validators.required]
+      language: [this.profileService.language(), Validators.required],
+      nickName: ['', Validators.required]
     }, { validators: [this.passwordMatchValidator]});
   }
 
@@ -43,9 +50,20 @@ export class RegisterComponent implements OnInit {
       username: this.registerForm.value.username!,
       password: this.registerForm.value.password!,
       passwordConfirmation: this.registerForm.value.confirmPassword!,
-      language: this.registerForm.value.language!
-    }).subscribe(() => {
-      this.router.navigate(['/profile']);
+      language: this.registerForm.value.language!,
+      nickName: this.registerForm.value.nickName!
+    }).pipe(
+      catchError(() => {
+        return throwError(() => ({ message: 'Portal.FailedToRegister' }))
+      }),
+      switchMap(() => this.profileService.getProfile())
+    ).subscribe({
+      next: () => {
+        this.router.navigate(['/']);
+      },
+      error: (error) => {
+        this.toastService.error(error.message);
+      }
     })
   }
 
@@ -59,4 +77,7 @@ export class RegisterComponent implements OnInit {
         passwordsDontMatch: true
       };
   }
+
+  protected readonly btnClass = btnClass;
+  protected readonly inputClass = inputClass;
 }

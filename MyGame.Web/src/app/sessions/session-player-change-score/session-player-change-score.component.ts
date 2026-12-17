@@ -1,9 +1,11 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, NonNullableFormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { TranslatePipe } from "@ngx-translate/core";
-import { BsModalRef } from "ngx-bootstrap/modal";
 import { SessionStateService } from "@/src/app/sessions/session-state.service";
 import { SessionPlayer } from "@/src/app/sessions/models/session-participant";
+import { btnClass, inputClass } from "@/src/app/shared/forms/ui";
+import { MODAL_DATA, ModalRef } from "@/src/app/shared/modals/modal-ref";
+import { ToastService } from "@/src/app/shared/toasts/toast.service";
 
 @Component({
   imports: [
@@ -18,26 +20,32 @@ import { SessionPlayer } from "@/src/app/sessions/models/session-participant";
 export class SessionPlayerChangeScoreComponent implements OnInit {
   private formBuilder = inject(NonNullableFormBuilder);
   private sessionStateService = inject(SessionStateService);
+  private toastService = inject(ToastService);
 
-  constructor(public bsModalRef: BsModalRef) {}
+  ref = inject<ModalRef<number>>(ModalRef);
+  data = inject(MODAL_DATA) as SessionPlayer;
 
   scoreForm!: FormGroup<{
     score: FormControl<number>
   }>;
-  player!: SessionPlayer;
   ngOnInit(): void {
     this.scoreForm = this.formBuilder.group({
-      score: this.player.Score
+      score: this.data.Score
     });
   }
 
   changeScore() {
-    this.sessionStateService.sessionHub()?.changePlayerScore(this.player.Id, this.scoreForm.value.score || this.player.Score)
-      .then(() => this.bsModalRef?.hide())
-      .catch(() => this.bsModalRef?.hide());
+    this.sessionStateService.sessionHub()?.changePlayerScore(this.data.Id, this.scoreForm.value.score || this.data.Score)
+      .then(() => this.ref.close())
+      .catch(() => {
+        this.toastService.error('Portal.FailedToChangePlayerScore');
+      });
   }
 
   cancel() {
-    this.bsModalRef?.hide();
+    this.ref.close()
   }
+
+  protected readonly btnClass = btnClass;
+  protected readonly inputClass = inputClass;
 }

@@ -1,22 +1,16 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Router, UrlTree } from '@angular/router';
 import { Observable } from 'rxjs';
-import { AuthenticationService } from '../authentication.service';
+import { ProfileService } from "@/src/app/authentication/profile.service";
 
 @Injectable({
   providedIn: 'root'
 })
 export class UnauthenticatedOnlyGuard  {
-  constructor(
-    private authenticationService: AuthenticationService,
-    private router: Router
-  ) {
-  }
+  private profileService = inject(ProfileService);
+  private router = inject(Router);
 
   canActivate(): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-    if (!this.authenticationService.isLoggedIn()) return true;
-
-    this.router.navigate(['/']);
-    return false;
+    return this.profileService.user() === null || this.router.createUrlTree(['/']);
   }
 }

@@ -15,23 +15,24 @@ public class RemovingFinalThemeQuestionState : CommonSessionState
 
     public RemovingFinalThemeQuestionState(Session session)
     {
+        var state = session.GameState;
         session.RemainingQuestions.Clear();
-        session.GameState.AnsweredQuestions.Clear();
-        session.GameState.PlayAreaState = SessionPlayAreaState.RemovingFinalThemes;
+        state.AnsweredQuestions.Clear();
+        state.PlayAreaState = SessionPlayAreaState.RemovingFinalThemes;
         SessionPlayer? firstPlayer = null;
-        foreach (var player in session.GameState.Players.Where(x => !x.IsDisconnected))
+        foreach (var player in state.Players.Where(x => !x.IsDisconnected))
         {
             if (firstPlayer == null || player.Score < firstPlayer.Score)
             {
                 firstPlayer = player;
             }
         }
-        session.GameState.Action = new SessionAction
+        state.Action = new SessionAction
         {
-            Actor = firstPlayer?.Id ?? session.GameState.Showman.Id,
+            Actor = firstPlayer?.Id ?? state.Showman.Id,
             Kind = SessionActionKind.ChooseOption
         };
-        session.GameState.Timer = SessionTimer.Create(TimeSpan.FromSeconds(session.Rules.TimeToAnswerQuestion));
+        state.Timer = SessionTimer.Create(TimeSpan.FromSeconds(session.Rules.TimeToSelectFinalTheme));
         session.AddEvent(new RemovingFinalTheme());
     }
 
@@ -46,16 +47,17 @@ public class RemovingFinalThemeQuestionState : CommonSessionState
 
     public override void HandleTick(Session session)
     {
-        if (!session.GameState.Timer.IsExpired()) return;
+        var state = session.GameState;
+        if (!state.Timer.IsExpired()) return;
         
-        var themes = session.Package.Rounds.Last().Themes.Select(x => x.Id).Except(session.GameState.AnsweredQuestions).ToArray();
+        var themes = session.Package.Rounds.Last().Themes.Select(x => x.Id).Except(state.AnsweredQuestions).ToArray();
         if (themes.Length == 1)
         {
             TransitionToNextState(session);
             return;
         }
 
-        if (session.GameState.PreviousTimer == null)
+        if (state.PreviousTimer == null)
         {
             var index = RandomNumberGenerator.GetInt32(0, themes.Length);
             var themeId = themes[index];
@@ -63,18 +65,18 @@ public class RemovingFinalThemeQuestionState : CommonSessionState
         }
         else
         {
-            session.GameState.PreviousTimer = null;
-            session.GameState.CurrentQuestion = null;
-            var availablePlayers = session.GameState.Players.Where(x => !x.IsDisconnected).ToArray();
-            var currentPlayer = availablePlayers.FirstOrDefault(x => x.Id == session.GameState.Action.Actor);
+            state.PreviousTimer = null;
+            state.CurrentQuestion = null;
+            var availablePlayers = state.Players.Where(x => !x.IsDisconnected).ToArray();
+            var currentPlayer = availablePlayers.FirstOrDefault(x => x.Id == state.Action.Actor);
         
             var index = currentPlayer != null
                 ? availablePlayers.IndexOf(currentPlayer)
                 : availablePlayers.Length > 0 ? 0 : -1;
         
-            var playerId = index == -1 ? session.GameState.Showman.Id : availablePlayers[(index + 1) % availablePlayers.Length].Id;
-            session.GameState.Action.Actor = playerId;
-            session.GameState.Timer = SessionTimer.Create(TimeSpan.FromSeconds(session.Rules.TimeToAnswerQuestion));
+            var playerId = index == -1 ? state.Showman.Id : availablePlayers[(index + 1) % availablePlayers.Length].Id;
+            state.Action.Actor = playerId;
+            state.Timer = SessionTimer.Create(TimeSpan.FromSeconds(session.Rules.TimeToSelectFinalTheme));
             session.AddEvent(new RemovingFinalTheme());
         }
     }

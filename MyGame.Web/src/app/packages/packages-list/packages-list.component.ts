@@ -1,6 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { PaginationComponent } from 'ngx-bootstrap/pagination';
 import { DatePipe } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PackageListItem } from "@/src/app/packages/models/package-list-item";
@@ -12,7 +11,7 @@ import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
   selector: 'mg-packages-list',
   templateUrl: './packages-list.component.html',
   styleUrls: ['./packages-list.component.scss'],
-  imports: [RouterLink, PaginationComponent, DatePipe, TranslatePipe]
+  imports: [RouterLink, DatePipe, TranslatePipe]
 })
 export class PackagesListComponent{
   private packagesService = inject(PackagesService);

@@ -1,125 +1,133 @@
-<form [formGroup]="profileForm" (ngSubmit)="handleSubmit()">
-  <fieldset class="mb-3">
-    <button
-      type="submit"
-      class="btn btn-primary"
-      [disabled]="profileForm.invalid || !profileForm.dirty">{{ "Portal.Save" | translate }}</button>
-  </fieldset>
-  <fieldset class="mb-3">
-    <label for="nickName" class="form-label"><b>{{ "Portal.NickName" | translate }}</b></label>
-    <input
-      type="text"
-      id="nickName"
-      name="nickName"
-      class="form-control"
-      formControlName="nickName"
-      [class.is-invalid]="profileForm.get('nickName')?.invalid"/>
-  </fieldset>
-  <fieldset class="mb-3">
-    <label for="avatar" class="form-label"><b>{{ "Portal.AvatarUpload" | translate }}</b></label>
-    @if (sizeTooLarge) {
-      <div class="text-danger mb-2">{{ "Portal.AvatarUploadSizeError" | translate }}</div>
-    }
-    <input
-      type="file"
-      id="avatar"
-      name="avatar"
-      class="form-control"
-      accept=".png,.jpg,.jpeg"
-      (change)="onAvatarChange($event)"/>
-    @if (profileForm.get('avatar')?.value) {
-      <img
-        [src]="$safeNavigationMigration(profileForm.get('avatar')?.value)"
-        class="avatar mt-3" />
-    }
-  </fieldset>
-  <fieldset class="mb-3">
-    <label for="language" class="form-label"><b>{{ "Portal.Language" | translate }}</b></label>
-    <select class="form-select form-control" id="language" name="language" formControlName="language">
-      <option value="en">{{ "Portal.English" | translate }}</option>
-      <option value="ru">{{ "Portal.Russian" | translate }}</option>
-    </select>
-  </fieldset>
-  <fieldset class="mb-3">
-    <b>{{ "Portal.GameSettings" | translate }}</b>:
-  </fieldset>
-  <fieldset class="mb-3">
-    <label for="timeToChooseQuestionByPlayers" class="form-label">{{ "Portal.TimeToChooseQuestionByPlayers" | translate }} ({{profileForm.get('timeToChooseQuestionByPlayers')?.value}})</label>
-    <input
-      type="range"
-      class="form-range"
-      id="timeToChooseQuestionByPlayers"
-      name="timeToChooseQuestionByPlayers"
-      min="5"
-      max="60"
-      formControlName="timeToChooseQuestionByPlayers" />
-  </fieldset>
-  <fieldset class="mb-3">
-    <label for="timeToAnswerQuestion" class="form-label">{{ "Portal.TimeToAnswerAQuestion" | translate }} ({{profileForm.get('timeToAnswerQuestion')?.value}})</label>
-    <input
-      type="range"
-      class="form-range"
-      id="timeToAnswerQuestion"
-      name="timeToAnswerQuestion"
-      min="5"
-      max="60"
-      formControlName="timeToAnswerQuestion" />
-  </fieldset>
-  <fieldset class="mb-3">
-    <label for="timeToGiveSecretQuestionAway" class="form-label">{{ "Portal.TimeToGiveASecretQuestionAway" | translate }} ({{profileForm.get('timeToGiveSecretQuestionAway')?.value}})</label>
-    <input
-      type="range"
-      class="form-range"
-      id="timeToGiveSecretQuestionAway"
-      name="timeToGiveSecretQuestionAway"
-      min="5"
-      max="60"
-      formControlName="timeToGiveSecretQuestionAway" />
-  </fieldset>
-  <fieldset class="mb-3">
-    <label for="timeToMakeABet" class="form-label">{{ "Portal.TimeToMakeABet" | translate }} ({{profileForm.get('timeToMakeABet')?.value}})</label>
-    <input
-      type="range"
-      class="form-range"
-      id="timeToMakeABet"
-      name="timeToMakeABet"
-      min="5"
-      max="60"
-      formControlName="timeToMakeABet" />
-  </fieldset>
-  <fieldset class="mb-3">
-    <label for="timeToSelectFinalTheme" class="form-label">{{ "Portal.TimeToSelectAFinalTheme" | translate }} ({{profileForm.get('timeToSelectFinalTheme')?.value}})</label>
-    <input
-      type="range"
-      class="form-range"
-      id="timeToSelectFinalTheme"
-      name="timeToSelectFinalTheme"
-      min="5"
-      max="60"
-      formControlName="timeToSelectFinalTheme" />
-  </fieldset>
-  <fieldset class="mb-3">
-    <label for="timeToThinkOnFinalQuestion" class="form-label">{{ "Portal.TimeToThinkOnFinalQuestion" | translate }} ({{profileForm.get('timeToThinkOnFinalQuestion')?.value}})</label>
-    <input
-      type="range"
-      class="form-range"
-      id="timeToThinkOnFinalQuestion"
-      name="timeToThinkOnFinalQuestion"
-      min="5"
-      max="60"
-      formControlName="timeToThinkOnFinalQuestion" />
-  </fieldset>
-  <fieldset class="mb-3">
-    <div class="form-check">
-      <input
-        type="checkbox"
-        class="form-check-input"
-        id="noPenaltyForWrongAnswer"
-        name="noPenaltyForWrongAnswer"
-        formControlName="noPenaltyForWrongAnswer" />
-      <label for="noPenaltyForWrongAnswer" class="form-check-label" for="noPenaltyForWrongAnswer">
-        {{ "Portal.NoPenaltyForWrongAnswer" | translate }}
-      </label>
+@let user = profile();
+
+@if (user == null) {
+  <div class="bg-white rounded-lg shadow-md p-4 animate-pulse">
+    <div class="w-full h-32 bg-gray-300 rounded"></div>
+  </div>
+} @else {
+  <div class="flex justify-end items-center h-16 border-b-2 shrink-0 px-8">
+    <button type="button" [class]="btnClass('primary')" (click)="signOut()">
+      {{ "Portal.SignOut" | translate }}
+    </button>
+  </div>
+  <form [formGroup]="profileForm" (ngSubmit)="handleSubmit()" class="flex-1 min-h-0 overflow-y-auto p-8">
+    <h3 class="text-3xl text-center">{{user.username}}</h3>
+    <div class="flex justify-center">
+      @if (profileForm.get('avatar')?.value) {
+        <img [src]="profileForm.get('avatar')?.value" alt="Avatar" class="max-w-64 max-h-64" />
+      } @else {
+        <img class="max-w-64 max-h-64" src="https://static.wikia.nocookie.net/siivagunner/images/4/40/Gachimuchi.jpg" alt="Avatar"/>
+      }
     </div>
-  </fieldset>
-</form>
+
+    <fieldset class="mb-3">
+      <label for="nickName" class="mb-1 block text-lg font-medium">
+        {{ "Portal.NickName" | translate }}
+      </label>
+      <input
+        type="text"
+        id="nickName"
+        name="nickName"
+        formControlName="nickName"
+        [class]="inputClass(profileForm.get('nickName'))"/>
+      <mg-form-error [control]="profileForm.get('nickName')" error="required" message="Portal.Required"></mg-form-error>
+    </fieldset>
+    <fieldset class="mb-3">
+      <label for="avatar" class="mb-1 block text-lg font-medium">{{ "Portal.AvatarUpload" | translate }}</label>
+      @if (sizeTooLarge()) {
+        <div class="text-red-600 mb-2">{{ "Portal.AvatarUploadSizeError" | translate }}</div>
+      }
+      <input
+        type="file"
+        id="avatar"
+        name="avatar"
+        [class]="inputClass(profileForm.get('avatar'))"
+        accept=".png,.jpg,.jpeg"
+        (change)="onAvatarChange($event)"/>
+    </fieldset>
+    <fieldset class="mb-3">
+      <label for="language" class="mb-1 block text-lg font-medium">{{ "Portal.Language" | translate }}</label>
+      <select [class]="inputClass(profileForm.get('language'))" id="language" name="language" formControlName="language">
+        <option value="en">{{ "Portal.English" | translate }}</option>
+        <option value="ru">{{ "Portal.Russian" | translate }}</option>
+      </select>
+    </fieldset>
+    <h3 class="text-2xl font-medium mb-3">
+      {{ "Portal.GameSettings" | translate }}
+    </h3>
+    <fieldset class="mb-3">
+      <label for="timeToChooseQuestionByPlayers" class="mb-1 block text-lg font-medium">
+        {{ "Portal.TimeToChooseQuestionByPlayers" | translate }} ({{profileForm.get('timeToChooseQuestionByPlayers')?.value}})
+      </label>
+      <input
+        type="range"
+        class="w-full"
+        id="timeToChooseQuestionByPlayers"
+        name="timeToChooseQuestionByPlayers"
+        min="5"
+        max="60"
+        formControlName="timeToChooseQuestionByPlayers" />
+    </fieldset>
+    <fieldset class="mb-3">
+      <label for="timeToAnswerQuestion" class="mb-1 block text-lg font-medium">{{ "Portal.TimeToAnswerAQuestion" | translate }} ({{profileForm.get('timeToAnswerQuestion')?.value}})</label>
+      <input
+        type="range"
+        class="w-full"
+        id="timeToAnswerQuestion"
+        name="timeToAnswerQuestion"
+        min="5"
+        max="60"
+        formControlName="timeToAnswerQuestion" />
+    </fieldset>
+    <fieldset class="mb-3">
+      <label for="timeToGiveSecretQuestionAway" class="mb-1 block text-lg font-medium">{{ "Portal.TimeToGiveASecretQuestionAway" | translate }} ({{profileForm.get('timeToGiveSecretQuestionAway')?.value}})</label>
+      <input
+        type="range"
+        class="w-full"
+        id="timeToGiveSecretQuestionAway"
+        name="timeToGiveSecretQuestionAway"
+        min="5"
+        max="60"
+        formControlName="timeToGiveSecretQuestionAway" />
+    </fieldset>
+    <fieldset class="mb-3">
+      <label for="timeToMakeABet" class="mb-1 block text-lg font-medium">{{ "Portal.TimeToMakeABet" | translate }} ({{profileForm.get('timeToMakeABet')?.value}})</label>
+      <input
+        type="range"
+        class="w-full"
+        id="timeToMakeABet"
+        name="timeToMakeABet"
+        min="5"
+        max="60"
+        formControlName="timeToMakeABet" />
+    </fieldset>
+    <fieldset class="mb-3">
+      <label for="timeToSelectFinalTheme" class="mb-1 block text-lg font-medium">{{ "Portal.TimeToSelectAFinalTheme" | translate }} ({{profileForm.get('timeToSelectFinalTheme')?.value}})</label>
+      <input
+        type="range"
+        class="w-full"
+        id="timeToSelectFinalTheme"
+        name="timeToSelectFinalTheme"
+        min="5"
+        max="60"
+        formControlName="timeToSelectFinalTheme" />
+    </fieldset>
+    <fieldset class="mb-3">
+      <label for="timeToThinkOnFinalQuestion" class="mb-1 block text-lg font-medium">{{ "Portal.TimeToThinkOnFinalQuestion" | translate }} ({{profileForm.get('timeToThinkOnFinalQuestion')?.value}})</label>
+      <input
+        type="range"
+        class="w-full"
+        id="timeToThinkOnFinalQuestion"
+        name="timeToThinkOnFinalQuestion"
+        min="5"
+        max="60"
+        formControlName="timeToThinkOnFinalQuestion" />
+    </fieldset>
+    <fieldset class="mb-3">
+      <button
+        type="submit"
+        [class]="btnClass('primary')"
+        [disabled]="profileForm.invalid || !profileForm.dirty">{{ "Portal.Save" | translate }}</button>
+    </fieldset>
+  </form>
+}

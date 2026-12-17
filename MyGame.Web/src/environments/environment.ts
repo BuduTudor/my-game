@@ -4,8 +4,8 @@
 
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:5038/api/',
-  baseUrl: 'http://localhost:5038/'
+  apiUrl: 'api/',
+  baseUrl: ''
 };
 
 /*

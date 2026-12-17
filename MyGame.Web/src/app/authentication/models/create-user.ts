@@ -3,4 +3,5 @@ export interface CreateUser {
   password: string;
   passwordConfirmation: string;
   language: string;
+  nickName: string;
 }

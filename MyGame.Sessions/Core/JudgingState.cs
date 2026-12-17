@@ -15,37 +15,40 @@ public class JudgingState : CommonSessionState
 
     public JudgingState(Session session)
     {
-        session.GameState.PlayAreaState = SessionPlayAreaState.DisplayingPlayerAnswer;
-        session.GameState.Action = new SessionAction
+        var state = session.GameState;
+        state.PlayAreaState = SessionPlayAreaState.DisplayingPlayerAnswer;
+        state.Action = new SessionAction
         {
-            Actor = session.GameState.Showman.Id,
+            Actor = state.Showman.Id,
             Kind = SessionActionKind.Decide,
             Target = GetNextDecisionPlayer(session)?.Id
         };
-        session.GameState.Timer = SessionTimer.Create(TimeSpan.FromSeconds(session.Rules.TimeToAnswerQuestion));
+        state.Timer = SessionTimer.Create(TimeSpan.FromSeconds(session.Rules.TimeToAnswerQuestion));
         session.AddEvent(new JudgingAnswers());
     }
     
     public override void HandleTick(Session session)
     {
-        if (!session.GameState.Timer.IsExpired()) return;
+        var state = session.GameState;
+        if (!state.Timer.IsExpired()) return;
 
-        if (session.GameState.Action.Target == null)
+        if (state.Action.Target == null)
         {
             session.State = new DisplayingQuestionAnswerState(session);
             return;
         }
         
-        Decide(session, session.GameState.Action.Target.Value, false);
+        Decide(session, state.Action.Target.Value, false);
     }
 
     protected override void HandleStateSpecificCommand(Session session, object command, IUserContext userContext)
     {
         if (command is not SubmitAnswerCorrectnessCommand answerCorrectnessCommand) return;
 
-        if (session.GameState.Showman.Id != userContext.Id) return;
+        var state = session.GameState;
+        if (state.Showman.Id != userContext.Id) return;
         
-        var player = session.GameState.Players.FirstOrDefault(x => x.Id == session.GameState.Action.Target);
+        var player = state.Players.FirstOrDefault(x => x.Id == state.Action.Target);
         if (player == null) return;
         
         Decide(session, player.Id, answerCorrectnessCommand.IsCorrect);
@@ -58,26 +61,35 @@ public class JudgingState : CommonSessionState
 
     private static void Decide(Session session, Guid playerId, bool correct)
     {
-        var player = session.GameState.Players.FirstOrDefault(x => x.Id == playerId);
+        var state = session.GameState;
+        var player = state.Players.FirstOrDefault(x => x.Id == playerId);
         if (player == null) return;
-
-        var price = player.BetAmount ?? Math.Abs(player.Score);
+        
+        var price = player.BetAmount ?? state.QuestionPrice ?? (state.CurrentRound == session.Package.Rounds.Count ? 1 : session.GetSelectedQuestion()?.DisplayPrice ?? 1);
         player.AnswerCorrect = correct;
         player.Score += correct ? price : -price;
         var nextPlayer = GetNextDecisionPlayer(session);
         if (nextPlayer == null)
         {
+            if (state.CurrentQuestion is { } questionId)
+            {
+                state.AnsweredQuestions.Add(questionId);
+                session.RemainingQuestions.Remove(questionId);
+                session.MarkThemeCompletion();
+            }
+
+            state.Action.Kind = SessionActionKind.None;
             session.State = new DisplayingQuestionAnswerState(session);
         }
         else
         {
-            session.GameState.Action.Target = nextPlayer.Id;
-            session.GameState.Timer = SessionTimer.Create(TimeSpan.FromSeconds(session.Rules.TimeToAnswerQuestion));
+            state.Action.Target = nextPlayer.Id;
+            state.Timer = SessionTimer.Create(TimeSpan.FromSeconds(session.Rules.TimeToAnswerQuestion));
         }
         
         session.AddEvent(new QuestionAnswered
         {
-            QuestionId = session.GameState.CurrentQuestion ?? Guid.Empty,
+            QuestionId = state.CurrentQuestion ?? Guid.Empty,
             PlayerId = player.Id,
             Correct = correct,
             Change = correct ? price : -price

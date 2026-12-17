@@ -21,13 +21,13 @@ public class SelectingQuestionState : CommonSessionState
 
     protected override void HandleStateSpecificCommand(Session session, object command, IUserContext userContext)
     {
-        if (command is SelectQuestionCommand selectQuestionCommand)
-        {
-            if (session.GameState.Action.Kind != SessionActionKind.SelectQuestion ||
-                session.GameState.Action.Actor != userContext.Id) return;
+        if (command is not SelectQuestionCommand selectQuestionCommand) return;
+        
+        var state = session.GameState;
+        if (state.Action.Kind != SessionActionKind.SelectQuestion ||
+            state.Action.Actor != userContext.Id) return;
             
-            SelectQuestion(session, selectQuestionCommand.QuestionId, userContext.Id);
-        }
+        SelectQuestion(session, selectQuestionCommand.QuestionId, userContext.Id);
     }
 
     public override void HandleTick(Session session)
@@ -42,11 +42,17 @@ public class SelectingQuestionState : CommonSessionState
 
     private static void SelectQuestion(Session session, Guid questionId, Guid? selectedBy = null)
     {
-        if (session.GameState.CurrentQuestion != null ||
+        var state = session.GameState;
+        if (state.CurrentQuestion != null ||
             !session.RemainingQuestions.Contains(questionId)) return;
 
-        session.GameState.CurrentQuestion = questionId;
-        session.GameState.QuestionPrice = session.Questions[questionId].DisplayPrice;
+        var question = session.Questions[questionId];
+        state.CurrentQuestion = questionId;
+        state.QuestionPrice = session.Questions[questionId].DisplayPrice;
+        if (question.PriceNumberSet is { } set && set.Minimum == set.Maximum && set.Minimum > 0)
+        {
+            state.QuestionPrice = set.Minimum;
+        }
         session.State = new HighlightingSelectedQuestionState(session);
         session.AddEvent(new QuestionSelected { QuestionId = questionId, SelectedBy = selectedBy });
     }

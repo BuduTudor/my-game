@@ -30,9 +30,9 @@ public class PackagesController(IMediator mediator) : ApiControllerBase(mediator
     }
 
     [HttpGet]
-    public async Task<ActionResult<ICollection<PackageListItem>>> GetPackages([FromQuery] int page = 1, [FromQuery] int pageSize = 10, CancellationToken cancellationToken = default)
+    public async Task<ActionResult<ICollection<PackageListItem>>> GetPackages(CancellationToken cancellationToken = default)
     {
-        return await PaginateAsync(new GetPackageListItemsQuery(page, pageSize), cancellationToken);
+        return await Mediator.Send(new GetPackageListItemsQuery(), cancellationToken);
     }
 
     [HttpGet("{packageId:guid}")]

@@ -8,6 +8,9 @@ public class CreateUserCommand : ICommand<AuthenticationResult>
 {
     [JsonPropertyName("username")]
     public string Username { get; set; } = string.Empty;
+    
+    [JsonPropertyName("nickName")]
+    public string NickName { get; set; } = string.Empty;
 
     [JsonPropertyName("password")]
     public string Password { get; set; } = string.Empty;

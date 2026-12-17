@@ -8,5 +8,6 @@ public record SessionEventsBatch(
     string GameStateJson,
     string StateName,
     int CurrentRound,
+    int MaximumNumberOfPlayers,
     DateTimeOffset? LastEventOccurredAt,
     bool IsFinished);

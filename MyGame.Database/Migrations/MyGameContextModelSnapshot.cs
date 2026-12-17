@@ -17,7 +17,7 @@ namespace MyGame.Database.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.1")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -177,11 +177,9 @@ namespace MyGame.Database.Migrations
                         .HasColumnType("character varying(8)");
 
                     b.Property<string>("NickName")
+                        .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
-
-                    b.Property<bool>("NoPenaltyForWrongAnswer")
-                        .HasColumnType("boolean");
 
                     b.Property<string>("Password")
                         .IsRequired()

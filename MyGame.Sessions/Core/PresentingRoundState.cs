@@ -12,31 +12,33 @@ public class PresentingRoundState : CommonSessionState
     
     public PresentingRoundState(Session session)
     {
-        session.GameState.Action = new SessionAction();
-        session.GameState.Timer = SessionTimer.Create(TimeSpan.FromSeconds(6));
-        session.GameState.PlayAreaState = SessionPlayAreaState.PresentingRound;
-        session.AddEvent(new PresentingRound { Round = session.GameState.CurrentRound });
+        var state = session.GameState;
+        state.Action = new SessionAction();
+        state.Timer = SessionTimer.Create(TimeSpan.FromSeconds(6));
+        state.PlayAreaState = SessionPlayAreaState.PresentingRound;
+        session.AddEvent(new PresentingRound { Round = state.CurrentRound });
     }
 
     public override void HandleTick(Session session)
     {
-        if (!session.GameState.Timer.IsExpired()) return;
+        var state = session.GameState;
+        if (!state.Timer.IsExpired()) return;
 
-        if (session.GameState.CurrentRound == 1)
+        if (state.CurrentRound == 1)
         {
-            session.GameState.Action = new SessionAction
+            state.Action = new SessionAction
             {
                 Kind = SessionActionKind.SelectPlayer,
-                Actor = session.GameState.Showman.Id
+                Actor = state.Showman.Id
             };
-            session.GameState.PlayAreaState = SessionPlayAreaState.DisplayingQuestions;
+            state.PlayAreaState = SessionPlayAreaState.DisplayingQuestions;
             session.State = new SelectingPlayerState(session);
             session.AddEvent(new SelectingPlayer());
         }
-        else if (session.GameState.CurrentRound < session.Package.Rounds.Count)
+        else if (state.CurrentRound < session.Package.Rounds.Count)
         {
             SessionPlayer? player = null;
-            foreach (var connectedPlayer in session.GameState.Players.Where(x => !x.IsDisconnected))
+            foreach (var connectedPlayer in state.Players.Where(x => !x.IsDisconnected))
             {
                 if (player == null || connectedPlayer.Score < player.Score)
                 {
@@ -44,12 +46,12 @@ public class PresentingRoundState : CommonSessionState
                 }
             }
 
-            session.GameState.Action = new SessionAction
+            state.Action = new SessionAction
             {
                 Kind = SessionActionKind.SelectQuestion,
                 Actor = player?.Id ?? session.GameState.Showman.Id
             };
-            session.GameState.PlayAreaState = SessionPlayAreaState.DisplayingQuestions;
+            state.PlayAreaState = SessionPlayAreaState.DisplayingQuestions;
             session.State = new SelectingQuestionState(session);
             session.AddEvent(new SelectingQuestion());
         }

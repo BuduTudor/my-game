@@ -3,21 +3,21 @@
     <div class="col">
       <a class="btn btn-primary" [routerLink]="['/packages/add']">{{ "Portal.UploadPackage" | translate }}</a>
     </div>
-    <div class="col">
-      <pagination [totalItems]="totalPackages()"
-        [itemsPerPage]="pageSize()"
-        [customPreviousTemplate]="previousTemplate"
-        [customNextTemplate]="nextTemplate"
-        (pageChanged)="pageChanged($event)"
-        class="justify-content-end">
-      </pagination>
-      <ng-template #previousTemplate>
-        {{ "Portal.Previous" | translate }}
-      </ng-template>
-      <ng-template #nextTemplate>
-        {{ "Portal.Next" | translate }}
-      </ng-template>
-    </div>
+<!--    <div class="col">-->
+<!--      <pagination [totalItems]="totalPackages()"-->
+<!--        [itemsPerPage]="pageSize()"-->
+<!--        [customPreviousTemplate]="previousTemplate"-->
+<!--        [customNextTemplate]="nextTemplate"-->
+<!--        (pageChanged)="pageChanged($event)"-->
+<!--        class="justify-content-end">-->
+<!--      </pagination>-->
+<!--      <ng-template #previousTemplate>-->
+<!--        {{ "Portal.Previous" | translate }}-->
+<!--      </ng-template>-->
+<!--      <ng-template #nextTemplate>-->
+<!--        {{ "Portal.Next" | translate }}-->
+<!--      </ng-template>-->
+<!--    </div>-->
   </div>
 </div>
 

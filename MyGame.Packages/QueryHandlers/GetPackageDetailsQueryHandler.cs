@@ -34,7 +34,7 @@ public class GetPackageDetailsQueryHandler(IDbContextFactory<MyGameContext> cont
                 Themes = [..x.Themes.Select(theme => theme.Name)]
             })],
             UploadedOn = package.UploadedAt,
-            UploadedBy = package.User.DisplayName,
+            UploadedBy = package.User.NickName,
             Avatar = package.User.Avatar
         };
     }

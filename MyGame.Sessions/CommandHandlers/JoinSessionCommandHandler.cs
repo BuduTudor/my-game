@@ -94,7 +94,6 @@ public class JoinSessionCommandHandler(
 
         session = new Session(sessionId, gameState, package, new GameSessionRules
         {
-            NoPenaltyForWrongAnswer = showman.NoPenaltyForWrongAnswer,
             TimeToAnswerQuestion = showman.TimeToAnswerQuestion,
             TimeToChooseQuestionByPlayers = showman.TimeToChooseQuestionByPlayers,
             TimeToGiveSecretQuestionAway = showman.TimeToGiveSecretQuestionAway,
@@ -105,6 +104,10 @@ public class JoinSessionCommandHandler(
         {
             State = (ISessionState)Activator.CreateInstance(stateType)!
         };
+        foreach (var player in session.GameState.Players)
+        {
+            player.IsDisconnected = true;
+        }
 
         return gameSessionStorage.Add(session);
     }

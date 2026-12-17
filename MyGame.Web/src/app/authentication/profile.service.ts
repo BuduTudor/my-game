@@ -4,7 +4,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { catchError, tap } from 'rxjs/operators';
 import { environment } from '@/src/environments/environment';
 import { Profile } from './models/profile';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -38,8 +38,11 @@ export class ProfileService {
         tap(x => {
           this.profile.set(x);
         }),
-        catchError(() => {
-          return of(null);
+        catchError((error) => {
+          if (error.status === 401)
+            return of(null);
+
+          return throwError(() => error);
         })
       );
   }

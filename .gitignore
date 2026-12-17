@@ -40,3 +40,4 @@ Mpeg/
 ffprobe
 
 wwwroot/
+docker-compose.yml

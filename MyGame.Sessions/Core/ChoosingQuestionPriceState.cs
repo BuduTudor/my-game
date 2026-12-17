@@ -46,8 +46,9 @@ public class ChoosingQuestionPriceState : CommonSessionState
 
     private static void ChoosePrice(Session session, PackageQuestion question, int price)
     {
-        session.GameState.Action.Kind = SessionActionKind.Answer;
-        session.GameState.QuestionPrice = price;
+        var state = session.GameState;
+        state.Action.Kind = SessionActionKind.Answer;
+        state.QuestionPrice = price;
         session.State = new DisplayingSelectedQuestionState(session);
         session.AddEvent(new QuestionPriceChosen
         {
@@ -59,7 +60,10 @@ public class ChoosingQuestionPriceState : CommonSessionState
     private static bool IsPriceInSet(PackageQuestion question, int price)
     {
         var set = question.PriceNumberSet;
-        if (set is not { Step: > 0 }) return false;
+        if (set == null) return false;
+        
+        if (set.Step == 0) return price == set.Minimum || price == set.Maximum;
+        
         return price >= set.Minimum && price <= set.Maximum && (price - set.Minimum) % set.Step == 0;
     }
 }

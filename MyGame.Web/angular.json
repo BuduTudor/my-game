@@ -50,6 +50,7 @@
               "src/assets"
             ],
             "styles": [
+              "src/tailwind.css",
               "src/styles.scss"
             ],
             "stylePreprocessorOptions": {
@@ -103,6 +104,7 @@
               "optimization": false,
               "extractLicenses": false,
               "styles": [
+                "src/tailwind.css",
                 "src/styles.scss"
               ],
               "polyfills": "src/polyfills.ts"

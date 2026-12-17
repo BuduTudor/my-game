@@ -4,13 +4,16 @@ import { AuthenticationService } from '../authentication.service';
 import { ProfileService } from '../profile.service';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { of, switchMap, tap } from 'rxjs';
+import { switchMap, throwError } from 'rxjs';
+import { catchError } from "rxjs/operators";
+import { btnClass, inputClass } from "@/src/app/shared/forms/ui";
+import { FormErrorComponent } from "@/src/app/shared/forms/form-error.component";
 
 @Component({
     selector: 'app-login-form',
     templateUrl: './login-form.component.html',
     styleUrls: ['./login-form.component.scss'],
-    imports: [ReactiveFormsModule, RouterLink, TranslatePipe],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, FormErrorComponent],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LoginFormComponent implements OnInit {
@@ -41,19 +44,15 @@ export class LoginFormComponent implements OnInit {
     this.loginError.set('');
     this.authenticationService.login(this.loginForm.value.username!, this.loginForm.value.password!)
       .pipe(
-        tap(x => {
-          if (!x.isSuccessful) {
-            this.loginError.set('Portal.UsernameOrPasswordError');
-          }
+        catchError(() => {
+          return throwError(() => ({ message: 'Portal.UsernameOrPasswordError' }));
         }),
-        switchMap(x => {
-          return x.isSuccessful
-            ? this.profileService.getProfile()
-            : of(null)
+        switchMap(() => {
+          return this.profileService.getProfile()
         })
       )
       .subscribe({
-        next: x => {
+        next: () => {
           this.isLoggingIn.set(false);
           this.router.navigate(['/']);
         },
@@ -67,4 +66,7 @@ export class LoginFormComponent implements OnInit {
   get canLogIn() {
     return !this.loginForm.invalid && !this.isLoggingIn();
   }
+
+  protected readonly inputClass = inputClass;
+  protected readonly btnClass = btnClass;
 }

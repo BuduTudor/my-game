@@ -1,52 +1,59 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { NonNullableFormBuilder, FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { AccordionComponent, AccordionPanelComponent } from 'ngx-bootstrap/accordion';
+import { Router, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { PackageDetails } from "@/src/app/packages/models/package-details";
 import { PackagesService } from "@/src/app/packages/packages.service";
 import { SessionsService } from "@/src/app/sessions/sessions.service";
 import { CreateSessionCommand } from "@/src/app/sessions/models/create-session-command";
+import { PackageListItem } from "@/src/app/packages/models/package-list-item";
+import { ToastService } from "@/src/app/shared/toasts/toast.service";
+import { FormErrorComponent } from "@/src/app/shared/forms/form-error.component";
+import { btnClass, inputClass } from "@/src/app/shared/forms/ui";
 
 @Component({
   selector: 'mg-create-session',
   templateUrl: './create-session.component.html',
   styleUrls: ['./create-session.component.scss'],
-  imports: [ReactiveFormsModule, AccordionComponent, AccordionPanelComponent, TranslatePipe],
+  imports: [ReactiveFormsModule, TranslatePipe, FormErrorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateSessionComponent implements OnInit {
   private packagesService = inject(PackagesService);
   private sessionsService = inject(SessionsService);
-  private activatedRoute = inject(ActivatedRoute);
   private formBuilder = inject(NonNullableFormBuilder);
   private router = inject(Router);
+  private toastService = inject(ToastService);
 
-  private packageId!: string;
-  package = signal<PackageDetails | null>(null);
   sessionForm!: FormGroup<{
     name: FormControl<string>,
-    maximumNumberOfPlayers: FormControl<number>
+    maximumNumberOfPlayers: FormControl<number>,
+    packageId: FormControl<string>
   }>;
-  processingInProgress = signal(false);
+  readonly packages = signal<PackageListItem[]>([]);
+  readonly processingInProgress = signal(false);
 
   ngOnInit(): void {
-    this.activatedRoute.params.subscribe(x => {
-      this.packageId = x.packageId;
-      this.loadPackage();
-    });
-
     this.sessionForm = this.formBuilder.group({
       name: ['', Validators.required],
-      maximumNumberOfPlayers: [1, [Validators.min(1), Validators.max(8)]]
+      maximumNumberOfPlayers: [1, [Validators.min(1), Validators.max(8)]],
+      packageId: ['', Validators.required]
     });
+    this.packagesService.getPackages()
+      .subscribe({
+        next: packages => {
+          this.packages.set(packages);
+        },
+        error: () => {
+          this.toastService.error('Portal.FailedToLoadPackages');
+        }
+      })
   }
 
   handleSubmit(): void {
     if (this.processingInProgress()) return;
 
     const command: CreateSessionCommand = {
-      packageId: this.packageId,
+      packageId: this.sessionForm.value.packageId!,
       name: this.sessionForm.value.name!,
       maximumNumberOfPlayers: this.sessionForm.value.maximumNumberOfPlayers!
     };
@@ -63,13 +70,6 @@ export class CreateSessionComponent implements OnInit {
       });
   }
 
-  private loadPackage() {
-    this.packagesService
-      .getPackageDetails(this.packageId)
-      .subscribe({
-        next: result => {
-          this.package.set(result);
-        }
-      })
-  }
+  protected readonly inputClass = inputClass;
+  protected readonly btnClass = btnClass;
 }

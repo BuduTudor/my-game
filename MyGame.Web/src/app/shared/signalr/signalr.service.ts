@@ -10,11 +10,9 @@ type SignalrHub = 'packageUpload' | 'session';
   providedIn: 'root'
 })
 export class SignalrService {
-  private authenticationService = inject(AuthenticationService);
-
   async createHubConnection(hubName: SignalrHub) {
     const connection = new HubConnectionBuilder()
-      .withUrl(`${environment.baseUrl}hubs/${hubName}`, { accessTokenFactory: () => this.authenticationService.getJwtToken() })
+      .withUrl(`${environment.baseUrl}hubs/${hubName}`)
       .withHubProtocol(new MessagePackHubProtocol())
       .build();
 

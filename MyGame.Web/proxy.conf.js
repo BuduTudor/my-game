@@ -2,10 +2,13 @@ const PROXY_CONFIG = [
   {
     context: [
       "/avatars",
-      "/packages/assets",
+      "/package/assets",
+      "/api",
+      "/hubs"
     ],
     "target": "http://localhost:5038/",
-    "secure": false
+    "secure": false,
+    "ws": true
   },
 ];
 

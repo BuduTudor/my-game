@@ -17,9 +17,10 @@ public class DisplayingSecretQuestionMessageState : CommonSessionState
 
     public DisplayingSecretQuestionMessageState(Session session)
     {
-        session.GameState.PlayAreaState = SessionPlayAreaState.DisplayingSecretQuestionMessage;
-        session.GameState.Action.Kind = SessionActionKind.SelectPlayer;
-        session.GameState.Timer = SessionTimer.Create(TimeSpan.FromSeconds(session.Rules.TimeToGiveSecretQuestionAway));
+        var state = session.GameState;
+        state.PlayAreaState = SessionPlayAreaState.DisplayingSecretQuestionMessage;
+        state.Action.Kind = SessionActionKind.SelectPlayer;
+        state.Timer = SessionTimer.Create(TimeSpan.FromSeconds(session.Rules.TimeToGiveSecretQuestionAway));
     }
 
     protected override void HandleStateSpecificCommand(Session session, object command, IUserContext userContext)
@@ -32,15 +33,16 @@ public class DisplayingSecretQuestionMessageState : CommonSessionState
 
     public override void HandleTick(Session session)
     {
-        if (!session.GameState.Timer.IsExpired()) return;
+        var state = session.GameState;
+        if (!state.Timer.IsExpired()) return;
         
-        var players = session.GameState
+        var players = state
             .Players
-            .Where(x => !x.IsDisconnected && x.Id != session.GameState.Action.Actor)
+            .Where(x => !x.IsDisconnected && x.Id != state.Action.Actor)
             .ToArray();
         if (players.Length == 0)
         {
-            SelectPlayer(session, session.GameState.Action.Actor!.Value);
+            SelectPlayer(session, state.Action.Actor!.Value);
         }
         else
         {
@@ -61,9 +63,10 @@ public class DisplayingSecretQuestionMessageState : CommonSessionState
 
     private static void SelectPlayer(Session session, Guid playerId)
     {
-        session.GameState.Action.Actor = playerId;
-        session.GameState.Action.Target = playerId;
-        session.GameState.Action.Kind = SessionActionKind.Answer;
+        var state = session.GameState;
+        state.Action.Actor = playerId;
+        state.Action.Target = playerId;
+        state.Action.Kind = SessionActionKind.Answer;
 
         var question = session.GetSelectedQuestion()!;
         if (question.QuestionType == QuestionType.WithSecretWithoutQuestion)
@@ -71,7 +74,7 @@ public class DisplayingSecretQuestionMessageState : CommonSessionState
             session.State = new DisplayingNoQuestionMessageState(session);
             session.AddEvent(new DisplayingSelectedQuestion { QuestionId = question.Id });
         }
-        else if (question.PriceNumberSet is { Step: > 0 } priceSet &&
+        else if (question.PriceNumberSet is { } priceSet &&
                   priceSet.Minimum != priceSet.Maximum)
         {
             session.State = new ChoosingQuestionPriceState(session);

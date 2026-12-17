@@ -13,16 +13,17 @@ public class DisplayingNoQuestionMessageState : CommonSessionState
 
     public DisplayingNoQuestionMessageState(Session session)
     {
-        session.GameState.PlayAreaState = SessionPlayAreaState.DisplayingNoQuestionMessage;
-        session.GameState.Action.Kind = SessionActionKind.None;
-        session.GameState.Timer = SessionTimer.Create(TimeSpan.FromSeconds(4));
+        var state = session.GameState;
+        state.PlayAreaState = SessionPlayAreaState.DisplayingNoQuestionMessage;
+        state.Action.Kind = SessionActionKind.None;
+        state.Timer = SessionTimer.Create(TimeSpan.FromSeconds(4));
     }
     
     public override void HandleTick(Session session)
     {
-        if (!session.GameState.Timer.IsExpired()) return;
-
         var state = session.GameState;
+        if (!state.Timer.IsExpired()) return;
+
         state.AnsweredQuestions.Add(state.CurrentQuestion!.Value);
         session.RemainingQuestions.Remove(state.CurrentQuestion!.Value);
         session.MarkThemeCompletion();

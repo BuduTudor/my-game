@@ -6,6 +6,7 @@ import { SessionRunningState } from "@/src/app/sessions/models/session-running-s
 import { SessionActionKind } from "@/src/app/sessions/models/session-action-kind";
 import { SessionPlayAreaState } from "@/src/app/sessions/models/session-play-area-state";
 import { PackageQuestionType } from "@/src/app/packages/models/package-question-type";
+import { btnClass } from "@/src/app/shared/forms/ui";
 
 @Component({
   imports: [TranslatePipe],
@@ -29,13 +30,19 @@ export class SessionBettingComponent {
   betWindowVisible = computed(() => {
     const me = this.me();
     const state = this.sessionStateService.state();
+    const question = this.question();
 
-    return this.visible() &&
-      me != null &&
-      me.Id != state.Showman.Id &&
-      me.BetAmount == null &&
-      !me.PassedBet &&
-      me.Score >= this.minimumBet();
+    if (!this.visible() ||
+        me === null ||
+        question === null ||
+        me.Id === state.Showman.Id ||
+        me.PassedBet) return false;
+
+    if (state.Action.Actor !== null) return me.Id === state.Action.Actor;
+
+    if (question.QuestionType === PackageQuestionType.WithStakeForAll) return me.BetAmount === null;
+
+    return me.Score >= this.minimumBet();
   });
 
   isForAll = computed(() => this.question()?.QuestionType == PackageQuestionType.WithStakeForAll || this.question()?.QuestionType === PackageQuestionType.ForAll);
@@ -86,7 +93,7 @@ export class SessionBettingComponent {
     if (!this.canControl() || this.isForAll() || this.maxBet() <= 0) return false;
     const leader = this.currentLeader();
     if (leader == null) return this.maxBet() >= this.minimumBet();
-    return leader.FullSend ? true : this.maxBet() > (leader.BetAmount ?? 0);
+    return this.maxBet() > (leader.BetAmount ?? 0);
   });
   canMakeBet = computed(() => this.canControl() &&
     !this.leaderFullSend() &&
@@ -140,4 +147,6 @@ export class SessionBettingComponent {
 
     this.sessionStateService.sessionHub()?.submitBet(this.betAmount(), false, false);
   }
+
+  protected readonly btnClass = btnClass;
 }

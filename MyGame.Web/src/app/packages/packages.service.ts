@@ -3,10 +3,8 @@ import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { environment } from "@/src/environments/environment";
 import { PackageListItem } from "@/src/app/packages/models/package-list-item";
-import { paginate } from "@/src/app/shared/http/pagination";
 import { PackageDetails } from "@/src/app/packages/models/package-details";
 import { UploadPackageCommand } from "@/src/app/packages/models/upload-package-command";
-import { PaginatedResult } from "@/src/app/shared/models/paginated-result";
 
 @Injectable({
   providedIn: 'root'
@@ -14,8 +12,8 @@ import { PaginatedResult } from "@/src/app/shared/models/paginated-result";
 export class PackagesService {
   private httpClient = inject(HttpClient);
 
-  getPackages(page: number = 1, pageSize: number = 10): Observable<PaginatedResult<PackageListItem>> {
-    return paginate(this.httpClient, `${environment.apiUrl}packages`, page, pageSize);
+  getPackages(): Observable<PackageListItem[]> {
+    return this.httpClient.get<PackageListItem[]>(`${environment.apiUrl}packages`);
   }
 
   getPackageDetails(packageId: string): Observable<PackageDetails> {

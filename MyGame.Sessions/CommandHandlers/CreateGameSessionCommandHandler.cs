@@ -28,7 +28,7 @@ public class CreateGameSessionCommandHandler(
             Showman = new SessionParticipant
             {
                 Id = showman.Id,
-                DisplayName = showman.DisplayName,
+                DisplayName = showman.NickName,
                 Avatar = showman.Avatar
             },
             Players = [],

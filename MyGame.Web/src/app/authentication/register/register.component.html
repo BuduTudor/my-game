@@ -1,65 +1,83 @@
-<div class="vh-100">
-  <div class="container h-100">
-    <div class="d-flex h-100 justify-content-center flex-column">
-      <div class="row">
-        <form class="col" [formGroup]="registerForm" (ngSubmit)="handleSubmit()">
-          <div class="mb-3">
-            <label for="username"><b>{{ "Portal.Username" | translate }}</b></label>
-            <input
-              id="username"
-              name="username"
-              type="text"
-              class="form-control"
-              [class.is-invalid]="registerForm.get('username')?.invalid && registerForm.get('username')?.touched"
-              formControlName="username" />
-          </div>
-          <div class="mb-3">
-            <label for="password"><b>{{ "Portal.Password" | translate }}</b></label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              class="form-control"
-              [class.is-invalid]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched"
-              formControlName="password" />
-            @if (registerForm.get('password')?.invalid && registerForm.get('password')?.touched && registerForm.get('password')?.errors?.minlength) {
-              <div class="text-danger">
-                {{ "Portal.PasswordLengthError" | translate }}
-              </div>
-            }
-          </div>
-          <div class="mb-3">
-            <label for="confirmPassword"><b>{{ "Portal.ConfirmPassword" | translate }}</b></label>
-            <input
-              id="confirmPassword"
-              name="confirmPassword"
-              type="password"
-              class="form-control"
-              [class.is-invalid]="registerForm.get('confirmPassword')?.invalid && registerForm.get('confirmPassword')?.touched"
-              formControlName="confirmPassword" />
-            @if (registerForm.invalid && registerForm.get('confirmPassword')?.touched && registerForm.errors?.passwordsDontMatch) {
-              <div class="text-danger">
-                {{ "Portal.PasswordsDoNotMatchError" | translate }}
-              </div>
-            }
-          </div>
-          <div class="mb-3">
-            <label for="language"><b>{{ "Portal.Language" | translate }}</b></label>
-            <select class="form-select form-control" id="language" name="language" formControlName="language">
-              <option value="en">{{ "Portal.English" | translate }}</option>
-              <option value="ru">{{ "Portal.Russian" | translate }}</option>
-            </select>
-          </div>
-          <div class="mb-3">
-            <button type="submit" class="btn btn-primary" [disabled]="registerForm.invalid">
-              {{ "Portal.Register" | translate }}
-            </button>
-          </div>
-          <div class="mb-3">
-            <div>{{ "Portal.AlreadyHaveAnAccount" | translate }} <a [routerLink]="['/login']" class="link-primary">{{ "Portal.Login" | translate }}</a></div>
-          </div>
-        </form>
-      </div>
+<div class="flex h-screen items-center justify-center p-4">
+  <form class="w-full max-w-sm space-y-4" [formGroup]="registerForm" (ngSubmit)="handleSubmit()">
+    <h1 class="text-7xl text-center">MyGame</h1>
+
+    <div>
+      <label for="username" class="mb-1 block font-medium text-lg">
+        {{ "Portal.Username" | translate }}
+      </label>
+      <input id="username"
+             name="username"
+             type="text"
+             formControlName="username"
+             [class]="inputClass(registerForm.get('username'))"
+             autocomplete/>
+      <mg-form-error [control]="registerForm.get('username')" error="required" message="Portal.Required" />
+      <mg-form-error [control]="registerForm.get('username')" error="email" message="Portal.InvalidEmail" />
     </div>
-  </div>
+
+    <div>
+      <label for="password" class="mb-1 block font-medium text-lg">
+        {{ "Portal.Password" | translate }}
+      </label>
+      <input id="password"
+             name="password"
+             type="password"
+             formControlName="password"
+             [class]="inputClass(registerForm.get('password'))"
+             autocomplete/>
+      <mg-form-error [control]="registerForm.get('password')" error="required" message="Portal.Required" />
+    </div>
+
+    <div>
+      <label for="confirmPassword" class="mb-1 block font-medium text-lg">
+        {{ "Portal.ConfirmPassword" | translate }}
+      </label>
+      <input id="confirmPassword"
+             name="confirmPassword"
+             type="password"
+             formControlName="confirmPassword"
+             [class]="inputClass(registerForm.get('confirmPassword'))"
+             autocomplete/>
+
+      <mg-form-error [control]="registerForm.get('confirmPassword')" error="required" message="Portal.Required" />
+      <mg-form-error
+        [control]="registerForm"
+        error="passwordsDontMatch"
+        [touchedControl]="registerForm.get('confirmPassword')"
+        message="Portal.PasswordsDoNotMatchError" />
+    </div>
+
+    <div>
+      <label for="nickName" class="mb-1 block font-medium text-lg">
+        {{ "Portal.NickName" | translate }}
+      </label>
+      <input id="nickName"
+             name="nickName"
+             type="text" formControlName="nickName"
+             [class]="inputClass(registerForm.get('nickName'))" />
+      <mg-form-error [control]="registerForm.get('nickName')" message="Portal.Required" />
+    </div>
+
+    <div>
+      <label for="language" class="mb-1 block font-medium text-lg"><b>{{ "Portal.Language" | translate }}</b></label>
+      <select id="language" name="language" [class]="inputClass(registerForm.get('language'))" formControlName="language">
+        <option value="en">{{ "Portal.English" | translate }}</option>
+        <option value="ru">{{ "Portal.Russian" | translate }}</option>
+      </select>
+    </div>
+    <button type="submit"
+            [disabled]="registerForm.invalid"
+            class="w-full"
+            [class]="btnClass('primary')">
+      {{ "Portal.Register" | translate }}
+    </button>
+
+    <div>
+      {{ "Portal.AlreadyHaveAnAccount" | translate }}
+      <a [routerLink]="['/login']" class="text-accent-400 underline hover:no-underline">
+        <span class="text-white">{{ "Portal.Login" | translate }}</span>
+      </a>
+    </div>
+  </form>
 </div>

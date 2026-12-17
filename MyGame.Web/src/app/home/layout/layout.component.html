@@ -1,6 +1,27 @@
-<div class="vh-100">
-  <app-navbar></app-navbar>
-  <div class="container">
-    <router-outlet></router-outlet>
+<div class="grid grid-cols-6 h-screen w-screen">
+  <div class="flex flex-col border-e-2 col-span-2">
+    <mg-sessions-list></mg-sessions-list>
+  </div>
+  <div class="flex flex-col col-span-3 min-h-0">
+    <div class="flex justify-end px-8 border-b-2 items-center h-16 shrink-0 gap-4">
+      <a type="button"
+         [class]="btnClass('primary')"
+         [routerLink]="['/packages/upload']"
+         routerLinkActive="bg-blue-400!">
+        {{ "Portal.UploadPackage" | translate }}
+      </a>
+      <a type="button"
+         [class]="btnClass('primary')"
+         [routerLink]="['/sessions/create']"
+         routerLinkActive="bg-blue-400!">
+        {{ "Portal.CreateSession" | translate }}
+      </a>
+    </div>
+    <div class="flex-1 min-h-0 overflow-y-auto p-8">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+  <div class="flex flex-col min-h-0 border-s-2 overflow-hidden">
+    <mg-profile></mg-profile>
   </div>
 </div>

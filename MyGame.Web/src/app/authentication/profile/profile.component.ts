@@ -1,19 +1,29 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { NonNullableFormBuilder, FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
 import { Profile } from '../models/profile';
 import { ProfileService } from '../profile.service';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ToastService } from "@/src/app/shared/toasts/toast.service";
+import { btnClass, inputClass } from "@/src/app/shared/forms/ui";
+import { FormErrorComponent } from "@/src/app/shared/forms/form-error.component";
+import { AuthenticationService } from "@/src/app/authentication/authentication.service";
+import { Router } from "@angular/router";
 
 @Component({
-    selector: 'app-profile',
-    templateUrl: './profile.component.html',
-    styleUrls: ['./profile.component.scss'],
-    imports: [ReactiveFormsModule, TranslatePipe],
-    changeDetection: ChangeDetectionStrategy.OnPush
+  selector: 'mg-profile',
+  templateUrl: './profile.component.html',
+  styleUrls: ['./profile.component.scss'],
+  imports: [ReactiveFormsModule, TranslatePipe, FormErrorComponent],
+  host: { class: 'flex flex-col flex-1 min-h-0' }
 })
 export class ProfileComponent implements OnInit {
-  profile!: Profile | null;
+  private profileService = inject(ProfileService);
+  private authService = inject(AuthenticationService);
+  private formBuilder = inject(NonNullableFormBuilder);
+  private toastService = inject(ToastService);
+  private router = inject(Router);
+
+  profile = signal<Profile | null>(null);
   profileForm!: FormGroup<{
     nickName: FormControl<string>,
     avatar: FormControl<string>,
@@ -23,22 +33,22 @@ export class ProfileComponent implements OnInit {
     timeToGiveSecretQuestionAway: FormControl<number>,
     timeToMakeABet: FormControl<number>,
     timeToSelectFinalTheme: FormControl<number>,
-    timeToThinkOnFinalQuestion: FormControl<number>,
-    noPenaltyForWrongAnswer: FormControl<boolean>,
+    timeToThinkOnFinalQuestion: FormControl<number>
   }>;
-  sizeTooLarge: boolean = false;
-
-  constructor(
-    private activatedRoute: ActivatedRoute,
-    private formBuilder: NonNullableFormBuilder,
-    private profileService: ProfileService
-  ) { }
+  sizeTooLarge = signal(false);
 
   ngOnInit(): void {
-    this.activatedRoute.data.subscribe(x => {
-      this.profile = x.profile;
-      this.createForm();
-    });
+    this.profileService
+      .getProfile()
+      .subscribe({
+        next: profile => {
+          this.profile.set(profile);
+          this.createForm();
+        },
+        error: () => {
+          this.toastService.error('Portal.FailedToGetProfile');
+        }
+      })
   }
 
   handleSubmit(): void {
@@ -46,17 +56,23 @@ export class ProfileComponent implements OnInit {
 
     this.profileService
       .updateProfile(profile)
-      .subscribe(() => {
-        this.profile = profile;
-        this.createForm();
+      .subscribe({
+        next: () => {
+          this.profile.set(profile);
+          this.createForm();
+          this.toastService.success('Portal.ProfileSaved');
+        },
+        error: () => {
+          this.toastService.error('Portal.FailedToSaveProfile');
+        }
       });
   }
 
   onAvatarChange(event: any): void {
     const file = event.target.files[0];
-    this.sizeTooLarge = false;
+    this.sizeTooLarge.set(false);
     if (file.size / 1024 > 1024) {
-      this.sizeTooLarge = true;
+      this.sizeTooLarge.set(true);
       return;
     }
 
@@ -68,26 +84,42 @@ export class ProfileComponent implements OnInit {
     };
   }
 
+  signOut() {
+    this.authService.signOut()
+      .subscribe({
+        next: () => {
+          this.profileService.resetProfile();
+          return this.router.navigate(['/login']);
+        },
+        error: () => {
+          this.toastService.error('Portal.FailedToSignOut');
+        }
+      });
+  }
+
   private createForm() {
-    if (this.profile == null) return;
+    const profile = this.profile();
+
+    if (profile == null) return;
+
     this.profileForm = this.formBuilder.group({
-      nickName: [this.profile.nickName, Validators.required],
-      avatar: [this.profile.avatar],
-      language: [this.profile.language, Validators.required],
-      timeToChooseQuestionByPlayers: [this.profile.timeToChooseQuestionByPlayers],
-      timeToAnswerQuestion: [this.profile.timeToAnswerQuestion],
-      timeToGiveSecretQuestionAway: [this.profile.timeToGiveSecretQuestionAway],
-      timeToMakeABet: [this.profile.timeToMakeABet],
-      timeToSelectFinalTheme: [this.profile.timeToSelectFinalTheme],
-      timeToThinkOnFinalQuestion: [this.profile.timeToThinkOnFinalQuestion],
-      noPenaltyForWrongAnswer: [this.profile.noPenaltyForWrongAnswer],
+      nickName: [profile.nickName, Validators.required],
+      avatar: [profile.avatar],
+      language: [profile.language, Validators.required],
+      timeToChooseQuestionByPlayers: [profile.timeToChooseQuestionByPlayers],
+      timeToAnswerQuestion: [profile.timeToAnswerQuestion],
+      timeToGiveSecretQuestionAway: [profile.timeToGiveSecretQuestionAway],
+      timeToMakeABet: [profile.timeToMakeABet],
+      timeToSelectFinalTheme: [profile.timeToSelectFinalTheme],
+      timeToThinkOnFinalQuestion: [profile.timeToThinkOnFinalQuestion]
     });
   }
 
   private getFormValue(): Profile {
+    const profile = this.profile();
     return {
-      id: this.profile?.id || '',
-      username: '',
+      id: profile?.id || '',
+      username: profile?.username || '',
       nickName: this.profileForm.value.nickName!,
       avatar: this.profileForm.value.avatar!,
       language: this.profileForm.value.language!,
@@ -96,8 +128,10 @@ export class ProfileComponent implements OnInit {
       timeToGiveSecretQuestionAway: this.profileForm.value.timeToGiveSecretQuestionAway!,
       timeToMakeABet: this.profileForm.value.timeToMakeABet!,
       timeToSelectFinalTheme: this.profileForm.value.timeToSelectFinalTheme!,
-      timeToThinkOnFinalQuestion: this.profileForm.value.timeToThinkOnFinalQuestion!,
-      noPenaltyForWrongAnswer: this.profileForm.value.noPenaltyForWrongAnswer!
+      timeToThinkOnFinalQuestion: this.profileForm.value.timeToThinkOnFinalQuestion!
     };
   }
+
+  protected readonly inputClass = inputClass;
+  protected readonly btnClass = btnClass;
 }

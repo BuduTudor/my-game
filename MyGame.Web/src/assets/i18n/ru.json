@@ -34,7 +34,7 @@
     "NoAccount": "Нет аккаунта?",
     "Register": "Зарегистрироваться",
     "PasswordsDoNotMatchError": "Пароли не совпадают",
-    "PasswordLengthError": "Пароль должен быть длиной как минимум 8 знаков",
+    "PasswordLengthError": "Пароль должен быть длиной как минимум {{requiredLength}} знаков",
     "Save": "Сохранить",
     "NickName": "Никнейм",
     "AvatarUpload": "Аватар (Макс 1МБ)",
@@ -46,9 +46,10 @@
     "TimeToSelectAFinalTheme": "Время на выбор финальной темы",
     "TimeToThinkOnFinalQuestion": "Время на ответ на финальный вопрос",
     "NoPenaltyForWrongAnswer": "Без штрафа за неправильный ответ",
-    "NumberOfPlayers": "Количество игроков",
+    "MaximumNumberOfPlayers": "Максимальное количество игроков",
     "Create": "Создать",
     "PackageName": "Название пака",
+    "Package": "Пака",
     "GameSettings": "Настройки моих игр",
     "Language": "Язык",
     "English": "Английский",
@@ -62,7 +63,19 @@
     "Right": "Направо",
     "ProcessingTheme": "Обрабатывается тема: {{name}}",
     "DurationLookup": "Определение длины воспроизведения для медиафайла типа: {{mediaType}}",
-    "AlreadyHaveAnAccount": "Уже есть аккаунт?"
+    "AlreadyHaveAnAccount": "Уже есть аккаунт?",
+    "TotalSessions": "Всего игровых сессий",
+    "FailedToLoadSessionDetails": "Не удалось загрузить данные игровой сессии",
+    "CreateSession": "Создать игровую сессию",
+    "FailedToGetProfile": "Не удалось получить профиль",
+    "FailedToSaveProfile": "Не удалось сохранить профиль",
+    "FailedToSignOut": "Не удалось выйти из аккаунта",
+    "FailedToRegister": "Не удалось зарегистрироваться",
+    "ProfileSaved": "Профиль сохранен",
+    "Required": "Обязательное поле",
+    "InvalidEmail": "Неверный адрес электронной почты",
+    "FailedToLoadPackages": "Не удалось загрузить пакеты",
+    "FailedToChangePlayerScore": "Не удалось изменить очки игрока"
   },
   "Game": {
     "RightAnswer": "Правильный ответ",
@@ -110,5 +123,7 @@
     "VideoNotFound": "Видео не найдено",
     "HtmlNotFound": "Html не найден",
     "NoQuestion": "Вопроса нет"
-  }
+  },
+  "common": { "yes": "Да", "no": "Нет" },
+  "modals": { "confirmation": { "title": "Вы уверены, что хотите выполнить эту операцию?" } }
 }

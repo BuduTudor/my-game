@@ -4,6 +4,7 @@ import { SessionStateService } from "@/src/app/sessions/session-state.service";
 import { ProfileService } from "@/src/app/authentication/profile.service";
 import { SessionRunningState } from "@/src/app/sessions/models/session-running-state";
 import { SessionActionKind } from "@/src/app/sessions/models/session-action-kind";
+import { btnClass } from "@/src/app/shared/forms/ui";
 
 @Component({
   imports: [TranslatePipe],
@@ -31,7 +32,10 @@ export class SessionQuestionPriceComponent {
 
   min = computed(() => this.priceSet()?.Minimum ?? 0);
   max = computed(() => this.priceSet()?.Maximum ?? 0);
-  step = computed(() => this.priceSet()?.Step ?? 0);
+  step = computed(() => {
+    const step = this.priceSet()?.Step ?? 0;
+    return step > 0 ? step : (this.priceSet()?.Maximum ?? 0) - (this.priceSet()?.Minimum ?? 0);
+  });
   canReducePrice = computed(() => this.canExecuteActions() && this.price() > this.min());
   canIncreasePrice = computed(() => this.canExecuteActions() && this.price() < this.max());
   canExecuteActions = computed(() => this.sessionStateService.state().RunningState == SessionRunningState.Running)
@@ -60,4 +64,6 @@ export class SessionQuestionPriceComponent {
 
     this.sessionStateService.sessionHub()?.submitQuestionPrice(this.price());
   }
+
+  protected readonly btnClass = btnClass;
 }

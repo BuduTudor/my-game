@@ -4,7 +4,7 @@ namespace MyGame.Security.Contracts.Commands;
 
 public class UpdateProfileCommand : ICommand
 {
-    public string? NickName { get; set; }
+    public string NickName { get; set; } = string.Empty;
     public string? Avatar { get; set; }
     public string Language { get; set; } = "en";
     public int TimeToChooseQuestionByPlayers { get; set; } = 15;
@@ -13,5 +13,4 @@ public class UpdateProfileCommand : ICommand
     public int TimeToMakeABet { get; set; }
     public int TimeToSelectFinalTheme { get; set; } = 30;
     public int TimeToThinkOnFinalQuestion { get; set; } = 30;
-    public bool NoPenaltyForWrongAnswer { get; set; } = false;
 }

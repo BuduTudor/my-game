@@ -6,6 +6,7 @@ import { SessionRunningState } from "@/src/app/sessions/models/session-running-s
 import { PackageAnswerType } from "@/src/app/packages/models/package-answer-type";
 import { SessionActionKind } from "@/src/app/sessions/models/session-action-kind";
 import { SessionPlayAreaState } from "@/src/app/sessions/models/session-play-area-state";
+import { btnClass } from "@/src/app/shared/forms/ui";
 
 @Component({
   imports: [
@@ -46,4 +47,6 @@ export class SessionQuestionShowmanAnswerComponent {
 
     this.sessionStateService.sessionHub()?.submitAnswerCorrectness(correct);
   }
+
+  protected readonly btnClass = btnClass;
 }

@@ -3,10 +3,10 @@
     @switch (question()!.AnswerType) {
       @case (PackageAnswerType.Text) {
         <div class="question-text-input">
-          <input id="text-answer-input" name="text-answer-input" class="form-control"
-            [disabled]="!canExecuteActions()"
+          <input id="text-answer-input" name="text-answer-input" [class]="inputClass(null)"
+                 [disabled]="!canExecuteActions()"
             (input)="onTextInput($event)">
-          <button type="button" class="btn btn-primary"
+          <button type="button" [class]="btnClass('primary')"
                   [disabled]="!canExecuteActions() || textInput() == null"
                   (click)="submitText()">
             {{ "Game.SubmitAnswer" | translate }}
@@ -15,11 +15,11 @@
       }
       @case (PackageAnswerType.Number) {
         <div class="question-number-input">
-          <input id="number-answer-input" name="number-answer-input" class="form-control"
+          <input id="number-answer-input" name="number-answer-input" [class]="inputClass(null)"
             type="number"
             [disabled]="!canExecuteActions()"
             (input)="onNumberInput($event)">
-          <button type="button" class="btn btn-primary number-submit"
+          <button type="button" [class]="btnClass('primary')" class="number-submit"
             [disabled]="!canExecuteActions() || numberInput() == null"
             (click)="submitNumber()">
             {{ "Game.SubmitAnswer" | translate }}

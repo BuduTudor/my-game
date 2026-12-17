@@ -1,5 +1,5 @@
 <div class="player-box" [ngClass]="{ 'player-box-showman': showman() }">
-  <div class="player-box-nick-name" [ngClass]="{ 'player-box-nick-name-selecting': isSelecting(), 'player-box-nick-name-selectable': isSelectable(), 'player-box-intent': hasIntention() }">
+  <div class="player-box-nick-name" [ngClass]="{ 'player-box-nick-name-selecting': isSelecting(), 'player-box-nick-name-selectable': canBeSelectedByActor(), 'player-box-intent': hasIntention() }">
     @if (!player().Free) {
       <div>
         @if (player().IsDisconnected) {
@@ -23,7 +23,8 @@
       @if (canChangeReadiness()) {
         <button
           type="button"
-          class="btn btn-primary"
+          class="w-full"
+          [class]="btnClass('secondary')"
           (click)="onReadyClick()">
           @if (player().IsReady) {
             {{ "Game.Ready" | translate }}
@@ -32,7 +33,7 @@
           }
         </button>
       } @else {
-        <span>
+        <span class="text-xl">
           @if (player().IsReady) {
             {{ "Game.Ready" | translate }}
           } @else {

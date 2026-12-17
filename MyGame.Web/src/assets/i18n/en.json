@@ -34,7 +34,7 @@
     "NoAccount": "Don't have an account yet?",
     "Register": "Register",
     "PasswordsDoNotMatchError": "The passwords do not match",
-    "PasswordLengthError": "The password must be at least 8 characters",
+    "PasswordLengthError": "The password must be at least {{requiredLength}} characters",
     "Save": "Save",
     "NickName": "Nick Name",
     "AvatarUpload": "Avatar (Max 1MB)",
@@ -42,12 +42,13 @@
     "TimeToChooseQuestionByPlayers": "Time To Choose Question by Players",
     "TimeToAnswerAQuestion": "Time To Answer A Question",
     "TimeToGiveASecretQuestionAway": "Time To Give A Secret Question Away",
-    "TimeToMakeABet": "TimeToMakeABet",
+    "TimeToMakeABet": "Time To Make a Bet",
     "TimeToSelectAFinalTheme": "Time To Select A Final Theme",
     "TimeToThinkOnFinalQuestion": "Time To Think On Final Question",
     "NoPenaltyForWrongAnswer": "No Penalty For Wrong Answer",
-    "NumberOfPlayers": "Number of players",
+    "MaximumNumberOfPlayers": "Maximum Number of players",
     "Create": "Create",
+    "Package": "Package",
     "PackageName": "Package name",
     "GameSettings": "Game settings",
     "Language": "Language",
@@ -62,7 +63,19 @@
     "Finished": "Package processing finished. Redirecting in 5 seconds ...",
     "Left": "Left",
     "Right": "Right",
-    "AlreadyHaveAnAccount": "Already have an account?"
+    "AlreadyHaveAnAccount": "Already have an account?",
+    "TotalSessions": "Total Sessions",
+    "FailedToLoadSessionDetails": "Failed to load session details",
+    "CreateSession": "Create Session",
+    "FailedToGetProfile": "Failed to get profile",
+    "FailedToSaveProfile": "Failed to save profile",
+    "FailedToSignOut": "Failed to sign out",
+    "FailedToRegister": "Failed to register",
+    "ProfileSaved": "Profile saved",
+    "Required": "Required",
+    "InvalidEmail": "Invalid email address",
+    "FailedToLoadPackages": "Failed to load packages",
+    "FailedToChangePlayerScore": "Failed to change player score"
   },
   "Game": {
     "RightAnswer": "Right Answer",
@@ -110,5 +123,7 @@
     "VideoNotFound": "Video not found",
     "HtmlNotFound": "Html not found",
     "NoQuestion": "No question"
-  }
+  },
+  "common": { "yes": "Yes", "no": "No" },
+  "modals": { "confirmation": { "title": "Are you sure you want to execute this operation?" } }
 }

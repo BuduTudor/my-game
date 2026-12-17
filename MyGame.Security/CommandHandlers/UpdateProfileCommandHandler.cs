@@ -21,7 +21,6 @@ public class UpdateProfileCommandHandler(IDbContextFactory<MyGameContext> contex
 
         user.NickName = command.NickName;
         user.Language = command.Language;
-        user.NoPenaltyForWrongAnswer = command.NoPenaltyForWrongAnswer;
         user.TimeToAnswerQuestion = command.TimeToAnswerQuestion;
         user.TimeToChooseQuestionByPlayers = command.TimeToChooseQuestionByPlayers;
         user.TimeToGiveSecretQuestionAway = command.TimeToGiveSecretQuestionAway;

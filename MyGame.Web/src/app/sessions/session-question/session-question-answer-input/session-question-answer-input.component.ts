@@ -7,6 +7,7 @@ import { PackageAnswerType } from "@/src/app/packages/models/package-answer-type
 import { ProfileService } from "@/src/app/authentication/profile.service";
 import { NgClass } from "@angular/common";
 import { PackageQuestionType } from "@/src/app/packages/models/package-question-type";
+import { btnClass, inputClass } from "@/src/app/shared/forms/ui";
 
 @Component({
   imports: [TranslatePipe, NgClass],
@@ -75,7 +76,6 @@ export class SessionQuestionAnswerInputComponent {
       return;
     }
 
-    console.log(raw);
     this.textInput.set(raw);
   }
 
@@ -109,4 +109,7 @@ export class SessionQuestionAnswerInputComponent {
 
     this.sessionStateService.sessionHub()?.submitAnswer(index, null);
   }
+
+  protected readonly btnClass = btnClass;
+  protected readonly inputClass = inputClass;
 }

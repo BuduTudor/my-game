@@ -46,15 +46,14 @@ public class Module : DependencyModule
             {
                 OnMessageReceived = context =>
                 {
-                    var accessToken = context.Request.Query["access_token"];
-                    if (string.IsNullOrEmpty(accessToken)) return Task.CompletedTask;
-
-                    if (context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+                    if (string.IsNullOrEmpty(context.Token) &&
+                        !context.Request.Headers.Authorization.ToString().StartsWith("Bearer "))
                     {
-                        // Read the token out of the query string
-                        context.Token = accessToken;
+                        if (!string.IsNullOrEmpty(context.Request.Cookies[AuthCookie.Name]))
+                        {
+                            context.Token = context.Request.Cookies[AuthCookie.Name];
+                        }
                     }
-
                     return Task.CompletedTask;
                 }
             };

@@ -26,7 +26,6 @@ public class GetProfileInfoQueryHandler(IDbContextFactory<MyGameContext> context
             NickName = user.NickName,
             Avatar = user.Avatar,
             Language = user.Language,
-            NoPenaltyForWrongAnswer = user.NoPenaltyForWrongAnswer,
             TimeToAnswerQuestion = user.TimeToAnswerQuestion,
             TimeToChooseQuestionByPlayers = user.TimeToChooseQuestionByPlayers,
             TimeToGiveSecretQuestionAway = user.TimeToGiveSecretQuestionAway,

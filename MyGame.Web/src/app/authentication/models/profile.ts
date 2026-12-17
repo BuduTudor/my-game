@@ -10,5 +10,4 @@ export interface Profile {
   timeToMakeABet: number;
   timeToSelectFinalTheme: number;
   timeToThinkOnFinalQuestion: number;
-  noPenaltyForWrongAnswer: boolean;
 }

@@ -10,27 +10,17 @@ public class SessionNotStartedState : CommonSessionState
 {
     protected override void HandleStateSpecificCommand(Session session, object command, IUserContext userContext)
     {
-        if (command is StartSessionCommand)
+        switch (command)
         {
-            if (session.GameState.Showman.Id != userContext.Id ||
-                session.GameState.Players.Count == 0) return;
-            
-            StartSession(session);
-        }
-        else if (command is ChangePlayerReadinessCommand)
-        {
-            var player = session.GameState.Players.FirstOrDefault(x => x.Id == userContext.Id);
-            if (player == null) return;
-
-            if (player.IsReady)
+            case StartSessionCommand:
             {
-                player.IsReady = false;
-                session.AddEvent(new PlayerReady { PlayerId = player.Id });
+                HandleStart(session, userContext);
+                break;
             }
-            else
+            case ChangePlayerReadinessCommand:
             {
-                player.IsReady = true;
-                session.AddEvent(new PlayerNotReady { PlayerId = player.Id });
+                HandlePlayerReadiness(session, userContext);
+                break;
             }
         }
     }
@@ -45,11 +35,39 @@ public class SessionNotStartedState : CommonSessionState
         }
     }
 
+    private static void HandleStart(Session session, IUserContext userContext)
+    {
+        var state = session.GameState;
+        if (state.Showman.Id != userContext.Id ||
+            state.Players.Count == 0) return;
+        
+        StartSession(session);
+    }
+    
     private static void StartSession(Session session)
     {
-        session.GameState.RunningState = SessionRunningState.Running;
+        var state = session.GameState;
+        state.RunningState = SessionRunningState.Running;
         session.TransitionToNextRound();
         session.AddEvent(new SessionStarted());
         session.State = new PresentingRoundState(session);
+    }
+
+    private static void HandlePlayerReadiness(Session session, IUserContext userContext)
+    {
+        var state = session.GameState;
+        var player = state.Players.FirstOrDefault(x => x.Id == userContext.Id);
+        if (player == null) return;
+
+        if (player.IsReady)
+        {
+            player.IsReady = false;
+            session.AddEvent(new PlayerReady { PlayerId = player.Id });
+        }
+        else
+        {
+            player.IsReady = true;
+            session.AddEvent(new PlayerNotReady { PlayerId = player.Id });
+        }
     }
 }

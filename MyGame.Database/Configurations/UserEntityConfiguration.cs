@@ -17,6 +17,10 @@ public class UserEntityConfiguration : IEntityTypeConfiguration<UserEntity>
             .IsRequired()
             .HasMaxLength(128);
         
+        builder.Property(x => x.NickName)
+            .IsRequired()
+            .HasMaxLength(128);
+        
         builder.Property(x => x.Password)
             .IsRequired()
             .HasMaxLength(1024);
@@ -30,7 +34,5 @@ public class UserEntityConfiguration : IEntityTypeConfiguration<UserEntity>
 
         builder.Property(x => x.Avatar)
             .HasMaxLength(512);
-
-        builder.Ignore(x => x.DisplayName);
     }
 }

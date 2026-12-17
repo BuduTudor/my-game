@@ -39,7 +39,8 @@ internal class GameSessionDatabasePersistenceService(
                 .Where(x => x.Id == eventsBatch.SessionId)
                 .ExecuteUpdateAsync(x => x
                     .SetProperty(y => y.FinishedAt, eventsBatch.IsFinished ? eventsBatch.LastEventOccurredAt : null)
-                    .SetProperty(y => y.CurrentRound, eventsBatch.CurrentRound), cancellationToken);
+                    .SetProperty(y => y.CurrentRound, eventsBatch.CurrentRound)
+                    .SetProperty(y => y.MaximumNumberOfPlayers, eventsBatch.MaximumNumberOfPlayers), cancellationToken);
             await context.SessionState
                 .Where(x => x.SessionId == eventsBatch.SessionId)
                 .ExecuteUpdateAsync(x => x

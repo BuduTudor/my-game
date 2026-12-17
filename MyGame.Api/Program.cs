@@ -103,9 +103,14 @@ app.UseCors("Any");
 app.UseDefaultFiles();
 
 app.UseStaticFiles();
+var packagesPath = Path.Combine(storageOptions.Path, "Packages");
+if (!Directory.Exists(packagesPath))
+{
+    Directory.CreateDirectory(packagesPath);
+}
 app.UseStaticFiles(new StaticFileOptions
 {
-    FileProvider = new PhysicalFileProvider(Path.Combine(storageOptions.Path, "Packages")),
+    FileProvider = new PhysicalFileProvider(packagesPath),
     RequestPath = new PathString("/package/assets"),
     OnPrepareResponse = ctx =>
     {
@@ -113,9 +118,14 @@ app.UseStaticFiles(new StaticFileOptions
             "Cache-Control", "public, max-age=604800");
     }
 });
+var avatarsPath = Path.Combine(storageOptions.Path, "Avatars");
+if (!Directory.Exists(avatarsPath))
+{
+    Directory.CreateDirectory(avatarsPath);
+}
 app.UseStaticFiles(new StaticFileOptions
 {
-    FileProvider = new PhysicalFileProvider(Path.Combine(storageOptions.Path, "Avatars")),
+    FileProvider = new PhysicalFileProvider(avatarsPath),
     RequestPath = new PathString("/avatars")
 });
 
@@ -129,5 +139,7 @@ app.MapControllers();
 
 app.MapHub<SessionHub>("/hubs/session");
 app.MapHub<PackageUploadHub>("/hubs/packageUpload");
+
+app.MapFallbackToFile("index.html");
 
 app.Run();

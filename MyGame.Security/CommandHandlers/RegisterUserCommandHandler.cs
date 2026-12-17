@@ -25,6 +25,7 @@ public class RegisterUserCommandHandler(IMediator mediator, IDbContextFactory<My
         {
             Id = Guid.NewGuid(),
             Username = command.Username,
+            NickName = command.NickName,
             Password = password,
             Language = command.Language
         };

@@ -18,7 +18,7 @@ internal class StorageService(IOptions<StorageOptions> storageOptions) : IStorag
         }
 
         var fullPath = Path.Combine(directory, fileName);
-        using var stream = File.Create(fullPath);
+        await using var stream = File.Create(fullPath);
         await file.CopyToAsync(stream);
 
         return fullPath;

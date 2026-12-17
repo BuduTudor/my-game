@@ -1,51 +1,49 @@
-<form class="container-fluid" [formGroup]="sessionForm" (ngSubmit)="handleSubmit()">
-  <div class="row">
-    <div class="col">
-      <div class="mb-3">
-        <label for="name"><b>{{ "Portal.GameName" | translate }}</b></label>
-        <input
-          id="name"
-          name="name"
-          type="text"
-          class="form-control"
-          [class.is-invalid]="sessionForm.get('name')?.invalid && sessionForm.get('name')?.touched"
-          formControlName="name" />
-      </div>
-      <div class="mb-3">
-        <label for="maximumNumberOfPlayers"><b>{{ "Portal.NumberOfPlayers" | translate }}</b></label>
-        <input
-          id="maximumNumberOfPlayers"
-          name="maximumNumberOfPlayers"
-          type="number"
-          min="1"
-          max="8"
-          class="form-control"
-          [class.is-invalid]="sessionForm.get('maximumNumberOfPlayers')?.invalid && sessionForm.get('maximumNumberOfPlayers')?.touched"
-          formControlName="maximumNumberOfPlayers" />
-      </div>
-      <div class="mb-3">
-        <button type="submit" class="btn btn-primary" [disabled]="sessionForm.invalid || processingInProgress()">
-          {{ "Portal.Create" | translate }}
-        </button>
-      </div>
+<div class="flex w-full justify-center">
+  <form class="w-xl" [formGroup]="sessionForm" (ngSubmit)="handleSubmit()">
+    <div>
+      <label for="name" class="mb-1 block font-medium text-lg">
+        {{ "Portal.GameName" | translate }}
+      </label>
+      <input id="name"
+             name="name"
+             type="text"
+             formControlName="name"
+             autocomplete="off"
+             [class]="inputClass(sessionForm.get('name'))" />
+      <mg-form-error [control]="sessionForm.get('name')" error="required" message="Portal.Required" />
     </div>
-    <div class="col">
-      @if (package() != null) {
-        <h2 class="text-center">{{package()?.name}}</h2>
-        <accordion>
-          @for (round of package()?.rounds; track $index) {
-            <accordion-group [heading]="round.name">
-              <ul class="list-group">
-                @for (theme of round.themes; track $index) {
-                  <li class="list-group-item">
-                    {{theme}}
-                  </li>
-                }
-              </ul>
-            </accordion-group>
-          }
-        </accordion>
-      }
+    <div class="mt-3">
+      <label for="maximumNumberOfPlayers" class="mb-1 block font-medium text-lg">
+        {{ "Portal.MaximumNumberOfPlayers" | translate }}
+      </label>
+      <input id="maximumNumberOfPlayers"
+             name="maximumNumberOfPlayers"
+             type="number"
+             min="1"
+             max="8"
+             formControlName="maximumNumberOfPlayers"
+             [class]="inputClass(sessionForm.get('maximumNumberOfPlayers'))" />
     </div>
-  </div>
-</form>
+    <div class="mt-3">
+      <label for="package" class="mb-1 block font-medium text-lg">
+        {{ "Portal.Package" | translate }}
+      </label>
+      <select id="packageId"
+              name="packageId"
+              formControlName="packageId"
+              [class]="inputClass(sessionForm.get('packageId'))">
+        @for (pack of packages(); track pack.id) {
+          <option [value]="pack.id">{{pack.name}}</option>
+        }
+      </select>
+      <mg-form-error [control]="sessionForm.get('packageId')" error="required" message="Portal.Required" />
+    </div>
+    <div class="text-right mt-3">
+      <button type="submit" [disabled]="sessionForm.invalid"
+              [class]="btnClass('primary')">
+        {{ "Portal.Create" | translate }}
+      </button>
+    </div>
+  </form>
+</div>
+
