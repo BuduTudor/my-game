@@ -33,6 +33,7 @@ import { SessionNoQuestionComponent } from "@/src/app/sessions/session-no-questi
 import { SessionPlayerAnswerComponent } from "@/src/app/sessions/session-player-answer/session-player-answer.component";
 import { SessionThemeRemovalComponent } from "@/src/app/sessions/session-theme-removal/session-theme-removal.component";
 import { ToastService } from "@/src/app/shared/toasts/toast.service";
+import { PackagesService } from "@/src/app/packages/packages.service";
 
 @Component({
   selector: 'mg-session',
@@ -66,6 +67,7 @@ export class SessionComponent implements OnInit, OnDestroy {
   private sessionStateService = inject(SessionStateService);
   private profileService = inject(ProfileService);
   private toastService = inject(ToastService);
+  private packagesService = inject(PackagesService);
   private sessionHub = signal<SessionHub | null>(null);
   private isSendingIntentionToAnswer = signal(false);
   private canIntentToAnswer = computed(() => {
@@ -118,6 +120,7 @@ export class SessionComponent implements OnInit, OnDestroy {
 
       this.sessionHub.set(sessionHub);
       this.sessionStateService.initialize(joinResult.State, joinResult.Package, sessionHub);
+      this.packagesService.precache(joinResult.Package);
     } catch (error) {
       this.toastService.error('Portal.CouldNotJoinSession');
       this.router.navigate(['/sessions/details', sessionId]);
