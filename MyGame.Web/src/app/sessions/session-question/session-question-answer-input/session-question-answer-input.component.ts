@@ -36,6 +36,8 @@ export class SessionQuestionAnswerInputComponent {
       player != null &&
       player.ChosenOption == null;
 
+    if (question.AnswerType == PackageAnswerType.Point) return false;
+
     return player != null &&
       player.WrittenAnswer == null &&
       (question.QuestionType === PackageQuestionType.WithStakeForAll || question.QuestionType === PackageQuestionType.ForAll) &&

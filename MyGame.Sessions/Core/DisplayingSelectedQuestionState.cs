@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using MyGame.Packages.Contracts.Models;
 using MyGame.Security.Contracts.Services;
@@ -268,7 +269,21 @@ public class DisplayingSelectedQuestionState : CommonSessionState
                 price = 0;
             }
         }
-        
+        else if (question.AnswerType == AnswerType.Point)
+        {
+            if (command.Text == null || state.Action.Kind != SessionActionKind.WriteAnswer) return;
+
+            player.PointAnswer = command.Text;
+            if (!TryParseRightPoint(question.RightAnswer, out var rightX, out var rightY, out var aspectRatio))
+            {
+                price = 0;
+            }
+            else if (TryParsePlayerPoint(command.Text, out var playerX, out var playerY))
+            {
+                correct = IsPointAnswerRight(rightX, rightY, aspectRatio, playerX, playerY, question.AnswerDeviation ?? 0);
+            }
+        }
+
         if (question.QuestionType == QuestionType.NoRisk && !correct)
         {
             price = 0;
@@ -407,5 +422,48 @@ public class DisplayingSelectedQuestionState : CommonSessionState
         var question = session.GetSelectedQuestion();
 
         return player.BetAmount ?? session.GameState.QuestionPrice ?? question?.DisplayPrice ?? 0;
+    }
+
+    private static bool TryParseRightPoint(string? value, out double x, out double y, out double aspectRatio)
+    {
+        x = 0;
+        y = 0;
+        aspectRatio = 1;
+        if (string.IsNullOrWhiteSpace(value)) return false;
+
+        var parts = value.Split(',');
+        if (parts.Length < 2 || parts.Length > 3) return false;
+        if (!double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out x)) return false;
+        if (!double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out y)) return false;
+        if (parts.Length == 3 && !double.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out aspectRatio)) return false;
+
+        return true;
+    }
+
+    private static bool TryParsePlayerPoint(string? value, out double x, out double y)
+    {
+        x = 0;
+        y = 0;
+        if (string.IsNullOrWhiteSpace(value)) return false;
+
+        var parts = value.Split(',');
+        if (parts.Length != 2) return false;
+        if (!double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out x)) return false;
+        if (!double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out y)) return false;
+
+        return true;
+    }
+
+    private static bool IsPointAnswerRight(double rightX, double rightY, double aspectRatio, double playerX, double playerY, double deviation)
+    {
+        if (aspectRatio > 0 && Math.Abs(aspectRatio - 1.0) > double.Epsilon)
+        {
+            rightX *= aspectRatio;
+            playerX *= aspectRatio;
+        }
+
+        var dx = rightX - playerX;
+        var dy = rightY - playerY;
+        return Math.Sqrt(dx * dx + dy * dy) <= Math.Max(0.02, deviation);
     }
 }

@@ -4,7 +4,7 @@ import { SignalrService } from "@/src/app/shared/signalr/signalr.service";
 import { SessionStateService } from "@/src/app/sessions/session-state.service";
 import { SessionHub } from "@/src/app/sessions/session.hub";
 import { SessionSidebarComponent } from "@/src/app/sessions/session-sidebar/session-sidebar.component";
-import { MyGamePlayersComponent } from "@/src/app/sessions/session-players/session-players.component";
+import { SessionPlayersComponent } from "@/src/app/sessions/session-players/session-players.component";
 import { SessionTimerComponent } from "@/src/app/sessions/session-timer/session-timer.component";
 import {
   SessionRoundPresentationComponent
@@ -32,6 +32,7 @@ import {
 import { SessionNoQuestionComponent } from "@/src/app/sessions/session-no-question/session-no-question.component";
 import { SessionPlayerAnswerComponent } from "@/src/app/sessions/session-player-answer/session-player-answer.component";
 import { SessionThemeRemovalComponent } from "@/src/app/sessions/session-theme-removal/session-theme-removal.component";
+import { ToastService } from "@/src/app/shared/toasts/toast.service";
 
 @Component({
   selector: 'mg-session',
@@ -42,7 +43,7 @@ import { SessionThemeRemovalComponent } from "@/src/app/sessions/session-theme-r
   },
   imports: [
     SessionSidebarComponent,
-    MyGamePlayersComponent,
+    SessionPlayersComponent,
     SessionTimerComponent,
     SessionRoundPresentationComponent,
     SessionQuestionsComponent,
@@ -63,6 +64,7 @@ export class SessionComponent implements OnInit, OnDestroy {
   private signalrService = inject(SignalrService);
   private sessionStateService = inject(SessionStateService);
   private profileService = inject(ProfileService);
+  private toastService = inject(ToastService);
   private sessionHub = signal<SessionHub | null>(null);
   private isSendingIntentionToAnswer = signal(false);
   private canIntentToAnswer = computed(() => {
@@ -77,6 +79,11 @@ export class SessionComponent implements OnInit, OnDestroy {
       thisPlayer != null &&
       !thisPlayer.Tried;
   })
+  protected readonly connected = signal(false);
+  protected readonly hasConnection = computed(() => {
+    const hub = this.sessionHub();
+    return hub != null && this.connected();
+  })
 
   ngOnInit(): void {
     this.activatedRoute.params.subscribe(x => {
@@ -89,14 +96,18 @@ export class SessionComponent implements OnInit, OnDestroy {
     this.sessionStateService.clear();
   }
 
-  get sessionJoined() {
-    return this.sessionHub != null;
-  }
-
   private async joinSession(sessionId: string) {
     try {
       const hub = await this.signalrService.createHubConnection('session');
-      hub.onclose(() => this.router.navigate(['/sessions']));
+      this.connected.set(true);
+      hub.onreconnected(() => {
+        location.reload();
+      });
+      hub.onreconnecting(() => this.connected.set(false));
+      hub.onclose(() => {
+        this.toastService.error('Portal.ConnectionLost');
+        this.router.navigate(['/sessions/details', sessionId]);
+      });
       const sessionHub = new SessionHub(hub, sessionId, this.sessionStateService);
       const joinResult = await sessionHub.join();
       if (!joinResult.Successful || joinResult.State == null || joinResult.Package == null) {
@@ -108,8 +119,9 @@ export class SessionComponent implements OnInit, OnDestroy {
       this.sessionHub.set(sessionHub);
       this.sessionStateService.initialize(joinResult.State, joinResult.Package, sessionHub);
     } catch (error) {
+      this.toastService.error('Portal.CouldNotJoinSession');
       console.error('Error joining session:', error);
-      this.router.navigate(['/sessions']);
+      this.router.navigate(['/sessions/details', sessionId]);
     }
   }
 

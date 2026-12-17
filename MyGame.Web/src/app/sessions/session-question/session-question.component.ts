@@ -5,6 +5,8 @@ import { PackageQuestionItem } from "@/src/app/packages/models/package-question-
 import { SessionRunningState } from "@/src/app/sessions/models/session-running-state";
 import { SessionActionKind } from "@/src/app/sessions/models/session-action-kind";
 import { MediaType } from "@/src/app/packages/models/media-type";
+import { PackageAnswerType } from "@/src/app/packages/models/package-answer-type";
+import { ProfileService } from "@/src/app/authentication/profile.service";
 import {
   SessionQuestionTextItemComponent
 } from "@/src/app/sessions/session-question/session-question-text-item/session-question-text-item.component";
@@ -41,6 +43,7 @@ const sameItems = (a: PackageQuestionItem[], b: PackageQuestionItem[]) => a.leng
 })
 export class SessionQuestionComponent {
   private sessionStateService = inject(SessionStateService);
+  private profileService = inject(ProfileService);
 
   visible = computed(() => {
     const state = this.sessionStateService.state();
@@ -62,6 +65,28 @@ export class SessionQuestionComponent {
   });
 
   price = computed(() => this.sessionStateService.state().QuestionPrice ?? this.question()?.DisplayPrice ?? 0)
+
+  pointTarget = computed(() => {
+    const state = this.sessionStateService.state();
+    const question = this.question();
+    if (question == null || question.AnswerType != PackageAnswerType.Point) return false;
+
+    const me = this.profileService.userId();
+    const player = state.Players.find(x => x.Id == me);
+
+    return state.RunningState == SessionRunningState.Running &&
+      player != null &&
+      !player.Tried &&
+      player.PointAnswer == null &&
+      state.Action.Kind == SessionActionKind.WriteAnswer &&
+      (state.Action.Actor == null || state.Action.Actor == me);
+  });
+
+  onPointClicked(point: { x: number, y: number }) {
+    if (!this.pointTarget()) return;
+
+    this.sessionStateService.sessionHub()?.submitAnswer(null, `${point.x},${point.y}`);
+  }
 
   get question() {
     return this.sessionStateService.question;

@@ -182,8 +182,9 @@ public abstract class CommonSessionState : ISessionState
     {
         var state = session.GameState;
         if (!IsShowman(session, userContext)) return;
+        
+        session.TransitionToNextRound();
 
-        state.CurrentRound++;
         session.State = new PresentingRoundState(session);
         session.AddEvent(new PresentingRound { Round = state.CurrentRound });
     }

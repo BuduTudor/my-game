@@ -1,31 +1,55 @@
 @if (visible()) {
   <div class="question-grid">
-    <div class="question-content">
-      @let item = currentItem();
-      @switch (item.MediaType) {
-        @case (MediaType.Text) {
-          <mg-session-question-text-item [item]="item" (finished)="onPartFinished()"></mg-session-question-text-item>
+    @if (isPointReveal()) {
+      <div class="question-point-reveal">
+        @if (pointImage() != null) {
+          <div class="question-point-reveal-image">
+            <img [src]="pointImage()!" alt="Image for the question"/>
+            @let right = rightPoint();
+            @if (right != null) {
+              <div class="question-point-correct"
+                   [style.left.%]="right.x * 100"
+                   [style.top.%]="right.y * 100"
+                   [style.height.%]="pointDeviation() * 200"></div>
+            }
+            @for (answer of pointAnswers(); track answer.player.Id) {
+              <div class="question-point-marker"
+                   [style.left.%]="answer.point.x * 100"
+                   [style.top.%]="answer.point.y * 100"></div>
+            }
+          </div>
+        } @else {
+          {{ "Game.ImageNotFound" | translate }}
         }
-        @case (MediaType.OralText) {
-          <mg-session-question-text-item [item]="item" (finished)="onPartFinished()"></mg-session-question-text-item>
+      </div>
+    } @else {
+      <div class="question-content">
+        @let item = currentItem();
+        @switch (item.MediaType) {
+          @case (MediaType.Text) {
+            <mg-session-question-text-item [item]="item" (finished)="onPartFinished()"></mg-session-question-text-item>
+          }
+          @case (MediaType.OralText) {
+            <mg-session-question-text-item [item]="item" (finished)="onPartFinished()"></mg-session-question-text-item>
+          }
+          @case (MediaType.Image) {
+            <mg-session-question-image-item [item]="item" (finished)="onPartFinished()"></mg-session-question-image-item>
+          }
+          @case (MediaType.Audio) {
+            <mg-session-question-audio-item [item]="item" [playing]="playing()" (finished)="onPartFinished()"></mg-session-question-audio-item>
+          }
+          @case (MediaType.Video) {
+            <mg-session-question-video-item [item]="item" [playing]="playing()" (finished)="onPartFinished()"></mg-session-question-video-item>
+          }
+          @case (MediaType.Html) {
+            <mg-session-question-html-item [item]="item" (finished)="onPartFinished()"></mg-session-question-html-item>
+          }
+          @default {
+            {{item.Value}}
+          }
         }
-        @case (MediaType.Image) {
-          <mg-session-question-image-item [item]="item" (finished)="onPartFinished()"></mg-session-question-image-item>
-        }
-        @case (MediaType.Audio) {
-          <mg-session-question-audio-item [item]="item" [playing]="playing()" (finished)="onPartFinished()"></mg-session-question-audio-item>
-        }
-        @case (MediaType.Video) {
-          <mg-session-question-video-item [item]="item" [playing]="playing()" (finished)="onPartFinished()"></mg-session-question-video-item>
-        }
-        @case (MediaType.Html) {
-          <mg-session-question-html-item [item]="item" (finished)="onPartFinished()"></mg-session-question-html-item>
-        }
-        @default {
-          {{item.Value}}
-        }
-      }
-    </div>
+      </div>
+    }
   </div>
 
 }

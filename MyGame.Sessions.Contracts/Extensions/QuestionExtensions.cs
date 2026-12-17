@@ -10,6 +10,7 @@ public static class QuestionExtensions
         return (question.AnswerType, question.QuestionType) switch
         {
             (AnswerType.Number, _) => SessionActionKind.WriteAnswer,
+            (AnswerType.Point, _) => SessionActionKind.WriteAnswer,
             (AnswerType.Selection, _) => SessionActionKind.ChooseOption,
             (AnswerType.Text, QuestionType.ForAll) => SessionActionKind.WriteAnswer,
             (AnswerType.Text, QuestionType.WithStakeForAll) => SessionActionKind.WriteAnswer,

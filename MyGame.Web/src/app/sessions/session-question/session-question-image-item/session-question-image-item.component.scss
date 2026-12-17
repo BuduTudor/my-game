@@ -2,6 +2,10 @@ img {
   max-width: 100%;
 }
 
+img.point-target {
+  cursor: crosshair;
+}
+
 @media screen and (max-height: 1440px) {
   img {
     max-height: 700px;

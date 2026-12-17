@@ -143,24 +143,14 @@ public class Version5PackageParserTests : BasePackageParserTests
     }
 
     [Fact]
-    public async Task Should_Load_Round1_Theme1_Question_6()
+    public async Task Should_Skip_Minigame_Questions()
     {
         var package = await _sut.ParseAsync(_packageId, Content);
-        
-        var question = package?.Rounds.FirstOrDefault()?.Themes.FirstOrDefault()?.Questions.ElementAtOrDefault(5);
-        Assert.NotNull(question);
-        Assert.Equal(QuestionType.Standard, question.QuestionType);
-        Assert.Equal(AnswerType.Text, question.AnswerType);
-        Assert.Empty(question.AnswerOptions);
-        Assert.Equal(600, question.DisplayPrice);
-        Assert.Null(question.PriceNumberSet);
-        Assert.Null(question.Theme);
-        Assert.Null(question.Comments);
-        Assert.Empty(question.AnswerItems);
-        Assert.Single(question.QuestionItems);
-        Assert.Equal(MediaType.Html, question.QuestionItems.First().MediaType);
-        Assert.Equal("Nothing", question.RightAnswer);
-        Assert.Equal(RightAnswerSource.RightAnswerValue, question.RightAnswerSource);
+
+        var theme = package?.Rounds.FirstOrDefault()?.Themes.FirstOrDefault();
+        Assert.NotNull(theme);
+        Assert.Equal(5, theme.Questions.Count);
+        Assert.DoesNotContain(theme.Questions, x => x.QuestionItems.Any(y => y.MediaType == MediaType.Html));
     }
     
     [Fact]
@@ -198,7 +188,7 @@ public class Version5PackageParserTests : BasePackageParserTests
         Assert.NotNull(question);
         Assert.Equal(QuestionType.WithSecret, question.QuestionType);
         Assert.Equal(AnswerType.Text, question.AnswerType);
-        Assert.Equal(QuestionSelectionMode.Any, question.SelectionMode);
+        Assert.Equal(QuestionSelectionMode.ExceptCurrent, question.SelectionMode);
         Assert.Empty(question.AnswerOptions);
         Assert.Equal(200, question.DisplayPrice);
         Assert.NotNull(question.PriceNumberSet);
@@ -250,7 +240,7 @@ public class Version5PackageParserTests : BasePackageParserTests
         Assert.NotNull(question);
         Assert.Equal(QuestionType.WithSecret, question.QuestionType);
         Assert.Equal(AnswerType.Text, question.AnswerType);
-        Assert.Equal(QuestionSelectionMode.ExceptCurrent, question.SelectionMode);
+        Assert.Equal(QuestionSelectionMode.Any, question.SelectionMode);
         Assert.Empty(question.AnswerOptions);
         Assert.Equal(400, question.DisplayPrice);
         Assert.NotNull(question.PriceNumberSet);
@@ -550,15 +540,15 @@ public class Version5PackageParserTests : BasePackageParserTests
         Assert.Null(question.Theme);
         Assert.Null(question.Comments);
         Assert.NotEmpty(question.AnswerItems);
-        Assert.Contains(question.AnswerItems, x => x is { MediaType: MediaType.Text, Value: "911, Cayenne, Cayman" });
         Assert.Contains(question.AnswerItems, x => x.MediaType == MediaType.Image && x.Value == $"package/assets/{package!.Id}/Images/2025-porsche-911-gts-coupe-410761234.jpg");
         Assert.Contains(question.AnswerItems, x => x.MediaType == MediaType.Image && x.Value == $"package/assets/{package!.Id}/Images/porsche-cayenne-turbo-gt-front-3_4-angle-1999464161.jpg");
         Assert.Contains(question.AnswerItems, x => x.MediaType == MediaType.Image && x.Value == $"package/assets/{package!.Id}/Images/2023-porsche-718-cayman-front-angle-view-carbuzz-501664-1600-4205718402.jpg");
+        Assert.Equal("911, Cayenne, Cayman", question.RightAnswer);
         Assert.Single(question.QuestionItems);
         Assert.Equal("Name at least 3 porsches", question.QuestionItems.First().Value);
         Assert.Equal(MediaType.Text, question.QuestionItems.First().MediaType);
         Assert.Equal("911, Cayenne, Cayman", question.RightAnswer);
-        Assert.Equal(RightAnswerSource.AnswerItems, question.RightAnswerSource);
+        Assert.Equal(RightAnswerSource.RightAnswerValue, question.RightAnswerSource);
     }
     
     [Fact]
@@ -586,6 +576,32 @@ public class Version5PackageParserTests : BasePackageParserTests
         Assert.Equal(MediaType.Text, question.QuestionItems.First().MediaType);
         Assert.Equal("D", question.RightAnswer);
         Assert.Equal(RightAnswerSource.AnswerOptions, question.RightAnswerSource);
+    }
+    
+    [Fact]
+    public async Task Should_Load_Round1_Theme4_Question_5()
+    {
+        var package = await _sut.ParseAsync(_packageId, Content);
+        
+        var question = package?.Rounds.FirstOrDefault()?.Themes.ElementAtOrDefault(3)?.Questions.ElementAtOrDefault(4);
+        Assert.NotNull(question);
+        Assert.Equal(QuestionType.Standard, question.QuestionType);
+        Assert.Equal(AnswerType.Point, question.AnswerType);
+        Assert.Equal(0.18, question.AnswerDeviation);
+        Assert.Equal(QuestionSelectionMode.ExceptCurrent, question.SelectionMode);
+        Assert.Equal("0.42,0.49,1.78", question.RightAnswer);
+        Assert.Empty(question.AnswerOptions);
+        Assert.Equal(500, question.DisplayPrice);
+        Assert.Null(question.PriceNumberSet);
+        Assert.Null(question.Theme);
+        Assert.Null(question.Comments);
+        Assert.Empty(question.AnswerItems);
+        Assert.Equal(2, question.QuestionItems.Count);
+        Assert.Equal("Where is the car?", question.QuestionItems.First().Value);
+        Assert.Equal(MediaType.Text, question.QuestionItems.First().MediaType);
+        Assert.Equal($"package/assets/{package!.Id}/Images/2025-porsche-911-gts-coupe-410761234.jpg", question.QuestionItems.Last().Value);
+        Assert.Equal(MediaType.Image, question.QuestionItems.Last().MediaType);
+        Assert.Equal(RightAnswerSource.RightAnswerValue, question.RightAnswerSource);
     }
 
     [Fact]

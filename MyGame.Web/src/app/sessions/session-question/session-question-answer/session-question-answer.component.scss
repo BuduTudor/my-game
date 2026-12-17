@@ -18,3 +18,77 @@
   font-size: 32px;
   flex-direction: column;
 }
+
+.question-point-reveal {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.question-point-reveal-image {
+  position: relative;
+  line-height: 0;
+}
+
+.question-point-reveal-image img {
+  display: block;
+  max-width: 100%;
+}
+
+@media screen and (max-height: 1440px) {
+  .question-point-reveal-image img {
+    max-height: 700px;
+  }
+}
+
+@media screen and (max-height: 1080px) {
+  .question-point-reveal-image img {
+    max-height: 550px;
+  }
+}
+
+@media screen and (max-height: 920px) {
+  .question-point-reveal-image img {
+    max-height: 450px;
+  }
+}
+
+@media screen and (max-height: 820px) {
+  .question-point-reveal-image img {
+    max-height: 400px;
+  }
+}
+
+@media screen and (max-height: 720px) {
+  .question-point-reveal-image img {
+    max-height: 350px;
+  }
+}
+
+@media screen and (max-height: 620px) {
+  .question-point-reveal-image img {
+    max-height: 300px;
+  }
+}
+
+.question-point-correct {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  aspect-ratio: 1;
+  border: 4px solid rgb(255, 212, 46);
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(255, 212, 46, 0.8);
+  pointer-events: none;
+}
+
+.question-point-marker {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  background: rgb(64, 224, 255);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  pointer-events: none;
+}

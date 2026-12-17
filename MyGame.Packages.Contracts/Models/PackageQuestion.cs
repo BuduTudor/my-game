@@ -14,7 +14,7 @@ public class PackageQuestion
     public AnswerType AnswerType { get; set; } = AnswerType.Text;
     
     [JsonPropertyName("answerDeviation")]
-    public int? AnswerDeviation { get; set; }
+    public double? AnswerDeviation { get; set; }
 
     [JsonPropertyName("selectionType")]
     public QuestionSelectionMode SelectionMode { get; set; } = QuestionSelectionMode.ExceptCurrent;

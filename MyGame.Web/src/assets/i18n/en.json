@@ -75,7 +75,9 @@
     "Required": "Required",
     "InvalidEmail": "Invalid email address",
     "FailedToLoadPackages": "Failed to load packages",
-    "FailedToChangePlayerScore": "Failed to change player score"
+    "FailedToChangePlayerScore": "Failed to change player score",
+    "ConnectionLost": "Connection lost",
+    "CouldNotJoinSession": "Could not join session"
   },
   "Game": {
     "RightAnswer": "Right Answer",

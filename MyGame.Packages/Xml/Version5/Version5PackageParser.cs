@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Xml;
 using System.Xml.Serialization;
 using Mediator;
@@ -74,11 +75,22 @@ internal class Version5PackageParser(
 
         foreach (var xmlQuestion in xmlTheme.Questions.Question)
         {
+            if (IsMinigameQuestion(xmlQuestion)) continue;
+
             var question = await CreateQuestion(packageId, xmlQuestion);
             theme.Questions.Add(question);
         }
 
         return theme;
+    }
+
+    private static bool IsMinigameQuestion(XmlQuestion question)
+    {
+        var answerType = question.Params.Params.FirstOrDefault(x => x.Name == "answerType")?.Text;
+        if (string.Equals(answerType, "client", StringComparison.InvariantCultureIgnoreCase)) return true;
+
+        var questionParam = question.Params.Params.FirstOrDefault(x => x.Name == "question");
+        return questionParam?.Item.Any(x => string.Equals(x.Type, "html", StringComparison.InvariantCultureIgnoreCase)) ?? false;
     }
     
     private async Task<PackageQuestion> CreateQuestion(Guid packageId, XmlQuestion xmlQuestion)
@@ -136,14 +148,17 @@ internal class Version5PackageParser(
         {
             "select" => AnswerType.Selection,
             "number" => AnswerType.Number,
+            "point" => AnswerType.Point,
             _ => AnswerType.Text
         };
     }
 
-    private static int? GetAnswerDeviation(XmlQuestion question)
+    private static double? GetAnswerDeviation(XmlQuestion question)
     {
         var deviationParam = question.Params.Params.FirstOrDefault(x => x.Name == "answerDeviation");
-        return deviationParam != null && int.TryParse(deviationParam.Text, out var result) ? result : null;
+        return deviationParam != null && double.TryParse(deviationParam.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var result)
+            ? result
+            : null;
     }
 
     private static QuestionSelectionMode GetSelectionMode(XmlQuestion question)

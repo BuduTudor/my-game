@@ -21,6 +21,6 @@ export class SessionPlayerAnswerComponent {
     const state = this.sessionStateService.state();
     const player = state.Players.find(x => x.Id == state.Action.Target);
 
-    return player != null ? player.WrittenAnswer : '';
+    return player != null ? (player.WrittenAnswer ?? player.PointAnswer) : '';
   });
 }

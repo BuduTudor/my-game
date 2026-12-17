@@ -1,4 +1,15 @@
-<package xmlns="https://github.com/VladimirKhil/SI/blob/master/assets/siq_5.xsd" name="TestPackage" version="5" id="d5b71cc1-f550-42f7-b1dd-b3b1d6cdf2c5" date="17.12.2025" difficulty="5" language="en-US">
+<?xml version="1.0" encoding="utf-8"?>
+<package name="TestPackage" version="5" id="d5b71cc1-f550-42f7-b1dd-b3b1d6cdf2c5" date="17.12.2025" difficulty="5" language="en-US"
+         xmlns="https://github.com/VladimirKhil/SI/blob/master/assets/siq_5.xsd">
+    <files>
+        <file name="Audio/sample-3s.mp3" hash="0244590F2B4BCB62352B574E78BEA940E8D89CFA69823B5208EF4C43E0ABCB44" />
+        <file name="Html/Test.html" hash="E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855" />
+        <file name="Images/2023-porsche-718-cayman-front-angle-view-carbuzz-501664-1600-4205718402.jpg" hash="D7E6ED7EF36A692AAD83B5E9B81034699B362C81D8E6FACDCA23521DD187D06C" />
+        <file name="Images/2025-porsche-911-gts-coupe-410761234.jpg" hash="6D23FC0C5690A0AC2FEDD26BA8988A3EB7D43462550856585C367A0A7D7F76B9" />
+        <file name="Images/20251105_003728.jpg" hash="C8066E3E51D9493156D094DFE01A7DF2F66C7533AE181DBFD4ED8C065A795C63" />
+        <file name="Images/porsche-cayenne-turbo-gt-front-3_4-angle-1999464161.jpg" hash="7528E5420608BCCA1849C51C13E99A9C8EB9F56E2E2B3466EDCC0C2EC59FE5AC" />
+        <file name="Video/sample-5.mp4" hash="B9E0A85554C183C5BCBC42BA9DEE4901AEFD725B7FC811A8F50960EFB3530D40" />
+    </files>
     <info>
         <authors>
             <author>Test</author>
@@ -83,9 +94,9 @@
                                 </param>
                                 <param name="selectionMode">exceptCurrent</param>
                                 <param name="price" type="numberSet">
-                                    <numberSet minimum="1000" maximum="1000" step="0"/>
+                                    <numberSet minimum="1000" maximum="1000" step="0" />
                                 </param>
-                                <param name="theme"/>
+                                <param name="theme"></param>
                             </params>
                             <right>
                                 <answer>365</answer>
@@ -96,11 +107,11 @@
                                 <param name="question" type="content">
                                     <item>How many days are in a normal February?</item>
                                 </param>
-                                <param name="selectionMode">any</param>
+                                <param name="selectionMode">exceptCurrent</param>
                                 <param name="price" type="numberSet">
-                                    <numberSet minimum="0" maximum="0" step="0"/>
+                                    <numberSet minimum="0" maximum="0" step="0" />
                                 </param>
-                                <param name="theme"/>
+                                <param name="theme"></param>
                             </params>
                             <right>
                                 <answer>28</answer>
@@ -113,9 +124,9 @@
                                 </param>
                                 <param name="selectionMode">exceptCurrent</param>
                                 <param name="price" type="numberSet">
-                                    <numberSet minimum="400" maximum="5000" step="0"/>
+                                    <numberSet minimum="400" maximum="5000" step="0" />
                                 </param>
-                                <param name="theme"/>
+                                <param name="theme"></param>
                             </params>
                             <right>
                                 <answer>Yes</answer>
@@ -126,11 +137,11 @@
                                 <param name="question" type="content">
                                     <item>Is cheese good?</item>
                                 </param>
-                                <param name="selectionMode">exceptCurrent</param>
+                                <param name="selectionMode">any</param>
                                 <param name="price" type="numberSet">
-                                    <numberSet minimum="100" maximum="500" step="100"/>
+                                    <numberSet minimum="100" maximum="500" step="100" />
                                 </param>
-                                <param name="theme"/>
+                                <param name="theme"></param>
                             </params>
                             <right>
                                 <answer>Of course</answer>
@@ -143,9 +154,9 @@
                                 </param>
                                 <param name="selectionMode">exceptCurrent</param>
                                 <param name="price" type="numberSet">
-                                    <numberSet minimum="900" maximum="900" step="0"/>
+                                    <numberSet minimum="900" maximum="900" step="0" />
                                 </param>
-                                <param name="theme"/>
+                                <param name="theme"></param>
                             </params>
                             <right>
                                 <answer>Maybe</answer>
@@ -158,9 +169,9 @@
                                 </param>
                                 <param name="selectionMode">exceptCurrent</param>
                                 <param name="price" type="numberSet">
-                                    <numberSet minimum="1000" maximum="1000" step="0"/>
+                                    <numberSet minimum="1000" maximum="1000" step="0" />
                                 </param>
-                                <param name="theme"/>
+                                <param name="theme"></param>
                             </params>
                             <right>
                                 <answer>No</answer>
@@ -173,7 +184,7 @@
                                 </param>
                                 <param name="selectionMode">exceptCurrent</param>
                                 <param name="price" type="numberSet">
-                                    <numberSet minimum="500" maximum="500" step="0"/>
+                                    <numberSet minimum="500" maximum="500" step="0" />
                                 </param>
                             </params>
                             <right>
@@ -291,18 +302,13 @@
                                     <item>Name at least 3 porsches</item>
                                 </param>
                                 <param name="answer" type="content">
-                                    <item>911, Cayenne, Cayman</item>
                                     <item type="image" isRef="True">2025-porsche-911-gts-coupe-410761234.jpg</item>
-                                    <item type="image" isRef="True">
-                                        porsche-cayenne-turbo-gt-front-3_4-angle-1999464161.jpg
-                                    </item>
-                                    <item type="image" isRef="True">
-                                        2023-porsche-718-cayman-front-angle-view-carbuzz-501664-1600-4205718402.jpg
-                                    </item>
+                                    <item type="image" isRef="True">porsche-cayenne-turbo-gt-front-3_4-angle-1999464161.jpg</item>
+                                    <item type="image" isRef="True">2023-porsche-718-cayman-front-angle-view-carbuzz-501664-1600-4205718402.jpg</item>
                                 </param>
                             </params>
                             <right>
-                                <answer/>
+                                <answer>911, Cayenne, Cayman</answer>
                             </right>
                         </question>
                         <question price="400" type="forAll">
@@ -311,7 +317,7 @@
                                     <item>How many wheels does a car have?</item>
                                 </param>
                                 <param name="answer" type="content">
-                                    <item/>
+                                    <item></item>
                                 </param>
                                 <param name="answerType">select</param>
                                 <param name="answerOptions" type="group">
@@ -332,6 +338,22 @@
                             <right>
                                 <answer>D</answer>
                             </right>
+                        </question>
+                        <question price="500">
+                            <params>
+                                <param name="question" type="content">
+                                    <item>Where is the car?</item>
+                                    <item type="image" isRef="True">2025-porsche-911-gts-coupe-410761234.jpg</item>
+                                </param>
+                                <param name="answerDeviation">0.18</param>
+                                <param name="answerType">point</param>
+                            </params>
+                            <right>
+                                <answer>0.42,0.49,1.78</answer>
+                            </right>
+                            <wrong>
+                                <answer />
+                            </wrong>
                         </question>
                     </questions>
                 </theme>

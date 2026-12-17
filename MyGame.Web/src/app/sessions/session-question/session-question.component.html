@@ -13,7 +13,8 @@
           <mg-session-question-text-item [item]="item" (finished)="onPartFinished()"></mg-session-question-text-item>
         }
         @case (MediaType.Image) {
-          <mg-session-question-image-item [item]="item" (finished)="onPartFinished()"></mg-session-question-image-item>
+          <mg-session-question-image-item [item]="item" [clickable]="pointTarget()"
+            (clicked)="onPointClicked($event)" (finished)="onPartFinished()"></mg-session-question-image-item>
         }
         @case (MediaType.Audio) {
           <mg-session-question-audio-item [item]="item" [playing]="playing()" (finished)="onPartFinished()"></mg-session-question-audio-item>

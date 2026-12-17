@@ -47,7 +47,7 @@ export class SessionPlayerComponent {
 
     if (state.Action.Kind === SessionActionKind.ChooseOption) return player.ChosenOption === null;
 
-    if (state.Action.Kind === SessionActionKind.WriteAnswer) return player.WrittenAnswer === null;
+    if (state.Action.Kind === SessionActionKind.WriteAnswer) return player.WrittenAnswer === null && player.PointAnswer === null;
 
     return !player.Tried;
   });

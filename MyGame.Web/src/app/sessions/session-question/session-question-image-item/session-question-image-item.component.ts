@@ -13,12 +13,26 @@ import { TranslatePipe } from "@ngx-translate/core";
 })
 export class SessionQuestionImageItemComponent {
   item = input.required<PackageQuestionItem>();
+  clickable = input<boolean>(false);
   finished = output<void>();
+  clicked = output<{ x: number, y: number }>();
 
   url = computed(() => assetUrl(this.item().Value));
   hasImage = computed(() => this.url() !== null);
 
   constructor() {
     emitAfter(() => this.item().Duration * 1000, () => this.finished.emit());
+  }
+
+  onClick(event: MouseEvent) {
+    if (!this.clickable()) return;
+
+    const image = event.currentTarget as HTMLImageElement;
+    const rect = image.getBoundingClientRect();
+    if (rect.width == 0 || rect.height == 0) return;
+
+    const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+    const y = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+    this.clicked.emit({ x, y });
   }
 }

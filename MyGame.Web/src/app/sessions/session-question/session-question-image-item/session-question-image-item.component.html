@@ -1,6 +1,6 @@
 <div>
   @if (hasImage()) {
-    <img [src]="url()" alt="Image for the question"/>
+    <img [src]="url()" alt="Image for the question" [class.point-target]="clickable()" (click)="onClick($event)"/>
   } @else {
     {{ "Game.ImageNotFound" | translate }}
   }

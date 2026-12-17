@@ -60,6 +60,11 @@ public class Session
         if (GameState.CurrentRound + 1 > Package.Rounds.Count) return;
 
         GameState.CurrentRound++;
+        foreach (var player in GameState.Players)
+        {
+            player.ClearQuestionStatus();
+        }
+        GameState.CurrentQuestion = null;
         GameState.AnsweredQuestions.Clear();
         GameState.FinishedThemes.Clear();
         UpdateRemainingQuestions();

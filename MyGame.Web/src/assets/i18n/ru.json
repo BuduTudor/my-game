@@ -75,7 +75,9 @@
     "Required": "Обязательное поле",
     "InvalidEmail": "Неверный адрес электронной почты",
     "FailedToLoadPackages": "Не удалось загрузить пакеты",
-    "FailedToChangePlayerScore": "Не удалось изменить очки игрока"
+    "FailedToChangePlayerScore": "Не удалось изменить очки игрока",
+    "ConnectionLost": "Соединение потеряно",
+    "CouldNotJoinSession": "Не удалось присоединиться к игровой сессии"
   },
   "Game": {
     "RightAnswer": "Правильный ответ",

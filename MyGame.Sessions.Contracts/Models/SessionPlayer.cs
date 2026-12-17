@@ -11,6 +11,7 @@ public class SessionPlayer : SessionParticipant
     public bool FullSend { get; set; }
     public int? ChosenOption { get; set; }
     public string? WrittenAnswer { get; set; }
+    public string? PointAnswer { get; set; }
     public bool? AnswerCorrect { get; set; }
 
     public void ClearQuestionStatus()
@@ -22,6 +23,7 @@ public class SessionPlayer : SessionParticipant
         FullSend = false;
         ChosenOption = null;
         WrittenAnswer = null;
+        PointAnswer = null;
         AnswerCorrect = null;
     }
 }

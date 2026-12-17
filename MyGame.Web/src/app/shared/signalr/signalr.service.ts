@@ -14,6 +14,7 @@ export class SignalrService {
     const connection = new HubConnectionBuilder()
       .withUrl(`${environment.baseUrl}hubs/${hubName}`)
       .withHubProtocol(new MessagePackHubProtocol())
+      .withAutomaticReconnect()
       .build();
 
     await connection.start();

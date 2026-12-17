@@ -16,7 +16,7 @@ import { SessionPlayerComponent } from "@/src/app/sessions/session-player/sessio
     SessionPlayerComponent
   ]
 })
-export class MyGamePlayersComponent {
+export class SessionPlayersComponent {
   private sessionStateService = inject(SessionStateService);
   private profileService = inject(ProfileService);
 
@@ -39,6 +39,7 @@ export class MyGamePlayersComponent {
         FullSend: false,
         ChosenOption: null,
         WrittenAnswer: null,
+        PointAnswer: null,
         AnswerCorrect: null
       });
     }

@@ -4,5 +4,6 @@ public enum AnswerType
 {
     Text,
     Number,
-    Selection
+    Selection,
+    Point
 }
