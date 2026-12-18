@@ -1,9 +1,4 @@
 /* You can add global styles to this file, and also import other style files */
-/* Importing Bootstrap SCSS file. */
-
-.modal-dialog-centered {
-  align-items: end;
-}
 
 @font-face {
   font-family: futura;
@@ -16,24 +11,13 @@
 }
 
 body {
-  width: 100vw;
-  height: 100vh;
+  min-height: 100vh;
   background: linear-gradient(#273FB9, #001752);
   color: rgb(255, 212, 46);
   font-family: futura, serif;
 }
 
-@theme {
-  --animate-modal-in: modal-in 150ms ease-out;
-
-  @keyframes modal-in {
-    from {
-      opacity: 0;
-      transform: translateY(-0.5rem) scale(0.97);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
+@keyframes selectedQuestion {
+  0% { background: #20308E; }
+  100% { background: #69A1F6; }
 }

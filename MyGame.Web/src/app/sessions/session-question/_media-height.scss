@@ -1,0 +1,28 @@
+// Viewport-height ladder shared by question media (images, video) and the
+// point-answer reveal image, so tall media never overflows the play area.
+
+@mixin media-height-ladder {
+  @media screen and (max-height: 1440px) {
+    max-height: 700px;
+  }
+
+  @media screen and (max-height: 1080px) {
+    max-height: 550px;
+  }
+
+  @media screen and (max-height: 920px) {
+    max-height: 450px;
+  }
+
+  @media screen and (max-height: 820px) {
+    max-height: 400px;
+  }
+
+  @media screen and (max-height: 720px) {
+    max-height: 350px;
+  }
+
+  @media screen and (max-height: 620px) {
+    max-height: 300px;
+  }
+}

@@ -1,43 +1,10 @@
+@use '../media-height';
+
 img {
   max-width: 100%;
+  @include media-height.media-height-ladder;
 }
 
 img.point-target {
   cursor: crosshair;
-}
-
-@media screen and (max-height: 1440px) {
-  img {
-    max-height: 700px;
-  }
-}
-
-@media screen and (max-height: 1080px) {
-  img {
-    max-height: 550px;
-  }
-}
-
-@media screen and (max-height: 920px) {
-  img {
-    max-height: 450px;
-  }
-}
-
-@media screen and (max-height: 820px) {
-  img {
-    max-height: 400px;
-  }
-}
-
-@media screen and (max-height: 720px) {
-  img {
-    max-height: 350px;
-  }
-}
-
-@media screen and (max-height: 620px) {
-  img {
-    max-height: 300px;
-  }
 }

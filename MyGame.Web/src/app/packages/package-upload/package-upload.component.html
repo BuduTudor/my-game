@@ -28,7 +28,7 @@
         {{ "Portal.PackageFile" | translate }}
       </label>
 
-      <input id="package" name="package" class="form-control" type="file" (change)="onFileChange($event)" accept=".siq"
+      <input id="package" name="package" type="file" (change)="onFileChange($event)" accept=".siq"
              [class]="inputClass(packageForm.get('file'))" />
 
       <mg-form-error [control]="packageForm.get('file')" error="required" message="Portal.Required" />

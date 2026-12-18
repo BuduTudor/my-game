@@ -58,18 +58,15 @@
                 "silenceDeprecations": [
                   "import",
                   "global-builtin",
-                  "color-functions",
-                  "mixed-decls"
+                  "color-functions"
                 ]
-              }
-            },
-            "scripts": [],
-            "browser": "src/main.ts",
-            "stylePreprocessorOptions": {
+              },
               "includePaths": [
                 "."
               ]
-            }
+            },
+            "scripts": [],
+            "browser": "src/main.ts"
           },
           "configurations": {
             "production": {
