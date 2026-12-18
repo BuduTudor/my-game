@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { NonNullableFormBuilder, FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLinkActive } from '@angular/router';
+import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PackagesService } from "@/src/app/packages/packages.service";
 import { SessionsService } from "@/src/app/sessions/sessions.service";
@@ -66,6 +66,7 @@ export class CreateSessionComponent implements OnInit {
         },
         error: () => {
           this.processingInProgress.set(false);
+          this.toastService.error('Portal.FailedToCreateSession');
         }
       });
   }

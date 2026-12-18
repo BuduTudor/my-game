@@ -16,7 +16,7 @@
       @if (profileForm.get('avatar')?.value) {
         <img [src]="profileForm.get('avatar')?.value" alt="Avatar" class="max-w-64 max-h-64" />
       } @else {
-        <img class="max-w-64 max-h-64" src="https://static.wikia.nocookie.net/siivagunner/images/4/40/Gachimuchi.jpg" alt="Avatar"/>
+        <img class="max-w-64 max-h-64" [src]="defaultAvatar" alt="Avatar"/>
       }
     </div>
 

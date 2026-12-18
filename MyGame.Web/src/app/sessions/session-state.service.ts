@@ -65,7 +65,7 @@ export class SessionStateService {
   }
 
   get sessionHub() {
-    return this._sessionHub;
+    return this._sessionHub.asReadonly();
   }
 
   get questions() {
@@ -96,6 +96,7 @@ export class SessionStateService {
     this._state.set(getDefaultState());
     this._package.set(getDefaultPackage());
     this._sessionHub.set(null);
+    this._questions.set(new Map());
   }
 
   question = computed(() => {

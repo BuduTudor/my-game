@@ -77,7 +77,12 @@
     "FailedToLoadPackages": "Не удалось загрузить пакеты",
     "FailedToChangePlayerScore": "Не удалось изменить очки игрока",
     "CouldNotJoinSession": "Не удалось присоединиться к игровой сессии",
-    "Email": "Электронная почта"
+    "Email": "Электронная почта",
+    "FailedToCreateSession": "Не удалось создать игровую сессию",
+    "LoginFailed": "Не удалось войти. Попробуйте ещё раз",
+    "FailedToConnect": "Не удалось подключиться. Попробуйте ещё раз",
+    "InvalidAvatarFile": "Выбранный файл не является изображением",
+    "FailedToReadAvatarFile": "Не удалось прочитать выбранный файл"
   },
   "Game": {
     "RightAnswer": "Правильный ответ",
@@ -127,7 +132,8 @@
     "NoQuestion": "Вопроса нет",
     "Price": "Цена",
     "Theme": "Тема",
-    "Comments": "Комментарии"
+    "Comments": "Комментарии",
+    "CommandFailed": "Команда не выполнена. Попробуйте ещё раз"
   },
   "common": { "yes": "Да", "no": "Нет" },
   "modals": { "confirmation": { "title": "Вы уверены, что хотите выполнить эту операцию?" } }

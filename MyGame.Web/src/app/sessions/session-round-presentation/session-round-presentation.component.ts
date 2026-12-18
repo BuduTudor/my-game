@@ -18,11 +18,11 @@ export class SessionRoundPresentationComponent {
 
   themes = computed<Theme[]>(() => {
     const state = this.sessionStateService.state();
-    const pack = this.sessionStateService.package();
-    return pack.Rounds[state.CurrentRound - 1].Themes.map(theme => ({
+    const round = this.sessionStateService.package().Rounds[state.CurrentRound - 1];
+    return round?.Themes.map(theme => ({
       id: theme.Id,
       name: theme.Name
-    }))
+    })) ?? [];
   });
 
   canBeDisplayed = computed(() => this.sessionStateService.state().PlayAreaState == SessionPlayAreaState.PresentingRound)

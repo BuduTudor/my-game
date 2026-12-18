@@ -77,7 +77,12 @@
     "FailedToLoadPackages": "Failed to load packages",
     "FailedToChangePlayerScore": "Failed to change player score",
     "CouldNotJoinSession": "Could not join session",
-    "Email": "Email"
+    "Email": "Email",
+    "FailedToCreateSession": "Failed to create session",
+    "LoginFailed": "Login failed. Please try again.",
+    "FailedToConnect": "Failed to connect. Please try again.",
+    "InvalidAvatarFile": "The selected file is not an image",
+    "FailedToReadAvatarFile": "Failed to read the selected file"
   },
   "Game": {
     "RightAnswer": "Right Answer",
@@ -127,7 +132,8 @@
     "NoQuestion": "No question",
     "Price": "Price",
     "Theme": "Theme",
-    "Comments": "Comments"
+    "Comments": "Comments",
+    "CommandFailed": "Command failed. Please try again."
   },
   "common": { "yes": "Yes", "no": "No" },
   "modals": { "confirmation": { "title": "Are you sure you want to execute this operation?" } }

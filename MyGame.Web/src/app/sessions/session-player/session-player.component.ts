@@ -12,6 +12,7 @@ import {
 } from "@/src/app/sessions/session-player-change-score/session-player-change-score.component";
 import { btnClass } from "@/src/app/shared/forms/ui";
 import { ModalService } from "@/src/app/shared/modals/modal.service";
+import { DEFAULT_AVATAR } from "@/src/app/shared/default-avatar";
 
 @Component({
   selector: 'mg-session-player',
@@ -27,7 +28,7 @@ export class SessionPlayerComponent {
   player = input.required<SessionParticipant>();
   showman = input<boolean>(false);
 
-  avatar = computed(() => this.player().Avatar || 'https://static.wikia.nocookie.net/siivagunner/images/4/40/Gachimuchi.jpg');
+  avatar = computed(() => this.player().Avatar || DEFAULT_AVATAR);
   userId = computed(() => this.profileService.userId());
   isSelecting = computed(() => {
     const state = this.sessionStateService.state();

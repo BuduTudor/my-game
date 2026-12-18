@@ -86,6 +86,8 @@ export class SessionQuestionComponent {
 
 
   header = computed(() => {
+    this.profileService.language();
+
     const question = this.question();
     if (question == null) return '';
 

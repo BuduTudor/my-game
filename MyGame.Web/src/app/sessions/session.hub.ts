@@ -2,12 +2,14 @@ import { HubConnection } from "@microsoft/signalr";
 import { JoinSessionResult } from "@/src/app/sessions/models/join-session-result";
 import { SessionStateService } from "@/src/app/sessions/session-state.service";
 import { SessionState } from "@/src/app/sessions/models/session-state";
+import { ToastService } from "@/src/app/shared/toasts/toast.service";
 
 export class SessionHub {
   constructor(
     private connection: HubConnection,
     private sessionId: string,
-    private sessionStateService: SessionStateService) {
+    private sessionStateService: SessionStateService,
+    private toastService: ToastService) {
     connection.on('GameState', (state: SessionState) => {
       this.sessionStateService.updateState(state);
     });
@@ -18,125 +20,83 @@ export class SessionHub {
   }
 
   start() {
-    return this.connection.invoke("StartSession", this.sessionId)
-      .catch(() => {
-        console.log("Error starting session");
-      });
+    return this.send("StartSession");
   }
 
   restart() {
-    return this.connection.invoke("RestartSession", this.sessionId)
-      .catch(() => {
-        console.log("Error restarting session");
-      });
+    return this.send("RestartSession");
   }
 
   pause() {
-    return this.connection.invoke("PauseSession", this.sessionId)
-      .catch(() => {
-        console.log("Error pausing session");
-      });
+    return this.send("PauseSession");
   }
 
   unpause() {
-    return this.connection.invoke("UnpauseSession", this.sessionId)
-      .catch(() => {
-        console.log("Error unpausing session");
-      });
+    return this.send("UnpauseSession");
   }
 
   selectPlayer(playerId: string) {
-    return this.connection.invoke("SelectPlayer", this.sessionId, playerId)
-      .catch(() => {
-        console.log("Error selecting player");
-      });
+    return this.send("SelectPlayer", playerId);
   }
 
   changePlayerReadiness() {
-    this.connection.invoke("ChangeReadiness", this.sessionId)
-      .catch(() => {
-        console.log("Error changing player readiness");
-      });
+    return this.send("ChangeReadiness");
   }
 
   addPlayer() {
-    return this.connection.invoke("AddPlayer", this.sessionId)
-      .catch(() => {
-        console.log("Error adding player");
-      });
+    return this.send("AddPlayer");
   }
 
   selectQuestion(questionId: string) {
-    return this.connection.invoke("SelectQuestion", this.sessionId, questionId)
-      .catch(() => {
-        console.log("Error selecting question");
-      });
+    return this.send("SelectQuestion", questionId);
   }
 
   sendIntentionToAnswer() {
-    return this.connection.invoke("SendIntentionToAnswer", this.sessionId)
-      .catch(() => {
-        console.log("Error sending intention to answer");
-      });
+    return this.send("SendIntentionToAnswer");
   }
 
   submitAnswerCorrectness(isCorrect: boolean) {
-    return this.connection.invoke("SubmitAnswerCorrectness", this.sessionId, isCorrect)
-      .catch(() => {
-        console.log("Error submitting answer correctness");
-      });
+    return this.send("SubmitAnswerCorrectness", isCorrect);
   }
 
   submitAnswer(option: number | null, text: string | null) {
-    return this.connection.invoke("SubmitAnswer", this.sessionId, option, text)
-      .catch(() => {
-        console.log("Error submitting answer");
-      });
+    return this.send("SubmitAnswer", option, text);
   }
 
   submitBet(amount: number, isPass: boolean, isFullSend: boolean) {
-    return this.connection.invoke("SubmitBet", this.sessionId, amount, isPass, isFullSend)
-      .catch(() => {
-        console.log("Error submitting bet");
-      });
+    return this.send("SubmitBet", amount, isPass, isFullSend);
   }
 
   skipQuestion() {
-    return this.connection.invoke("SkipQuestion", this.sessionId)
-      .catch(() => {
-        console.log("Error submitting finale bet");
-      });
+    return this.send("SkipQuestion");
   }
 
   submitQuestionPrice(price: number) {
-    return this.connection.invoke("SubmitQuestionPrice", this.sessionId, price)
-      .catch(() => {
-        console.log("Error submitting question price");
-      });
+    return this.send("SubmitQuestionPrice", price);
   }
 
   selectNextRound() {
-    return this.connection.invoke("SelectNextRound", this.sessionId)
-      .catch(() => {
-        console.log("Error selecting next round");
-      });
+    return this.send("SelectNextRound");
   }
 
-  changePlayerScore(playerId: string, score: number) {
+  changePlayerScore(playerId: string, score: number): Promise<boolean> {
     return this.connection.invoke("ChangePlayerScore", this.sessionId, playerId, score)
-      .catch(() => {
-        console.log("Error changing player score");
-      });
+      .then(() => true)
+      .catch(() => false);
   }
 
   removeFinaleTheme(themeId: string) {
-    return this.connection.invoke("RemoveFinaleTheme", this.sessionId, themeId)
-      .catch(() => {
-        console.log("Error removing finale theme");
-      });
+    return this.send("RemoveFinaleTheme", themeId);
   }
 
   disconnect() {
     this.connection.stop();
+  }
+
+  private send(method: string, ...args: unknown[]): Promise<void> {
+    return this.connection.invoke(method, this.sessionId, ...args)
+      .catch(() => {
+        this.toastService.error('Game.CommandFailed');
+      });
   }
 }

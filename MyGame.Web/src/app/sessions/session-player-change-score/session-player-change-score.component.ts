@@ -35,10 +35,14 @@ export class SessionPlayerChangeScoreComponent implements OnInit {
   }
 
   changeScore() {
-    this.sessionStateService.sessionHub()?.changePlayerScore(this.data.Id, this.scoreForm.value.score || this.data.Score)
-      .then(() => this.ref.close())
-      .catch(() => {
-        this.toastService.error('Portal.FailedToChangePlayerScore');
+    this.sessionStateService.sessionHub()
+      ?.changePlayerScore(this.data.Id, this.scoreForm.value.score ?? this.data.Score)
+      .then(success => {
+        if (success) {
+          this.ref.close();
+        } else {
+          this.toastService.error('Portal.FailedToChangePlayerScore');
+        }
       });
   }
 

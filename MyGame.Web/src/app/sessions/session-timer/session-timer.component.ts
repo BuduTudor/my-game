@@ -19,8 +19,24 @@ export class SessionTimerComponent {
     () => this.sessionStateService.state().RunningState === SessionRunningState.Running
   );
 
+  private timerSignature = computed(() => {
+    const timer = this.timer();
+    return [
+      timer.StartedAt?.[0]?.getTime(),
+      timer.PausedAt?.[0]?.getTime(),
+      timer.RemainingDuration,
+      timer.TotalDuration,
+      this.isRunning()
+    ].join('|');
+  });
+  private lastSignature: string | null = null;
+
   constructor() {
     afterRenderEffect(() => {
+      const signature = this.timerSignature();
+      if (signature === this.lastSignature) return;
+      this.lastSignature = signature;
+
       const timer = this.timer();
       const running = this.isRunning();
       const element = this.bar().nativeElement;

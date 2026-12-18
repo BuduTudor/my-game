@@ -8,6 +8,7 @@ import { btnClass, inputClass } from "@/src/app/shared/forms/ui";
 import { FormErrorComponent } from "@/src/app/shared/forms/form-error.component";
 import { AuthenticationService } from "@/src/app/authentication/authentication.service";
 import { Router } from "@angular/router";
+import { DEFAULT_AVATAR } from "@/src/app/shared/default-avatar";
 
 @Component({
   selector: 'mg-profile',
@@ -24,6 +25,7 @@ export class ProfileComponent implements OnInit {
   private router = inject(Router);
 
   profile = signal<Profile | null>(null);
+  protected readonly defaultAvatar = DEFAULT_AVATAR;
   profileForm!: FormGroup<{
     nickName: FormControl<string>,
     avatar: FormControl<string>,
@@ -69,19 +71,27 @@ export class ProfileComponent implements OnInit {
   }
 
   onAvatarChange(event: any): void {
-    const file = event.target.files[0];
+    const file: File | undefined = event.target.files[0];
     this.sizeTooLarge.set(false);
+    if (file == null) return;
+
+    if (!file.type.startsWith('image/')) {
+      this.toastService.error('Portal.InvalidAvatarFile');
+      return;
+    }
+
     if (file.size / 1024 > 1024) {
       this.sizeTooLarge.set(true);
       return;
     }
 
     const reader = new FileReader();
-    reader.readAsDataURL(file);
+    reader.onerror = () => this.toastService.error('Portal.FailedToReadAvatarFile');
     reader.onload = () => {
       this.profileForm.get('avatar')?.setValue(reader.result?.toString() || '');
       this.profileForm.markAsDirty();
     };
+    reader.readAsDataURL(file);
   }
 
   signOut() {

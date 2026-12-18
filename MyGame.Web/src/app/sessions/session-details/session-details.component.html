@@ -19,13 +19,13 @@
         {{ "Portal.Players" | translate }}: {{gameSession.players.length}} / {{gameSession.maximumNumberOfPlayers}}
       </h3>
       <div class="flex border-y items-center gap-8">
-        <img [src]="gameSession.showman.avatar || 'https://static.wikia.nocookie.net/siivagunner/images/4/40/Gachimuchi.jpg'" alt="Avatar"
+        <img [src]="gameSession.showman.avatar || defaultAvatar" alt="Avatar"
              class="max-w-24 max-h-24"/>
         <span class="text-2xl font-medium py-6">{{gameSession.showman.name}} ({{ "Portal.Showman" | translate }})</span>
       </div>
       @for (player of gameSession.players; track player.id) {
         <div class="flex border-y items-center gap-8">
-          <img [src]="player.avatar || 'https://static.wikia.nocookie.net/siivagunner/images/4/40/Gachimuchi.jpg'" alt="Avatar"
+          <img [src]="player.avatar || defaultAvatar" alt="Avatar"
                class="max-w-24 max-h-24"/>
           <span class="text-2xl font-medium py-6">{{player.name}}</span>
         </div>

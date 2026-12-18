@@ -1,5 +1,7 @@
 import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { HubConnection } from '@microsoft/signalr';
+import { Subscription } from 'rxjs';
 import { SignalrService } from "@/src/app/shared/signalr/signalr.service";
 import { SessionStateService } from "@/src/app/sessions/session-state.service";
 import { SessionHub } from "@/src/app/sessions/session.hub";
@@ -34,6 +36,7 @@ import { SessionPlayerAnswerComponent } from "@/src/app/sessions/session-player-
 import { SessionThemeRemovalComponent } from "@/src/app/sessions/session-theme-removal/session-theme-removal.component";
 import { ToastService } from "@/src/app/shared/toasts/toast.service";
 import { PackagesService } from "@/src/app/packages/packages.service";
+import { ModalService } from "@/src/app/shared/modals/modal.service";
 
 @Component({
   selector: 'mg-session',
@@ -68,15 +71,21 @@ export class SessionComponent implements OnInit, OnDestroy {
   private profileService = inject(ProfileService);
   private toastService = inject(ToastService);
   private packagesService = inject(PackagesService);
+  private modalService = inject(ModalService);
   private sessionHub = signal<SessionHub | null>(null);
   private isSendingIntentionToAnswer = signal(false);
+  private paramsSubscription: Subscription | null = null;
+  private precacheSubscription: Subscription | null = null;
+  private destroyed = false;
+  private leaving = false;
   private canIntentToAnswer = computed(() => {
     const state = this.sessionStateService.state();
     const question = this.sessionStateService.question();
 
     const thisPlayer = state.Players.find(x => x.Id == this.profileService.userId());
 
-    return state.RunningState == SessionRunningState.Running &&
+    return this.modalService.modals().length == 0 &&
+      state.RunningState == SessionRunningState.Running &&
       question != null &&
       state.Action.Kind == SessionActionKind.WaitIntent &&
       thisPlayer != null &&
@@ -89,30 +98,49 @@ export class SessionComponent implements OnInit, OnDestroy {
   })
 
   ngOnInit(): void {
-    this.activatedRoute.params.subscribe(x => {
+    this.paramsSubscription = this.activatedRoute.params.subscribe(x => {
       this.joinSession(x.sessionId);
     });
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
+    this.leaving = true;
+    this.paramsSubscription?.unsubscribe();
+    this.precacheSubscription?.unsubscribe();
     this.sessionHub()?.disconnect();
     this.sessionStateService.clear();
   }
 
   private async joinSession(sessionId: string) {
+    let hub: HubConnection | null = null;
     try {
-      const hub = await this.signalrService.createHubConnection('session');
+      hub = await this.signalrService.createHubConnection('session');
+      if (this.destroyed) {
+        await hub.stop();
+        return;
+      }
+
       this.connected.set(true);
       hub.onreconnected(() => {
         location.reload();
       });
       hub.onreconnecting(() => this.connected.set(false));
       hub.onclose(() => {
-        this.router.navigate(['/sessions/details', sessionId]);
+        if (!this.leaving) {
+          this.router.navigate(['/sessions/details', sessionId]);
+        }
       });
-      const sessionHub = new SessionHub(hub, sessionId, this.sessionStateService);
+      const sessionHub = new SessionHub(hub, sessionId, this.sessionStateService, this.toastService);
       const joinResult = await sessionHub.join();
+      if (this.destroyed) {
+        this.leaving = true;
+        await hub.stop();
+        return;
+      }
+
       if (!joinResult.Successful || joinResult.State == null || joinResult.Package == null) {
+        this.leaving = true;
         hub.stop();
         this.router.navigate(['/sessions']);
         return;
@@ -120,8 +148,12 @@ export class SessionComponent implements OnInit, OnDestroy {
 
       this.sessionHub.set(sessionHub);
       this.sessionStateService.initialize(joinResult.State, joinResult.Package, sessionHub);
-      this.packagesService.precache(joinResult.Package);
+      this.precacheSubscription = this.packagesService.precache(joinResult.Package, joinResult.State.CurrentRound);
     } catch (error) {
+      this.leaving = true;
+      hub?.stop();
+      if (this.destroyed) return;
+
       this.toastService.error('Portal.CouldNotJoinSession');
       this.router.navigate(['/sessions/details', sessionId]);
     }

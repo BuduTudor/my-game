@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormGroup, NonNullableFormBuilder, Validators, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { AuthenticationService } from '../authentication.service';
 import { ProfileService } from '../profile.service';
@@ -44,8 +45,12 @@ export class LoginFormComponent implements OnInit {
     this.loginError.set('');
     this.authenticationService.login(this.loginForm.value.username!, this.loginForm.value.password!)
       .pipe(
-        catchError(() => {
-          return throwError(() => ({ message: 'Portal.UsernameOrPasswordError' }));
+        catchError((error: HttpErrorResponse) => {
+          if (error.status === 400) {
+            return throwError(() => ({ message: 'Portal.UsernameOrPasswordError' }));
+          }
+
+          return throwError(() => ({ message: 'Portal.LoginFailed' }));
         }),
         switchMap(() => {
           return this.profileService.getProfile()
