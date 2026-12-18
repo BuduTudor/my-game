@@ -16,11 +16,14 @@ namespace MyGame.Security.CommandHandlers;
 
 public class LoginCommandHandler(IDbContextFactory<MyGameContext> contextFactory, IOptions<SecurityOptions> securityOptions, IPasswordHasher passwordHasher) : ICommandHandler<LoginCommand, AuthenticationResult>
 {
+    private const string DummyPasswordHash = "AAAAAQAATiAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+
     public async ValueTask<AuthenticationResult> Handle(LoginCommand command, CancellationToken cancellationToken)
     {
         var user = await FindUserAsync(command.Username, cancellationToken);
         if (user == null)
         {
+            passwordHasher.ArePasswordsEqual(DummyPasswordHash, command.Password);
             return AuthenticationResult.Failed();
         }
 
@@ -51,7 +54,7 @@ public class LoginCommandHandler(IDbContextFactory<MyGameContext> contextFactory
     private string GenerateAuthenticationToken(UserEntity user)
     {
         var tokenHandler = new JwtSecurityTokenHandler();
-        var key = Encoding.ASCII.GetBytes(securityOptions.Value.JwtSecret);
+        var key = Encoding.UTF8.GetBytes(securityOptions.Value.JwtSecret);
         var tokenDescriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(

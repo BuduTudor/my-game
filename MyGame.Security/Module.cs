@@ -24,7 +24,7 @@ public class Module : DependencyModule
         services.Configure<SecurityOptions>(securityOptionsSection);
         var securityOptions = securityOptionsSection.Get<SecurityOptions>() ?? new SecurityOptions();
 
-        var key = Encoding.ASCII.GetBytes(securityOptions.JwtSecret);
+        var key = Encoding.UTF8.GetBytes(securityOptions.JwtSecret);
         services.AddAuthentication(x =>
         {
             x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;

@@ -53,6 +53,5 @@ public class DisplayingQuestionAnswerState : CommonSessionState
 
         session.TransitionToNextRound();
         session.State = new PresentingRoundState(session);
-        session.AddEvent(new PresentingRound());
     }
 }

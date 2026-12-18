@@ -91,9 +91,9 @@ internal class GameLogicBackgroundService(
                 }
                 
                 var timer = session.GameState.Timer;
-                if (timer is { PausedAt: null, TotalDuration: > 0 })
+                if (timer is { PausedAt: null, RemainingDuration: > 0 })
                 {
-                    var expiry = timer.StartedAt.AddSeconds(timer.TotalDuration);
+                    var expiry = timer.StartedAt.AddMilliseconds(timer.RemainingDuration);
                     if (expiry > timeProvider.GetUtcNow() && expiry < deadline) deadline = expiry;
                 }
             }

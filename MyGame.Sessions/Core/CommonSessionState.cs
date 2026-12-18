@@ -1,3 +1,4 @@
+using System.Text.Json;
 using MyGame.Security.Contracts.Services;
 using MyGame.Sessions.Contracts.Commands;
 using MyGame.Sessions.Contracts.Events;
@@ -16,6 +17,10 @@ public abstract class CommonSessionState : ISessionState
 
             case DisconnectUserCommand disconnectCommand:
                 HandleDisconnect(session, disconnectCommand.UserId);
+                return null;
+
+            case RemovePlayerCommand removePlayerCommand:
+                HandleRemovePlayer(session, removePlayerCommand.PlayerId);
                 return null;
             
             case StartSessionCommand:
@@ -61,8 +66,10 @@ public abstract class CommonSessionState : ISessionState
     private static JoinSessionResult HandleJoin(Session session, JoinSessionCommand command, IUserContext userContext)
     {
         if (command.User?.Username != userContext.Username) return new JoinSessionResult(false);
-     
+      
         var state = session.GameState;
+        if (state.RunningState == SessionRunningState.Finished) return new JoinSessionResult(false);
+
         if (state.Showman.Id == userContext.Id)
         {
             var participant = state.Showman;
@@ -70,7 +77,7 @@ public abstract class CommonSessionState : ISessionState
             participant.DisplayName = command.User?.NickName ?? userContext.Username;
             participant.Avatar = command.User?.Avatar ?? participant.Avatar;
             session.AddEvent(new UserConnected { UserId = participant.Id, DisplayName = participant.DisplayName });
-            return new JoinSessionResult(true, state);
+            return new JoinSessionResult(true, CloneGameState(state));
         }
 
         var player = state.Players.FirstOrDefault(x => x.Id == userContext.Id);
@@ -87,14 +94,20 @@ public abstract class CommonSessionState : ISessionState
             };
             state.Players.Add(player);
             session.AddEvent(new UserJoined { UserId = player.Id, DisplayName = player.DisplayName });
-            return new JoinSessionResult(true, state, true);
+            return new JoinSessionResult(true, CloneGameState(state), true);
         }
 
         player.IsDisconnected = false;
         player.DisplayName = command.User?.NickName ?? userContext.Username;
         player.Avatar = command.User?.Avatar ?? player.Avatar;
         session.AddEvent(new UserConnected { UserId = player.Id, DisplayName = player.DisplayName });
-        return new JoinSessionResult(true, state);
+        return new JoinSessionResult(true, CloneGameState(state));
+    }
+
+    private static SessionGameState CloneGameState(SessionGameState state)
+    {
+        var serialized = JsonSerializer.Serialize(state);
+        return JsonSerializer.Deserialize<SessionGameState>(serialized)!;
     }
 
     private static void HandleDisconnect(Session session, Guid userId)
@@ -114,10 +127,20 @@ public abstract class CommonSessionState : ISessionState
         player.IsDisconnected = true;
         session.AddEvent(new UserDisconnected { UserId = player.Id, DisplayName = player.DisplayName });
     }
+
+    private static void HandleRemovePlayer(Session session, Guid playerId)
+    {
+        var player = session.GameState.Players.FirstOrDefault(x => x.Id == playerId);
+        if (player == null) return;
+
+        session.GameState.Players.Remove(player);
+        session.AddEvent(new UserDisconnected { UserId = playerId, DisplayName = player.DisplayName });
+    }
     
     private static void HandleStart(Session session, IUserContext userContext)
     {
         if (!IsShowman(session, userContext)) return;
+        if (session.GameState.RunningState != SessionRunningState.NotStarted) return;
 
         session.GameState.RunningState = SessionRunningState.Running;
         session.TransitionToNextRound();
@@ -180,13 +203,11 @@ public abstract class CommonSessionState : ISessionState
     
     private static void HandleNextRound(Session session, IUserContext userContext)
     {
-        var state = session.GameState;
         if (!IsShowman(session, userContext)) return;
         
         session.TransitionToNextRound();
 
         session.State = new PresentingRoundState(session);
-        session.AddEvent(new PresentingRound { Round = state.CurrentRound });
     }
 
     private static void HandleChangePlayerScore(Session session, ChangePlayerScoreCommand changePlayerScoreCommand, IUserContext userContext)

@@ -7,7 +7,6 @@ namespace MyGame.Infrastructure.Services;
 
 internal class StorageService(IOptions<StorageOptions> storageOptions) : IStorageService
 {
-    private static readonly SHA256 _sha256 = SHA256.Create();
 
     public async Task<string> SaveFileAsync(string path, string fileName, Stream file)
     {
@@ -34,7 +33,8 @@ internal class StorageService(IOptions<StorageOptions> storageOptions) : IStorag
     public string ComputeHash(Stream stream)
     {
         var hash = new StringBuilder();
-        foreach (byte hashByte in _sha256.ComputeHash(stream))
+        using var sha256 = SHA256.Create();
+        foreach (byte hashByte in sha256.ComputeHash(stream))
         {
             hash.Append(hashByte.ToString("x2"));
         }

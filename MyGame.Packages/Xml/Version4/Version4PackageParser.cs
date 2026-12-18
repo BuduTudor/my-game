@@ -17,18 +17,33 @@ internal class Version4PackageParser(
     IMediator mediator,
     IHubContext<PackageUploadHub> packageUploadHub) : IPackageParser
 {
-    public async Task<Package?> ParseAsync(Guid packageId, string contentFilePath)
+    private Guid _uploaderId;
+
+    public async Task<Package?> ParseAsync(Guid packageId, string contentFilePath, Guid uploaderId = default)
     {
+        _uploaderId = uploaderId;
+
         var serializer = new XmlSerializer(typeof(XmlPackage));
-        using var xmlReader = new XmlTextReader(contentFilePath);
+        await using var stream = new FileStream(contentFilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        using var xmlReader = new XmlTextReader(stream);
         xmlReader.Namespaces = false;
-        
-        if (serializer.Deserialize(xmlReader) is not XmlPackage xmlPackage)
+        xmlReader.DtdProcessing = DtdProcessing.Prohibit;
+        xmlReader.XmlResolver = null;
+
+        XmlPackage? xmlPackage;
+        try
         {
-            throw new ArgumentNullException(nameof(xmlPackage));
+            xmlPackage = serializer.Deserialize(xmlReader) as XmlPackage;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or XmlException)
+        {
+            return null;
         }
 
-        var package = new Package { Id = packageId};
+        if (xmlPackage == null)
+            return null;
+
+        var package = new Package { Id = packageId };
 
         foreach (var xmlRound in xmlPackage.Rounds.Round)
         {
@@ -166,27 +181,31 @@ internal class Version4PackageParser(
             return (atom.Text, (int)Math.Ceiling((double)(atom.Text ?? "").Length / 20) + 2);
         }
 
+        var fileName = atom.Text ?? string.Empty;
+        var baseDir = Path.GetFullPath(Path.Combine(storageOptions.Value.Path, "Packages", packageId.ToString(), folder));
+        var filePath = Path.GetFullPath(Path.Combine(baseDir, fileName));
+        if (!filePath.StartsWith(baseDir + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            throw new InvalidOperationException("Invalid media path.");
+
         if (mediaType == QuestionMediaType.Image)
         {
-            var path = Path.Combine(storageOptions.Value.Path, packageId.ToString(), folder, atom.Text);
-            if (!File.Exists(path)) return (null, 3);
+            if (!File.Exists(filePath)) return (null, 3);
 
-            return ($"package/assets/{packageId}/{folder}/{atom.Text}", 3);
+            return ($"package/assets/{packageId}/{folder}/{fileName}", 3);
         }
 
-        var mediaPath = Path.Combine(storageOptions.Value.Path, "Packages", packageId.ToString(), folder, atom.Text);
-        if (!File.Exists(mediaPath)) return (null, 2);
+        if (!File.Exists(filePath)) return (null, 2);
 
         await SendUploadProgress(packageId, "Portal.DurationLookup", new { mediaType = mediaType.ToString() });
 
-        var duration = await mediator.Send(new GetFileDurationQuery(mediaPath)) ?? 20;
+        var duration = await mediator.Send(new GetFileDurationQuery(filePath)) ?? 20;
 
-        return ($"package/assets/{packageId}/{folder}/{atom.Text}", duration);
+        return ($"package/assets/{packageId}/{folder}/{fileName}", duration);
     }
 
     private async Task SendUploadProgress(Guid packageId, string message, object parameters)
     {
-        await packageUploadHub.Clients.All.SendAsync("ProgressUpdate", new UploadProgressMessage
+        await packageUploadHub.Clients.User(_uploaderId.ToString()).SendAsync("ProgressUpdate", new UploadProgressMessage
         {
             PackageId = packageId,
             Message = message,

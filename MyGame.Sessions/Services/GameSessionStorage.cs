@@ -60,4 +60,6 @@ internal class GameSessionStorage : IGameSessionStorage
     {
         return _gameSessions.GetValueOrDefault(sessionId);
     }
+
+    public IEnumerable<Session> GetAll() => _gameSessions.Values;
 }

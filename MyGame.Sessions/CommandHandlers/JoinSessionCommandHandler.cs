@@ -1,5 +1,6 @@
 ﻿using Mediator;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using MyGame.Database;
 using MyGame.Security.Contracts.Models;
 using MyGame.Security.Contracts.Services;
@@ -14,6 +15,7 @@ using MyGame.Packages.Contracts.Queries;
 namespace MyGame.Sessions.CommandHandlers;
 
 public class JoinSessionCommandHandler(
+    ILogger<JoinSessionCommandHandler> logger,
     IDbContextFactory<MyGameContext> contextFactory,
     IGameSessionStorage gameSessionStorage,
     IUserContext userContext,
@@ -45,19 +47,31 @@ public class JoinSessionCommandHandler(
             result = (JoinSessionResult)(await response.Task.WaitAsync(JoinTimeout, cancellationToken))!;
             result.Package = session.Package;
         }
-        catch (OperationCanceledException)
+        catch (Exception e) when (e is TimeoutException or OperationCanceledException)
         {
+            await session.Commands.Writer.WriteAsync(
+                new SessionCommandEnvelope(new RemovePlayerCommand(userContext.Id), CreateUserSnapshot()),
+                CancellationToken.None);
+
+            logger.LogWarning(e, "Join for session {SessionId} did not complete in time", command.SessionId);
             return new JoinSessionResult(false);
         }
 
         if (result is { Successful: true, NewPlayer: true })
         {
-            context.Entry(user).State = EntityState.Unchanged;
-            var sessionEntity = await context
-                .Sessions
-                .FirstAsync(x => x.Id == command.SessionId, cancellationToken);
-            sessionEntity.Players.Add(user);
-            await context.SaveChangesAsync(cancellationToken);
+            try
+            {
+                context.Entry(user).State = EntityState.Unchanged;
+                var sessionEntity = await context
+                    .Sessions
+                    .FirstAsync(x => x.Id == command.SessionId, cancellationToken);
+                sessionEntity.Players.Add(user);
+                await context.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException e)
+            {
+                logger.LogWarning(e, "Failed to link user {UserId} to session {SessionId}", userContext.Id, command.SessionId);
+            }
         }
 
         return result;

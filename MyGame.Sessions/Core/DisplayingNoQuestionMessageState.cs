@@ -46,6 +46,5 @@ public class DisplayingNoQuestionMessageState : CommonSessionState
 
         session.TransitionToNextRound();
         session.State = new PresentingRoundState(session);
-        session.AddEvent(new PresentingRound());
     }
 }

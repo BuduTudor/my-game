@@ -13,5 +13,6 @@ internal class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
         RuleFor(x => x.Password).NotEmpty().WithMessage("Required");
         RuleFor(x => x.Password).Equal(x => x.PasswordConfirmation).WithMessage("Passwords are not equal");
         RuleFor(x => x.Password).MinimumLength(8);
+        RuleFor(x => x.Language).NotEmpty().WithMessage("Required").MaximumLength(8);
     }
 }

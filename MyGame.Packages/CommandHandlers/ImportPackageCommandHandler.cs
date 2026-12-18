@@ -20,17 +20,18 @@ public class ImportPackageCommandHandler(
     public async ValueTask<Guid> Handle(ImportPackageCommand command, CancellationToken cancellationToken)
     {
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
-        using var stream = new MemoryStream();
-        await command.File.CopyToAsync(stream, cancellationToken);
-        stream.Position = 0;
 
-        var checksum = storageService.ComputeHash(stream);
+        await using var uploadStream = command.File.OpenReadStream();
+        var uploadedPath = await storageService.SaveFileAsync("PackageSources", Guid.NewGuid().ToString(), uploadStream);
+        var checksum = storageService.ComputeHash(uploadedPath);
+
         var existingPackage = await GetPackageByChecksum(context, checksum);
-        if (existingPackage != null) throw new ConflictException(existingPackage.Id, existingPackage.Name);
+        if (existingPackage != null)
+        {
+            storageService.DeleteFile(uploadedPath);
+            throw new ConflictException(existingPackage.Id, existingPackage.Name);
+        }
 
-        stream.Position = 0;
-
-        var uploadedPath = await storageService.SaveFileAsync("PackageSources", Guid.NewGuid().ToString(), stream);
         var package = new PackageEntity
         {
             Name = command.Name,
@@ -46,6 +47,7 @@ public class ImportPackageCommandHandler(
         var job = JobBuilder.Create<ImportPackageJob>()
             .WithIdentity("name", package.Id.ToString())
             .UsingJobData("packageId", package.Id)
+            .UsingJobData("userId", userContext.Id)
             .Build();
         var trigger = TriggerBuilder.Create()
             .WithIdentity("name", package.Id.ToString())

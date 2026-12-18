@@ -16,6 +16,9 @@ public class UserEntityConfiguration : IEntityTypeConfiguration<UserEntity>
         builder.Property(x => x.Username)
             .IsRequired()
             .HasMaxLength(128);
+
+        builder.HasIndex(x => x.Username)
+            .IsUnique();
         
         builder.Property(x => x.NickName)
             .IsRequired()

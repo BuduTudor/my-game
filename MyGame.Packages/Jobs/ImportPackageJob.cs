@@ -29,6 +29,7 @@ public partial class ImportPackageJob(
     public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken)
     {
         var packageId = context.JobDetail.JobDataMap.Get<Guid>("packageId");
+        var userId = context.JobDetail.JobDataMap.Get<Guid>("userId");
 
         var package = await myGameContext.Packages.Where(x => x.Id == packageId).FirstOrDefaultAsync(cancellationToken);
         if (package == null) return;
@@ -50,18 +51,18 @@ public partial class ImportPackageJob(
                 package.ProcessedAt = DateTimeOffset.UtcNow;
                 package.ProcessingStatus = Database.Models.PackageProcessingStatus.Failed;
                 await myGameContext.SaveChangesAsync(cancellationToken);
-                await SendUploadProgress(packageId, "Portal.Failed", new object());
+                await SendUploadProgress(packageId, userId, "Portal.Failed", new object());
                 return;
             }
 
-            var parsedPackage = await packageParser.ParseAsync(packageId, contentFilePath);
+            var parsedPackage = await packageParser.ParseAsync(packageId, contentFilePath, userId);
             if (parsedPackage == null)
             {
                 package.ProcessingMessage = "Could not parse package";
                 package.ProcessedAt = DateTimeOffset.UtcNow;
                 package.ProcessingStatus = Database.Models.PackageProcessingStatus.Failed;
                 await myGameContext.SaveChangesAsync(cancellationToken);
-                await SendUploadProgress(packageId, "Portal.Failed", new object());
+                await SendUploadProgress(packageId, userId, "Portal.Failed", new object());
                 return;
             }
 
@@ -73,12 +74,12 @@ public partial class ImportPackageJob(
             package.ProcessingStatus = Database.Models.PackageProcessingStatus.Completed;
             await myGameContext.SaveChangesAsync(cancellationToken);
 
-            await SendUploadProgress(packageId, "Portal.Finished", new object());
+            await SendUploadProgress(packageId, userId, "Portal.Finished", new object());
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Unexpected exception occurred");
-            await SendUploadProgress(packageId, "Portal.UnexpectedProcessingError", new object());
+            await SendUploadProgress(packageId, userId, "Portal.UnexpectedProcessingError", new object());
             package.ProcessedAt = DateTimeOffset.UtcNow;
             package.ProcessingMessage = ex.Message;
             package.ProcessingStatus = Database.Models.PackageProcessingStatus.Failed;
@@ -133,9 +134,9 @@ public partial class ImportPackageJob(
         return contentXmlPath;
     }
 
-    private async Task SendUploadProgress(Guid packageId, string message, object parameters)
+    private async Task SendUploadProgress(Guid packageId, Guid userId, string message, object parameters)
     {
-        await packageUploadHub.Clients.All.SendAsync("ProgressUpdate", new UploadProgressMessage
+        await packageUploadHub.Clients.User(userId.ToString()).SendAsync("ProgressUpdate", new UploadProgressMessage
         {
             PackageId = packageId,
             Message = message,

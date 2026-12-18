@@ -18,7 +18,7 @@ internal class UserContextProvider : IUserContext
         Context.Value = null;
     }
     
-    public Guid Id => UserImpersonator.Value?.Id ?? Context?.Value?.Id ?? throw new UnauthorizedException();
+    public Guid Id => Context.Value?.Id ?? throw new UnauthorizedException();
 
-    public string Username => UserImpersonator.Value?.Username ?? Context?.Value?.Username ?? throw new UnauthorizedException();
+    public string Username => Context.Value?.Username ?? throw new UnauthorizedException();
 }

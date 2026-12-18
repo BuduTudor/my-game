@@ -1,9 +1,9 @@
 ﻿using Mediator;
+using Microsoft.EntityFrameworkCore;
 using MyGame.Database.Entities;
 using MyGame.Database;
 using MyGame.Security.Contracts.Commands;
 using MyGame.Security.Contracts.Responses;
-using Microsoft.EntityFrameworkCore;
 using MyGame.Security.Contracts.Services;
 
 namespace MyGame.Security.CommandHandlers;
@@ -30,7 +30,14 @@ public class RegisterUserCommandHandler(IMediator mediator, IDbContextFactory<My
             Language = command.Language
         };
         context.Users.Add(user);
-        await context.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            return AuthenticationResult.Failed();
+        }
 
         return await mediator.Send(new LoginCommand { Username = command.Username, Password = command.Password }, cancellationToken);
     }

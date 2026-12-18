@@ -18,8 +18,12 @@ internal class Version5PackageParser(
     IOptions<StorageOptions> storageOptions,
     IMediator mediator) : IPackageParser
 {
-    public async Task<Package?> ParseAsync(Guid packageId, string contentFilePath)
+    private Guid _uploaderId;
+
+    public async Task<Package?> ParseAsync(Guid packageId, string contentFilePath, Guid uploaderId = default)
     {
+        _uploaderId = uploaderId;
+
         var serializer = new XmlSerializer(typeof(XmlPackage));
         await using var stream = new FileStream(contentFilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
         using var xmlReader = new XmlTextReader(stream);
@@ -129,7 +133,7 @@ internal class Version5PackageParser(
     
     private async Task SendUploadProgress(Guid packageId, string message, object parameters)
     {
-        await packageUploadHub.Clients.All.SendAsync("ProgressUpdate", new UploadProgressMessage
+        await packageUploadHub.Clients.User(_uploaderId.ToString()).SendAsync("ProgressUpdate", new UploadProgressMessage
         {
             PackageId = packageId,
             Message = message,
