@@ -1,7 +1,6 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { timer, of, exhaustMap } from 'rxjs';
 import { TranslatePipe } from '@ngx-translate/core';
-import { NgClass } from '@angular/common';
 import { SessionsService } from "@/src/app/sessions/sessions.service";
 import { SessionsListItem } from "@/src/app/sessions/models/sessions-list-item";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
@@ -39,7 +38,6 @@ export class SessionsListComponent {
       },
       error: () => {
         this.sessions.set([]);
-        // this.sessionSelected.emit(null);
       }
     });
   }
@@ -47,14 +45,6 @@ export class SessionsListComponent {
   private loadSessions() {
     return this.sessionsService.getActiveSessions();
   }
-
-  // private selectSession(session: SessionsListItem) {
-  //   this.sessionSelected.emit(session);
-  // }
-  //
-  // selected(session: SessionsListItem) {
-  //   return this.selectedSession()?.id === session.id;
-  // }
 
   protected readonly ui = ui;
 }

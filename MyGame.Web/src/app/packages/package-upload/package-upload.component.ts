@@ -18,7 +18,7 @@ import { ToastService } from "@/src/app/shared/toasts/toast.service";
   styleUrls: ['./package-upload.component.scss'],
   imports: [ReactiveFormsModule, TranslatePipe, FormErrorComponent]
 })
-export class MyGamePackageUploadComponent implements OnInit, OnDestroy {
+export class PackageUploadComponent implements OnInit, OnDestroy {
   private packagesService = inject(PackagesService);
   private formBuilder = inject(NonNullableFormBuilder);
   private router = inject(Router);
