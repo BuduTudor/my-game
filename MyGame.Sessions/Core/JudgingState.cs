@@ -51,7 +51,7 @@ public class JudgingState : CommonSessionState
         var player = state.Players.FirstOrDefault(x => x.Id == state.Action.Target);
         if (player == null) return;
         
-        Decide(session, player.Id, answerCorrectnessCommand.IsCorrect);
+        Decide(session, player.Id, answerCorrectnessCommand.IsCorrect, answerCorrectnessCommand.Multiplier);
     }
     
     private static SessionPlayer? GetNextDecisionPlayer(Session session)
@@ -59,15 +59,16 @@ public class JudgingState : CommonSessionState
         return session.GameState.Players.FirstOrDefault(x => x is { IsDisconnected: false, AnswerCorrect: null });
     }
 
-    private static void Decide(Session session, Guid playerId, bool correct)
+    private static void Decide(Session session, Guid playerId, bool correct, double multiplier = 1)
     {
         var state = session.GameState;
         var player = state.Players.FirstOrDefault(x => x.Id == playerId);
         if (player == null) return;
         
         var price = player.BetAmount ?? state.QuestionPrice ?? (state.CurrentRound == session.Package.Rounds.Count ? 1 : session.GetSelectedQuestion()?.DisplayPrice ?? 1);
+        var change = correct ? (int)Math.Round(price * multiplier) : -price;
         player.AnswerCorrect = correct;
-        player.Score += correct ? price : -price;
+        player.Score += change;
         var nextPlayer = GetNextDecisionPlayer(session);
         if (nextPlayer == null)
         {
@@ -92,7 +93,7 @@ public class JudgingState : CommonSessionState
             QuestionId = state.CurrentQuestion ?? Guid.Empty,
             PlayerId = player.Id,
             Correct = correct,
-            Change = correct ? price : -price
+            Change = change
         });
     }
 }

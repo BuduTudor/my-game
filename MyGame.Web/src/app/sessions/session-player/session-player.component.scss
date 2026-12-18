@@ -56,6 +56,15 @@
   box-shadow: 0 0 25px #d30f0f;
 }
 
+.player-box-avatar.player-box-passed img {
+  border: 5px solid #4a4c51;
+  box-shadow: 0 0 25px #4a4c51;
+}
+
+.player-box-nick-name.player-box-passed {
+  color: #4a4c51;
+}
+
 .player-box-nick-name {
   grid-row: 1 / 2;
   display: flex;

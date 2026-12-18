@@ -35,6 +35,7 @@ export class SessionPlayersComponent {
         HasIntention: false,
         Tried: false,
         PassedBet: false,
+        Passed: false,
         BetAmount: null,
         FullSend: false,
         ChosenOption: null,

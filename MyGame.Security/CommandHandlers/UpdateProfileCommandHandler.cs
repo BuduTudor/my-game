@@ -35,8 +35,14 @@ public class UpdateProfileCommandHandler(IDbContextFactory<MyGameContext> contex
             if (avatar != null)
             {
                 using var stream = new MemoryStream(avatar);
-                var fileName = $"{user.Id}.jpg";
+                var fileName = $"{Guid.NewGuid()}.jpg";
                 await storageService.SaveFileAsync("Avatars", fileName, stream);
+                if (user.Avatar != null)
+                {
+                    var existingPath = storageService.GetFullPath(user.Avatar);
+                    storageService.DeleteFile(existingPath);
+                }
+                
                 user.Avatar = $"avatars/{fileName}";
             }
         }

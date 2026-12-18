@@ -40,6 +40,7 @@ namespace MyGame.Sessions.Contracts.Events;
 [JsonDerivedType(typeof(RemovingFinalTheme))]
 [JsonDerivedType(typeof(FinaleThemeRemoved))]
 [JsonDerivedType(typeof(JudgingAnswers))]
+[JsonDerivedType(typeof(PlayerPassedQuestion))]
 public abstract class Event
 {
     [JsonPropertyName("id")]

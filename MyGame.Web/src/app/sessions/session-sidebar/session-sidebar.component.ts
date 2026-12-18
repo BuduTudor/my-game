@@ -54,7 +54,8 @@ export class SessionSidebarComponent {
     return me != state.Showman.Id &&
       state.Action.Kind === SessionActionKind.WaitIntent &&
       player != null &&
-      !player.Tried;
+      !player.Tried &&
+      !player.Passed;
   });
   started = computed(() => this.sessionStateService.state().RunningState != SessionRunningState.NotStarted);
   private submittingIntentToAnswer = signal(false);
@@ -84,6 +85,12 @@ export class SessionSidebarComponent {
     this.sessionStateService.sessionHub()?.sendIntentionToAnswer()
       .then(() => this.submittingIntentToAnswer.set(false))
       .catch(() => this.submittingIntentToAnswer.set(false));
+  }
+
+  passQuestion() {
+    if (!this.canShowPlayerControls()) return;
+
+    this.sessionStateService.sessionHub()?.passQuestion();
   }
 
   async restart() {

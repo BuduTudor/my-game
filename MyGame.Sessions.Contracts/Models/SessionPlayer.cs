@@ -7,6 +7,7 @@ public class SessionPlayer : SessionParticipant
     public bool HasIntention { get; set; }
     public bool Tried { get; set; }
     public bool PassedBet { get; set; }
+    public bool Passed { get; set; }
     public int? BetAmount { get; set; }
     public bool FullSend { get; set; }
     public int? ChosenOption { get; set; }
@@ -19,6 +20,7 @@ public class SessionPlayer : SessionParticipant
         HasIntention = false;
         Tried = false;
         PassedBet = false;
+        Passed = false;
         BetAmount = null;
         FullSend = false;
         ChosenOption = null;

@@ -78,6 +78,10 @@ export class SessionPlayerComponent {
     const player = this.player() as SessionPlayer;
     return player.HasIntention;
   });
+  passed = computed(() => {
+    const player = this.player() as SessionPlayer;
+    return player.Passed;
+  });
   answeredCorrectly = computed(() => {
     const player = this.player() as SessionPlayer;
     return player.AnswerCorrect != null && player.AnswerCorrect;
@@ -124,6 +128,7 @@ export class SessionPlayerComponent {
     'player-box-selectable': this.canBeSelectedByActor(),
     'player-box-selectable-clickable': this.canBeSelectedByMe(),
     'player-box-intent': this.hasIntention(),
+    'player-box-passed': this.passed(),
     'player-box-answer-correct': this.answeredCorrectly(),
     'player-box-answer-incorrect': this.answeredIncorrectly()
   }))

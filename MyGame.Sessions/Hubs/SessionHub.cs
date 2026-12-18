@@ -77,9 +77,9 @@ public class SessionHub(
         await mediator.Send(new AddSessionCommand(sessionId, new SendIntentionToAnswerCommand(sessionId)));
     }
 
-    public async Task SubmitAnswerCorrectness(Guid sessionId, bool isCorrect)
+    public async Task SubmitAnswerCorrectness(Guid sessionId, bool isCorrect, double multiplier)
     {
-        await mediator.Send(new AddSessionCommand(sessionId, new SubmitAnswerCorrectnessCommand(sessionId, isCorrect)));
+        await mediator.Send(new AddSessionCommand(sessionId, new SubmitAnswerCorrectnessCommand(sessionId, isCorrect, multiplier)));
     }
 
     public async Task SubmitAnswer(Guid sessionId, int? option, string? text)
@@ -101,6 +101,11 @@ public class SessionHub(
     public async Task SkipQuestion(Guid sessionId)
     {
         await mediator.Send(new AddSessionCommand(sessionId, new SkipCurrentQuestionCommand(sessionId)));
+    }
+
+    public async Task PassQuestion(Guid sessionId)
+    {
+        await mediator.Send(new AddSessionCommand(sessionId, new PassQuestionCommand(sessionId)));
     }
 
     public async Task SubmitQuestionPrice(Guid sessionId, int price)

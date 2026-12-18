@@ -55,8 +55,8 @@ export class SessionHub {
     return this.send("SendIntentionToAnswer");
   }
 
-  submitAnswerCorrectness(isCorrect: boolean) {
-    return this.send("SubmitAnswerCorrectness", isCorrect);
+  submitAnswerCorrectness(isCorrect: boolean, multiplier: number = 1) {
+    return this.send("SubmitAnswerCorrectness", isCorrect, multiplier);
   }
 
   submitAnswer(option: number | null, text: string | null) {
@@ -69,6 +69,10 @@ export class SessionHub {
 
   skipQuestion() {
     return this.send("SkipQuestion");
+  }
+
+  passQuestion() {
+    return this.send("PassQuestion");
   }
 
   submitQuestionPrice(price: number) {

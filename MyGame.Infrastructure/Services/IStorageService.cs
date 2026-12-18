@@ -7,4 +7,5 @@ public interface IStorageService
     string ComputeHash(Stream stream);
     void DeleteDirectory(string directory);
     void DeleteFile(string filePath);
+    string GetFullPath(string filePath);
 }

@@ -44,7 +44,11 @@ public class DisplayingSelectedQuestionState : CommonSessionState
                 break;
 
             case SubmitAnswerCorrectnessCommand correctness:
-                HandleAnswerCorrectness(session, correctness.IsCorrect, userContext);
+                HandleAnswerCorrectness(session, correctness.IsCorrect, correctness.Multiplier, userContext);
+                break;
+
+            case PassQuestionCommand:
+                HandlePass(session, userContext);
                 break;
 
             case SkipCurrentQuestionCommand:
@@ -101,7 +105,7 @@ public class DisplayingSelectedQuestionState : CommonSessionState
             session.GameState.RunningState != SessionRunningState.Running) return;
 
         var player = session.GameState.Players.FirstOrDefault(x => x.Id == playerId);
-        if (player == null || player.Tried) return;
+        if (player == null || player.Tried || player.Passed) return;
 
         if (!player.HasIntention)
         {
@@ -116,7 +120,7 @@ public class DisplayingSelectedQuestionState : CommonSessionState
         state.Action.LastIntentAt = DateTimeOffset.UtcNow;
     }
 
-    private static void HandleAnswerCorrectness(Session session, bool isCorrect, IUserContext userContext)
+    private static void HandleAnswerCorrectness(Session session, bool isCorrect, double multiplier, IUserContext userContext)
     {
         var state = session.GameState;
         
@@ -137,15 +141,16 @@ public class DisplayingSelectedQuestionState : CommonSessionState
 
         if (isCorrect)
         {
+            var change = (int)Math.Round(price * multiplier);
             answeringPlayer.AnswerCorrect = true;
-            answeringPlayer.Score += price;
+            answeringPlayer.Score += change;
             EndQuestion(session, answeringPlayer.Id);
             session.AddEvent(new QuestionAnswered
             {
                 QuestionId = state.CurrentQuestion ?? Guid.Empty,
                 PlayerId = answeringPlayer.Id,
                 Correct = true,
-                Change = price
+                Change = change
             });
         }
         else
@@ -196,6 +201,30 @@ public class DisplayingSelectedQuestionState : CommonSessionState
         
         if (state.CurrentQuestion is { } questionId)
             session.AddEvent(new QuestionSkipped { QuestionId = questionId });
+    }
+
+    private static void HandlePass(Session session, IUserContext userContext)
+    {
+        var state = session.GameState;
+        if (state.RunningState != SessionRunningState.Running ||
+            state.Action.Kind != SessionActionKind.WaitIntent) return;
+
+        var player = state.Players.FirstOrDefault(x => x.Id == userContext.Id);
+        if (player is not { IsDisconnected: false, Tried: false, Passed: false }) return;
+
+        player.Passed = true;
+        player.HasIntention = false;
+
+        session.AddEvent(new PlayerPassedQuestion
+        {
+            PlayerId = player.Id,
+            QuestionId = state.CurrentQuestion ?? Guid.Empty
+        });
+
+        if (!state.Players.Any(x => x is { IsDisconnected: false, Tried: false, Passed: false }))
+        {
+            EndQuestion(session);
+        }
     }
 
     private static void HandleAnswer(Session session, SubmitAnswerCommand command, IUserContext userContext)
@@ -361,7 +390,7 @@ public class DisplayingSelectedQuestionState : CommonSessionState
             {
                 price = 0;
             }
-            
+
             player.AnswerCorrect = false;
             player.Score -= price;
             player.Tried = true;
@@ -388,11 +417,16 @@ public class DisplayingSelectedQuestionState : CommonSessionState
                 EndQuestion(session);
             }
         }
+        else if (question.AnswerType == AnswerType.Text &&
+                 state.Players.Any(x => x is { IsDisconnected: false, AnswerCorrect: null }))
+        {
+            session.State = new JudgingState(session);
+        }
         else
         {
             EndQuestion(session);
         }
-        
+
         foreach (var @event in events)
         {
             session.AddEvent(@event);

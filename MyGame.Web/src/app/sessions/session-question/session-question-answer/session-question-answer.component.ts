@@ -77,6 +77,15 @@ export class SessionQuestionAnswerComponent {
     const question = this.sessionStateService.question();
     return question != null && question.AnswerType == PackageAnswerType.Point;
   });
+  rightAnswer = computed(() => {
+    const answer = this.sessionStateService.question()?.RightAnswer;
+    return answer == null || answer.trim() === '' ? null : answer;
+  });
+  canDisplayRightAnswerHeader = computed(() => {
+    const question = this.sessionStateService.question();
+    return this.visible() && !this.isPointReveal() && this.rightAnswer() != null &&
+      (question?.AnswerItems.length ?? 0) > 0;
+  });
   pointImage = computed(() => {
     const question = this.sessionStateService.question();
     const image = question?.QuestionItems.find(x => x.MediaType == MediaType.Image);

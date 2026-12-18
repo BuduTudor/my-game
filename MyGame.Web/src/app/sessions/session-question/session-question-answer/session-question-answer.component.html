@@ -23,6 +23,11 @@
         }
       </div>
     } @else {
+      @if (canDisplayRightAnswerHeader()) {
+        <div class="question-right-answer">
+          {{ rightAnswer() }}
+        </div>
+      }
       <div class="question-content">
         @let item = currentItem();
         @switch (item.MediaType) {

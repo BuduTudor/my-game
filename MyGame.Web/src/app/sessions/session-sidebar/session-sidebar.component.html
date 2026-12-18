@@ -71,14 +71,22 @@
   }
 
   @if (canShowPlayerControls()) {
-    <div class="my-game-main-grid-sidebar-player-controls px-4">
+    <div class="my-game-main-grid-sidebar-player-controls px-4 gap-4">
       <button
         type="button"
-        class="w-full"
+        class="flex grow flex-1"
         [class]="btnClass('primary')"
         (click)="submitIntentToAnswer()"
         [title]="'Game.Answer' | translate">
         {{ 'Game.Answer' | translate }}
+      </button>
+      <button
+        type="button"
+        class="flex grow flex-1"
+        [class]="btnClass('secondary')"
+        (click)="passQuestion()"
+        [title]="'Game.Pass' | translate">
+        {{ 'Game.Pass' | translate }}
       </button>
     </div>
   }

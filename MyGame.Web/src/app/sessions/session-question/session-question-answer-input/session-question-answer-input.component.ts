@@ -4,6 +4,7 @@ import { SessionStateService } from "@/src/app/sessions/session-state.service";
 import { SessionActionKind } from "@/src/app/sessions/models/session-action-kind";
 import { SessionRunningState } from "@/src/app/sessions/models/session-running-state";
 import { PackageAnswerType } from "@/src/app/packages/models/package-answer-type";
+import { SessionPlayAreaState } from "@/src/app/sessions/models/session-play-area-state";
 import { ProfileService } from "@/src/app/authentication/profile.service";
 import { NgClass } from "@angular/common";
 import { PackageQuestionType } from "@/src/app/packages/models/package-question-type";
@@ -29,8 +30,11 @@ export class SessionQuestionAnswerInputComponent {
     const me = this.profileService.userId();
     const player = state.Players.find(x => x.Id == me);
 
-    if (question.AnswerType == PackageAnswerType.Selection) return player != null &&
-      player.ChosenOption == null;
+    if (question.AnswerType == PackageAnswerType.Selection) {
+      return me == state.Showman.Id
+        ? state.PlayAreaState == SessionPlayAreaState.DisplayingSelectedQuestion
+        : player != null && player.ChosenOption == null;
+    }
 
     if (question.AnswerType == PackageAnswerType.Number) return state.Action.Kind == SessionActionKind.WriteAnswer &&
       (state.Action.Actor == null || state.Action.Actor == me) &&

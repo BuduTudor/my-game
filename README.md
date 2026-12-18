@@ -1,12 +1,11 @@
 # README #
 
-This project is a for fun implementation of the popular SIGame. It uses the same question packages,
-but provides a completely different implementation and user experience.
+This project is a for fun implementation of the popular SIGame. It uses the same question packages, but provides a completely different implementation and user experience.
 
 ### How do I get set up? ###
 
 #### Folder Structure ####
-Before cloning the project, I reccomend creating a parent folder which will contain the repository
+Before cloning the project, I recommend creating a parent folder which will contain the repository
 as well as other folders which are required. We will assume that this folder is {RestOfThePath}/MyGame.
 
 Clone the repository there, and also create a folder named **Storage**.

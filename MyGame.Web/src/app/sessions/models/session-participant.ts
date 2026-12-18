@@ -12,6 +12,7 @@ export interface SessionPlayer extends SessionParticipant {
   HasIntention: boolean;
   Tried: boolean;
   PassedBet: boolean;
+  Passed: boolean;
   BetAmount: number | null;
   FullSend: boolean;
   ChosenOption: number | null;

@@ -55,4 +55,9 @@ internal class StorageService(IOptions<StorageOptions> storageOptions) : IStorag
 
         File.Delete(filePath);
     }
+
+    public string GetFullPath(string filePath)
+    {
+        return Path.Combine(storageOptions.Value.Path, filePath);
+    }
 }

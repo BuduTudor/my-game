@@ -57,10 +57,10 @@ export class SessionQuestionShowmanAnswerComponent {
     return this.sessionStateService.question;
   }
 
-  decide(correct: boolean) {
+  decide(correct: boolean, multiplier = 1) {
     if (!this.canDecide()) return;
 
-    this.sessionStateService.sessionHub()?.submitAnswerCorrectness(correct);
+    this.sessionStateService.sessionHub()?.submitAnswerCorrectness(correct, multiplier);
   }
 
   protected readonly btnClass = btnClass;
