@@ -6,7 +6,6 @@ import { SessionStateService } from "@/src/app/sessions/session-state.service";
 @Component({
   imports: [],
   selector: 'mg-session-question-text-item',
-  styleUrl: './session-question-text-item.component.scss',
   templateUrl: './session-question-text-item.component.html',
 })
 export class SessionQuestionTextItemComponent {

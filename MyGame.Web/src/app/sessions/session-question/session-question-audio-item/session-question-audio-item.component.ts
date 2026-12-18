@@ -10,7 +10,6 @@ import { TranslatePipe } from "@ngx-translate/core";
     TranslatePipe
   ],
   selector: 'mg-session-question-audio-item',
-  styleUrl: './session-question-audio-item.component.scss',
   templateUrl: './session-question-audio-item.component.html',
 })
 export class SessionQuestionAudioItemComponent {

@@ -6,15 +6,13 @@ import { SessionRunningState } from "@/src/app/sessions/models/session-running-s
 import { PackageAnswerType } from "@/src/app/packages/models/package-answer-type";
 import { SessionPlayAreaState } from "@/src/app/sessions/models/session-play-area-state";
 import { ProfileService } from "@/src/app/authentication/profile.service";
-import { NgClass } from "@angular/common";
 import { PackageQuestionType } from "@/src/app/packages/models/package-question-type";
 import { btnClass, inputClass } from "@/src/app/shared/forms/ui";
 import { FormsModule } from "@angular/forms";
 
 @Component({
-  imports: [TranslatePipe, NgClass, FormsModule],
+  imports: [TranslatePipe, FormsModule],
   selector: 'mg-session-question-answer-input',
-  styleUrl: './session-question-answer-input.component.scss',
   templateUrl: './session-question-answer-input.component.html',
 })
 export class SessionQuestionAnswerInputComponent {
@@ -115,6 +113,10 @@ export class SessionQuestionAnswerInputComponent {
     if (!this.canExecuteActions()) return;
 
     this.sessionStateService.sessionHub()?.submitAnswer(index, null);
+  }
+
+  optionLetter(index: number) {
+    return String.fromCharCode(65 + index);
   }
 
   protected readonly btnClass = btnClass;

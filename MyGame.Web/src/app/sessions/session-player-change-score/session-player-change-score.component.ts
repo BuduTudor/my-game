@@ -3,7 +3,7 @@ import { FormControl, FormGroup, FormsModule, NonNullableFormBuilder, ReactiveFo
 import { TranslatePipe } from "@ngx-translate/core";
 import { SessionStateService } from "@/src/app/sessions/session-state.service";
 import { SessionPlayer } from "@/src/app/sessions/models/session-participant";
-import { btnClass, inputClass } from "@/src/app/shared/forms/ui";
+import { btnClass, inputClass, ui } from "@/src/app/shared/forms/ui";
 import { MODAL_DATA, ModalRef } from "@/src/app/shared/modals/modal-ref";
 import { ToastService } from "@/src/app/shared/toasts/toast.service";
 
@@ -14,7 +14,6 @@ import { ToastService } from "@/src/app/shared/toasts/toast.service";
     TranslatePipe
   ],
   selector: 'mg-session-player-change-score',
-  styleUrl: './session-player-change-score.component.scss',
   templateUrl: './session-player-change-score.component.html',
 })
 export class SessionPlayerChangeScoreComponent implements OnInit {
@@ -52,4 +51,5 @@ export class SessionPlayerChangeScoreComponent implements OnInit {
 
   protected readonly btnClass = btnClass;
   protected readonly inputClass = inputClass;
+  protected readonly ui = ui;
 }

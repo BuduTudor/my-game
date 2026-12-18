@@ -1,7 +1,14 @@
 <div class="flex w-full justify-center">
-  <form class="w-xl" [formGroup]="sessionForm" (ngSubmit)="handleSubmit()">
+  <form class="w-xl flex flex-col gap-4 rounded-xl border border-white/10 bg-zinc-900/70 p-6 shadow-xl"
+        [formGroup]="sessionForm" (ngSubmit)="handleSubmit()">
+    <div class="flex flex-col gap-1 border-b border-white/10 pb-4">
+      <h1 class="text-4xl font-display font-bold text-zinc-100 break-words [text-shadow:0_0_18px_rgb(217_70_239_/_0.35)]">
+        {{ "Portal.CreateSession" | translate }}
+      </h1>
+    </div>
+
     <div>
-      <label for="name" class="mb-1 block font-medium text-lg">
+      <label for="name" class="mb-1 block font-medium text-lg tracking-wide text-zinc-400">
         {{ "Portal.GameName" | translate }}
       </label>
       <input id="name"
@@ -12,8 +19,9 @@
              [class]="inputClass(sessionForm.get('name'))" />
       <mg-form-error [control]="sessionForm.get('name')" error="required" message="Portal.Required" />
     </div>
-    <div class="mt-3">
-      <label for="maximumNumberOfPlayers" class="mb-1 block font-medium text-lg">
+
+    <div>
+      <label for="maximumNumberOfPlayers" class="mb-1 block font-medium text-lg tracking-wide text-zinc-400">
         {{ "Portal.MaximumNumberOfPlayers" | translate }}
       </label>
       <input id="maximumNumberOfPlayers"
@@ -24,8 +32,9 @@
              formControlName="maximumNumberOfPlayers"
              [class]="inputClass(sessionForm.get('maximumNumberOfPlayers'))" />
     </div>
-    <div class="mt-3">
-      <label for="package" class="mb-1 block font-medium text-lg">
+
+    <div>
+      <label for="package" class="mb-1 block font-medium text-lg tracking-wide text-zinc-400">
         {{ "Portal.Package" | translate }}
       </label>
       <select id="packageId"
@@ -38,7 +47,8 @@
       </select>
       <mg-form-error [control]="sessionForm.get('packageId')" error="required" message="Portal.Required" />
     </div>
-    <div class="text-right mt-3">
+
+    <div class="flex justify-center border-t border-white/10 pt-5">
       <button type="submit" [disabled]="sessionForm.invalid"
               [class]="btnClass('primary')">
         {{ "Portal.Create" | translate }}
@@ -46,4 +56,3 @@
     </div>
   </form>
 </div>
-

@@ -13,7 +13,6 @@ import { toSignal } from "@angular/core/rxjs-interop";
     RouterLink
   ],
   selector: 'mg-session-details',
-  styleUrl: './session-details.component.scss',
   templateUrl: './session-details.component.html',
 })
 export class SessionDetailsComponent {

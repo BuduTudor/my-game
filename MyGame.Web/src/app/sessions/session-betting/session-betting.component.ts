@@ -11,7 +11,6 @@ import { btnClass } from "@/src/app/shared/forms/ui";
 @Component({
   imports: [TranslatePipe],
   selector: 'mg-session-betting',
-  styleUrl: './session-betting.component.scss',
   templateUrl: './session-betting.component.html',
 })
 export class SessionBettingComponent {
@@ -100,6 +99,9 @@ export class SessionBettingComponent {
     this.betAmount() >= this.betMin() &&
     this.betAmount() <= this.betCeiling());
 
+  canIncrease = computed(() => this.canControl() && this.betAmount() < this.betCeiling());
+  canDecrease = computed(() => this.canControl() && this.betAmount() > this.betMin());
+
   private betContext = computed(() => {
     const state = this.sessionStateService.state();
     return `${state.CurrentQuestion ?? 'none'}:${state.Action.Actor ?? 'all'}`;
@@ -149,4 +151,14 @@ export class SessionBettingComponent {
   }
 
   protected readonly btnClass = btnClass;
+  protected readonly ghostBtnClass =
+    'inline-flex items-center justify-center rounded-lg border border-white/10 bg-zinc-900/60 px-4 py-2 text-xl text-zinc-300 ' +
+    'cursor-pointer transition hover:border-neon-500/60 hover:bg-neon-500/10 hover:text-neon-200 ' +
+    'hover:shadow-[0_0_18px_rgb(217_70_239_/_0.25)] active:scale-[0.97] ' +
+    'disabled:cursor-not-allowed disabled:opacity-40';
+  protected readonly stepBtnClass =
+    'flex size-[48px] items-center justify-center rounded-full border border-white/10 bg-zinc-900/60 text-2xl font-bold text-zinc-300 ' +
+    'cursor-pointer transition hover:border-neon-500/70 hover:bg-neon-500/10 hover:text-neon-200 ' +
+    'hover:shadow-[0_0_20px_rgb(217_70_239_/_0.35)] active:scale-[0.95] ' +
+    'disabled:cursor-not-allowed disabled:opacity-40';
 }

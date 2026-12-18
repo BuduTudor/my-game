@@ -14,7 +14,6 @@ import { MediaType } from "@/src/app/packages/models/media-type";
     TranslatePipe
   ],
   selector: 'mg-session-question-showman-answer',
-  styleUrl: './session-question-showman-answer.component.scss',
   templateUrl: './session-question-showman-answer.component.html',
 })
 export class SessionQuestionShowmanAnswerComponent {

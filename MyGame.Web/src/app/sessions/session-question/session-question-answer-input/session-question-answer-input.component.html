@@ -1,9 +1,9 @@
 @if (visible()) {
-  <div class="question-answer-input">
+  <div class="flex items-center justify-center w-full px-8 py-4">
     @switch (question()!.AnswerType) {
       @case (PackageAnswerType.Text) {
-        <form class="question-text-input" (ngSubmit)="submitText()">
-          <input id="text-answer-input" name="text-answer-input" [class]="inputClass(null)"
+        <form class="flex items-center gap-4 w-full" (ngSubmit)="submitText()">
+          <input id="text-answer-input" name="text-answer-input" class="flex-1" [class]="inputClass(null)"
                  [disabled]="!canExecuteActions()"
             (input)="onTextInput($event)">
           <button type="submit" [class]="btnClass('primary')"
@@ -13,26 +13,34 @@
         </form>
       }
       @case (PackageAnswerType.Number) {
-        <form class="question-number-input" (ngSubmit)="submitNumber()">
-          <input id="number-answer-input" name="number-answer-input" [class]="inputClass(null)"
+        <form class="flex items-center gap-4" (ngSubmit)="submitNumber()">
+          <input id="number-answer-input" name="number-answer-input"
+                 class="!w-[220px] !text-2xl h-[56px] text-center" [class]="inputClass(null)"
             type="number"
             [disabled]="!canExecuteActions()"
             (input)="onNumberInput($event)"
             max="2147483647">
-          <button type="submit" [class]="btnClass('primary')" class="number-submit"
+          <button type="submit" [class]="btnClass('primary')"
+            class="text-2xl px-8 py-2 whitespace-nowrap"
             [disabled]="!canExecuteActions() || numberInput() == null">
             {{ "Game.SubmitAnswer" | translate }}
           </button>
         </form>
       }
       @case (PackageAnswerType.Selection) {
-        <div class="question-selection-input">
+        <div class="flex w-full flex-wrap gap-3">
           @for (option of question()!.AnswerOptions; track $index) {
-            <button type="button" class="selection-option"
-                    [ngClass]="{ 'selection-option--selectable': canExecuteActions() }"
+            <button type="button"
+                    class="group flex-1 min-w-[180px] flex items-center gap-3 rounded-lg border border-white/10 bg-zinc-900/60 px-4 py-3 text-left transition disabled:opacity-50 disabled:cursor-default"
+                    [class]="canExecuteActions() ? 'cursor-pointer hover:border-neon-500/60 hover:bg-neon-500/10 hover:shadow-[0_0_18px_rgb(217_70_239_/_0.25)]' : ''"
               [disabled]="!canExecuteActions()"
               (click)="selectOption($index)">
-              {{ option.Value }}
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-neon-500/50 bg-neon-500/10 font-display text-xl font-bold text-neon-300 transition group-hover:border-neon-400 group-hover:bg-neon-400/20 group-hover:text-neon-200">
+                {{ optionLetter($index) }}
+              </span>
+              <span class="min-w-0 flex-1 font-display text-xl tracking-wide text-zinc-200 [overflow-wrap:anywhere]">
+                {{ option.Value }}
+              </span>
             </button>
           }
         </div>

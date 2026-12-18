@@ -1,15 +1,15 @@
 <div class="flex h-screen items-center justify-center p-4">
   <form class="w-full max-w-sm space-y-4" [formGroup]="loginForm" (ngSubmit)="handleSubmit()">
-    <h1 class="text-7xl text-center">MyGame</h1>
+    <h1 class="text-7xl font-display font-bold text-center text-neon-400">MyGame</h1>
 
     @if (loginError()) {
-      <div class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-red-700">
+      <div class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-rose-300">
         {{ loginError() | translate }}
       </div>
     }
 
     <div>
-      <label for="username" class="mb-1 block font-medium text-lg">
+      <label for="username" class="mb-1 block font-medium text-lg tracking-wide text-zinc-400">
         {{ "Portal.Email" | translate }}
       </label>
       <input id="username"
@@ -20,7 +20,7 @@
     </div>
 
     <div>
-      <label for="password" class="mb-1 block font-medium text-lg">
+      <label for="password" class="mb-1 block font-medium text-lg tracking-wide text-zinc-400">
         {{ "Portal.Password" | translate }}
       </label>
       <input id="password" type="password" formControlName="password"
@@ -36,7 +36,7 @@
 
     <div>
       {{ "Portal.NoAccount" | translate }}
-      <a [routerLink]="['/register']" class="text-accent-400 underline hover:no-underline">
+      <a [routerLink]="['/register']" class="text-neon-400 underline hover:no-underline hover:text-neon-200">
         <span class="text-white">{{ "Portal.Register" | translate }}</span>
       </a>
     </div>

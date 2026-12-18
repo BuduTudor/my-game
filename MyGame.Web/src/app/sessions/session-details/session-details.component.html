@@ -1,37 +1,68 @@
 @let gameSession = session();
 @if (gameSession == null) {
-  <div class="bg-white rounded-lg shadow-md p-4 animate-pulse">
-    <div class="w-full h-64 bg-gray-300 rounded"></div>
+  <div class="flex w-full justify-center">
+    <div class="flex w-xl flex-col gap-4 rounded-xl border border-white/10 bg-zinc-900/70 p-6 shadow-xl animate-pulse">
+      <div class="h-10 w-2/3 rounded bg-zinc-800"></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="h-20 rounded-lg bg-zinc-800"></div>
+        <div class="h-20 rounded-lg bg-zinc-800"></div>
+      </div>
+      <div class="h-14 rounded-lg bg-zinc-800"></div>
+      <div class="h-14 rounded-lg bg-zinc-800"></div>
+    </div>
   </div>
 } @else {
   <div class="flex w-full justify-center">
-    <div class="flex flex-col w-xl gap-6">
-      <div class="text-5xl font-bold text-center border-b-2">
-        {{ gameSession.name }}
-      </div>
-      <div class="text-3xl font-medium text-center">
-        {{ "Portal.PackageName" | translate }}: {{ gameSession.packageName }}
-      </div>
-      <div class="text-3xl font-medium text-center">
-        {{ "Portal.Round" | translate }}: {{gameSession.currentRound}} / {{gameSession.totalRounds}}
-      </div>
-      <h3 class="text-3xl font-medium text-center">
-        {{ "Portal.Players" | translate }}: {{gameSession.players.length}} / {{gameSession.maximumNumberOfPlayers}}
-      </h3>
-      <div class="flex border-y items-center gap-8">
-        <img [src]="gameSession.showman.avatar || defaultAvatar" alt="Avatar"
-             class="max-w-24 max-h-24"/>
-        <span class="text-2xl font-medium py-6">{{gameSession.showman.name}} ({{ "Portal.Showman" | translate }})</span>
-      </div>
-      @for (player of gameSession.players; track player.id) {
-        <div class="flex border-y items-center gap-8">
-          <img [src]="player.avatar || defaultAvatar" alt="Avatar"
-               class="max-w-24 max-h-24"/>
-          <span class="text-2xl font-medium py-6">{{player.name}}</span>
+    <div class="flex w-xl flex-col gap-4 rounded-xl border border-white/10 bg-zinc-900/70 p-6 shadow-xl">
+      <div class="flex flex-col gap-1 border-b border-white/10 pb-4">
+        <h1 class="text-4xl font-display font-bold text-zinc-100 break-words [text-shadow:0_0_18px_rgb(217_70_239_/_0.35)]">
+          {{ gameSession.name }}
+        </h1>
+        <div class="text-lg text-zinc-400 break-words">
+          {{ "Portal.PackageName" | translate }}:
+          <span class="font-display font-bold text-zinc-200">{{ gameSession.packageName }}</span>
         </div>
-      }
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 text-center">
+          <div class="text-xs font-semibold uppercase tracking-widest text-zinc-500">
+            {{ "Portal.Round" | translate }}
+          </div>
+          <div class="mt-1 text-2xl font-display font-bold text-neon-200 [text-shadow:0_0_12px_rgb(217_70_239_/_0.3)]">
+            {{ gameSession.currentRound }} / {{ gameSession.totalRounds }}
+          </div>
+        </div>
+        <div class="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 text-center">
+          <div class="text-xs font-semibold uppercase tracking-widest text-zinc-500">
+            {{ "Portal.Players" | translate }}
+          </div>
+          <div class="mt-1 text-2xl font-display font-bold text-neon-200 [text-shadow:0_0_12px_rgb(217_70_239_/_0.3)]">
+            {{ gameSession.players.length }} / {{ gameSession.maximumNumberOfPlayers }}
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center gap-4 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3">
+          <img [src]="gameSession.showman.avatar || defaultAvatar" [attr.alt]="gameSession.showman.name"
+               class="size-12 rounded-full border-2 border-neon-500/60 shadow-[0_0_18px_rgb(217_70_239_/_0.3)] object-cover" />
+          <span class="flex-1 text-xl font-semibold text-zinc-100 break-words">{{ gameSession.showman.name }}</span>
+          <span class="rounded-md border border-neon-500/40 bg-neon-500/10 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-neon-200">
+            {{ "Portal.Showman" | translate }}
+          </span>
+        </div>
+        @for (player of gameSession.players; track player.id) {
+          <div class="flex items-center gap-4 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3">
+            <img [src]="player.avatar || defaultAvatar" [attr.alt]="player.name"
+                 class="size-12 rounded-full border-2 border-white/20 object-cover" />
+            <span class="flex-1 text-xl font-medium text-zinc-200 break-words">{{ player.name }}</span>
+          </div>
+        }
+      </div>
+
       @if (canJoin()) {
-        <div class="flex justify-end">
+        <div class="flex justify-center border-t border-white/10 pt-5">
           <a [class]="btnClass('primary')" [routerLink]="['/sessions', gameSession.id]">
             {{ "Portal.Join" | translate }}
           </a>
@@ -39,6 +70,4 @@
       }
     </div>
   </div>
-
 }
-

@@ -14,7 +14,6 @@ import { catchError } from "rxjs/operators";
 @Component({
   selector: 'app-register',
   templateUrl: './register.component.html',
-  styleUrls: ['./register.component.scss'],
   imports: [ReactiveFormsModule, TranslatePipe, RouterLink, FormErrorComponent]
 })
 export class RegisterComponent implements OnInit {

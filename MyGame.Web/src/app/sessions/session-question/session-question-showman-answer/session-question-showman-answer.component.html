@@ -1,26 +1,26 @@
 @if (canDisplayAnswer()) {
-  <div class="session-showman-answer-container border-t-2 pt-3">
-    <div class="session-showman-answer-title text-2xl">
+  <div class="grid grid-rows-[25px_auto_auto] w-full text-xl border-t border-white/10 pt-3">
+    <div class="text-center font-bold text-2xl">
       {{ "Game.RightAnswer" | translate }}:
     </div>
-    <div class="session-showman-right-answer text-xl">
+    <div class="text-center font-bold text-2xl py-[10px] px-[5px]">
       @for (item of answerItems(); track $index) {
         <span>{{item}}</span>
       }
     </div>
 
     @if (canDisplayDecisionControls()) {
-      <div class="session-showman-decision-controls px-2">
-        <button type="button" class="session-showman-multiplier flex-1" [class]="btnClass('secondary')" (click)="decide(true, 0.5)" [disabled]="!canDecide()">
+      <div class="flex flex-wrap justify-center items-center gap-[5px]">
+        <button type="button" class="flex-1 h-[35px] px-[10px]" [class]="btnClass('secondary')" (click)="decide(true, 0.5)" [disabled]="!canDecide()">
           0.5x
         </button>
-        <button type="button" class="flex-4" [class]="btnClass('primary')" (click)="decide(true)" [disabled]="!canDecide()">
+        <button type="button" class="flex-4 h-[35px] px-[10px]" [class]="btnClass('primary')" (click)="decide(true)" [disabled]="!canDecide()">
           {{ "Game.Correct" | translate }}
         </button>
-        <button type="button" class="session-showman-multiplier flex-1" [class]="btnClass('secondary')" (click)="decide(true, 2)" [disabled]="!canDecide()">
+        <button type="button" class="flex-1 h-[35px] px-[10px]" [class]="btnClass('secondary')" (click)="decide(true, 2)" [disabled]="!canDecide()">
           2x
         </button>
-        <button type="button" class="flex-4" [class]="btnClass('danger')" (click)="decide(false)" [disabled]="!canDecide()">
+        <button type="button" class="flex-4 h-[35px] px-[10px]" [class]="btnClass('danger')" (click)="decide(false)" [disabled]="!canDecide()">
           {{ "Game.Wrong" | translate }}
         </button>
       </div>

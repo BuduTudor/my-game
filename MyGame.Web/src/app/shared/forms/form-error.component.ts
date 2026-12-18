@@ -17,7 +17,7 @@ const HIDDEN: ErrorState = { visible: false, params: null };
   template: `
     @let s = state();
     @if (s.visible) {
-      <div class="mt-1 text-lg text-red-600">{{ message() | translate: s.params }}</div>
+      <div class="mt-1 text-lg text-rose-400">{{ message() | translate: s.params }}</div>
     }
   `,
 })

@@ -1,25 +1,25 @@
 @if (visible()) {
-  <div class="price-overlay">
-    <div class="price-card">
-      <div class="price-title">
+  <div class="absolute inset-0 flex items-center justify-center bg-black/55 backdrop-blur-[2px] z-10">
+    <div class="flex flex-col items-center gap-6 px-[60px] py-10 font-display text-neon-400 border-[3px] border-neon-400 rounded-xl bg-zinc-900 shadow-[0_0_40px_rgba(0,0,0,0.6)]">
+      <div class="text-[32px] font-bold text-center">
         {{ "Game.ChooseQuestionPrice" | translate }}
       </div>
-      <div class="price-controls">
-        <button type="button" [class]="btnClass('primary')" class="price-step" [disabled]="!canReducePrice()" (click)="setPrice(min())">
+      <div class="flex items-center gap-6">
+        <button type="button" [class]="btnClass('primary')" [disabled]="!canReducePrice()" (click)="setPrice(min())">
           <span>{{ "Game.Min" | translate }}: {{min()}}</span>
         </button>
-        <button type="button" [class]="btnClass('primary')" class="price-step" (click)="changePrice(-1)" [disabled]="!canReducePrice()">
+        <button type="button" [class]="btnClass('primary')" (click)="changePrice(-1)" [disabled]="!canReducePrice()">
           <span>&#8722;</span>
         </button>
-        <div class="price-value">{{ price() }}</div>
-        <button type="button" [class]="btnClass('primary')" class="price-step" (click)="changePrice(1)" [disabled]="!canIncreasePrice()">
+        <div class="text-[64px] font-bold min-w-[160px] flex items-center justify-center">{{ price() }}</div>
+        <button type="button" [class]="btnClass('primary')" (click)="changePrice(1)" [disabled]="!canIncreasePrice()">
           <span>+</span>
         </button>
-        <button type="button" [class]="btnClass('primary')" class="price-step" [disabled]="!canIncreasePrice()" (click)="setPrice(max())">
+        <button type="button" [class]="btnClass('primary')" [disabled]="!canIncreasePrice()" (click)="setPrice(max())">
           <span>{{ "Game.Max" | translate }}: {{max()}}</span>
         </button>
       </div>
-      <button type="button" [class]="btnClass('primary')" class="price-submit" (click)="submit()" [disabled]="!canExecuteActions()">
+      <button type="button" [class]="btnClass('primary')" (click)="submit()" [disabled]="!canExecuteActions()">
         {{ "Game.Choose" | translate }}
       </button>
     </div>

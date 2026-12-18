@@ -1,17 +1,20 @@
-<div class="my-game-main-grid-players-container">
-  <div class="my-game-main-grid-players">
+<div class="flex h-full gap-3 rounded-2xl ring-1 ring-white/10 bg-white/[0.02] px-3">
+  <div class="flex flex-1 items-center justify-evenly">
     @for (player of players(); track player.Id) {
       <mg-session-player [player]="player"></mg-session-player>
     }
   </div>
   @if (canAddPlayers()) {
-    <div class="add-player-box">
-      <div class="add-player-sign-box">
-        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16" (click)="addPlayer()">
-          <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
-          <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
-        </svg>
-      </div>
-    </div>
+    <button
+      type="button"
+      (click)="addPlayer()"
+      [title]="'Game.AddPlayer' | translate"
+      class="group flex w-[90px] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-white/15 bg-white/[0.01] text-zinc-400 cursor-pointer transition hover:border-neon-500/60 hover:bg-neon-500/10 hover:text-neon-200 hover:shadow-[0_0_28px_rgb(217_70_239_/_0.3)] active:scale-[0.97]">
+      <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="size-10 transition group-hover:scale-110" viewBox="0 0 16 16">
+        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+      </svg>
+      <span class="font-display text-sm tracking-wide">{{ "Game.AddPlayer" | translate }}</span>
+    </button>
   }
 </div>

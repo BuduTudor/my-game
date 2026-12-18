@@ -1,27 +1,27 @@
 @let user = profile();
 
 @if (user == null) {
-  <div class="bg-white rounded-lg shadow-md p-4 animate-pulse">
-    <div class="w-full h-32 bg-gray-300 rounded"></div>
+  <div class="bg-zinc-900 border border-white/10 rounded-xl shadow-md p-4 animate-pulse">
+    <div class="w-full h-32 bg-zinc-800 rounded"></div>
   </div>
 } @else {
-  <div class="flex justify-end items-center h-16 border-b-2 shrink-0 px-8">
+  <div class="flex justify-end items-center h-16 border-b border-white/10 shrink-0 px-8">
     <button type="button" [class]="btnClass('primary')" (click)="signOut()">
       {{ "Portal.SignOut" | translate }}
     </button>
   </div>
   <form [formGroup]="profileForm" (ngSubmit)="handleSubmit()" class="flex-1 min-h-0 overflow-y-auto p-8">
-    <h3 class="text-3xl text-center">{{user.username}}</h3>
+    <h3 class="text-3xl font-display text-center text-neon-400">{{user.username}}</h3>
     <div class="flex justify-center">
       @if (profileForm.get('avatar')?.value) {
-        <img [src]="profileForm.get('avatar')?.value" alt="Avatar" class="max-w-64 max-h-64" />
+        <img [src]="profileForm.get('avatar')?.value" alt="Avatar" class="size-64 rounded-full border-2 border-neon-500/60 shadow-[0_0_18px_rgb(217_70_239_/_0.3)] object-cover" />
       } @else {
-        <img class="max-w-64 max-h-64" [src]="defaultAvatar" alt="Avatar"/>
+        <img class="size-64 rounded-full border-2 border-neon-500/60 shadow-[0_0_18px_rgb(217_70_239_/_0.3)] object-cover" [src]="defaultAvatar" alt="Avatar"/>
       }
     </div>
 
     <fieldset class="mb-3">
-      <label for="nickName" class="mb-1 block text-lg font-medium">
+      <label for="nickName" class="mb-1 block text-lg font-medium tracking-wide text-zinc-400">
         {{ "Portal.NickName" | translate }}
       </label>
       <input
@@ -33,9 +33,9 @@
       <mg-form-error [control]="profileForm.get('nickName')" error="required" message="Portal.Required"></mg-form-error>
     </fieldset>
     <fieldset class="mb-3">
-      <label for="avatar" class="mb-1 block text-lg font-medium">{{ "Portal.AvatarUpload" | translate }}</label>
+      <label for="avatar" class="mb-1 block text-lg font-medium tracking-wide text-zinc-400">{{ "Portal.AvatarUpload" | translate }}</label>
       @if (sizeTooLarge()) {
-        <div class="text-red-600 mb-2">{{ "Portal.AvatarUploadSizeError" | translate }}</div>
+        <div class="text-rose-400 mb-2">{{ "Portal.AvatarUploadSizeError" | translate }}</div>
       }
       <input
         type="file"
@@ -46,17 +46,17 @@
         (change)="onAvatarChange($event)"/>
     </fieldset>
     <fieldset class="mb-3">
-      <label for="language" class="mb-1 block text-lg font-medium">{{ "Portal.Language" | translate }}</label>
+      <label for="language" class="mb-1 block text-lg font-medium tracking-wide text-zinc-400">{{ "Portal.Language" | translate }}</label>
       <select [class]="inputClass(profileForm.get('language'))" id="language" name="language" formControlName="language">
         <option value="en">{{ "Portal.English" | translate }}</option>
         <option value="ru">{{ "Portal.Russian" | translate }}</option>
       </select>
     </fieldset>
-    <h3 class="text-2xl font-medium mb-3">
+    <h3 class="text-2xl font-medium mb-3 text-zinc-300">
       {{ "Portal.GameSettings" | translate }}
     </h3>
     <fieldset class="mb-3">
-      <label for="timeToChooseQuestionByPlayers" class="mb-1 block text-lg font-medium">
+      <label for="timeToChooseQuestionByPlayers" class="mb-1 block text-lg font-medium tracking-wide text-zinc-400">
         {{ "Portal.TimeToChooseQuestionByPlayers" | translate }} ({{profileForm.get('timeToChooseQuestionByPlayers')?.value}})
       </label>
       <input
@@ -69,7 +69,7 @@
         formControlName="timeToChooseQuestionByPlayers" />
     </fieldset>
     <fieldset class="mb-3">
-      <label for="timeToAnswerQuestion" class="mb-1 block text-lg font-medium">{{ "Portal.TimeToAnswerAQuestion" | translate }} ({{profileForm.get('timeToAnswerQuestion')?.value}})</label>
+      <label for="timeToAnswerQuestion" class="mb-1 block text-lg font-medium tracking-wide text-zinc-400">{{ "Portal.TimeToAnswerAQuestion" | translate }} ({{profileForm.get('timeToAnswerQuestion')?.value}})</label>
       <input
         type="range"
         class="w-full"
@@ -80,7 +80,7 @@
         formControlName="timeToAnswerQuestion" />
     </fieldset>
     <fieldset class="mb-3">
-      <label for="timeToGiveSecretQuestionAway" class="mb-1 block text-lg font-medium">{{ "Portal.TimeToGiveASecretQuestionAway" | translate }} ({{profileForm.get('timeToGiveSecretQuestionAway')?.value}})</label>
+      <label for="timeToGiveSecretQuestionAway" class="mb-1 block text-lg font-medium tracking-wide text-zinc-400">{{ "Portal.TimeToGiveASecretQuestionAway" | translate }} ({{profileForm.get('timeToGiveSecretQuestionAway')?.value}})</label>
       <input
         type="range"
         class="w-full"
@@ -91,7 +91,7 @@
         formControlName="timeToGiveSecretQuestionAway" />
     </fieldset>
     <fieldset class="mb-3">
-      <label for="timeToMakeABet" class="mb-1 block text-lg font-medium">{{ "Portal.TimeToMakeABet" | translate }} ({{profileForm.get('timeToMakeABet')?.value}})</label>
+      <label for="timeToMakeABet" class="mb-1 block text-lg font-medium tracking-wide text-zinc-400">{{ "Portal.TimeToMakeABet" | translate }} ({{profileForm.get('timeToMakeABet')?.value}})</label>
       <input
         type="range"
         class="w-full"
@@ -102,7 +102,7 @@
         formControlName="timeToMakeABet" />
     </fieldset>
     <fieldset class="mb-3">
-      <label for="timeToSelectFinalTheme" class="mb-1 block text-lg font-medium">{{ "Portal.TimeToSelectAFinalTheme" | translate }} ({{profileForm.get('timeToSelectFinalTheme')?.value}})</label>
+      <label for="timeToSelectFinalTheme" class="mb-1 block text-lg font-medium tracking-wide text-zinc-400">{{ "Portal.TimeToSelectAFinalTheme" | translate }} ({{profileForm.get('timeToSelectFinalTheme')?.value}})</label>
       <input
         type="range"
         class="w-full"
@@ -113,7 +113,7 @@
         formControlName="timeToSelectFinalTheme" />
     </fieldset>
     <fieldset class="mb-3">
-      <label for="timeToThinkOnFinalQuestion" class="mb-1 block text-lg font-medium">{{ "Portal.TimeToThinkOnFinalQuestion" | translate }} ({{profileForm.get('timeToThinkOnFinalQuestion')?.value}})</label>
+      <label for="timeToThinkOnFinalQuestion" class="mb-1 block text-lg font-medium tracking-wide text-zinc-400">{{ "Portal.TimeToThinkOnFinalQuestion" | translate }} ({{profileForm.get('timeToThinkOnFinalQuestion')?.value}})</label>
       <input
         type="range"
         class="w-full"

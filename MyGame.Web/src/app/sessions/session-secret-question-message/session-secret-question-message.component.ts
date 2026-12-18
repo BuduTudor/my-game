@@ -8,7 +8,6 @@ import { TranslatePipe } from "@ngx-translate/core";
     TranslatePipe
   ],
   selector: 'mg-session-secret-question-message',
-  styleUrl: './session-secret-question-message.component.scss',
   templateUrl: './session-secret-question-message.component.html',
 })
 export class SessionSecretQuestionMessageComponent {

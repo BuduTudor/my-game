@@ -1,9 +1,9 @@
 <div class="flex h-screen items-center justify-center p-4">
   <form class="w-full max-w-sm space-y-4" [formGroup]="registerForm" (ngSubmit)="handleSubmit()">
-    <h1 class="text-7xl text-center">MyGame</h1>
+    <h1 class="text-7xl font-display font-bold text-center text-neon-400">MyGame</h1>
 
     <div>
-      <label for="username" class="mb-1 block font-medium text-lg">
+      <label for="username" class="mb-1 block font-medium text-lg tracking-wide text-zinc-400">
         {{ "Portal.Email" | translate }}
       </label>
       <input id="username"
@@ -18,7 +18,7 @@
     </div>
 
     <div>
-      <label for="password" class="mb-1 block font-medium text-lg">
+      <label for="password" class="mb-1 block font-medium text-lg tracking-wide text-zinc-400">
         {{ "Portal.Password" | translate }}
       </label>
       <input id="password"
@@ -32,7 +32,7 @@
     </div>
 
     <div>
-      <label for="confirmPassword" class="mb-1 block font-medium text-lg">
+      <label for="confirmPassword" class="mb-1 block font-medium text-lg tracking-wide text-zinc-400">
         {{ "Portal.ConfirmPassword" | translate }}
       </label>
       <input id="confirmPassword"
@@ -51,7 +51,7 @@
     </div>
 
     <div>
-      <label for="nickName" class="mb-1 block font-medium text-lg">
+      <label for="nickName" class="mb-1 block font-medium text-lg tracking-wide text-zinc-400">
         {{ "Portal.NickName" | translate }}
       </label>
       <input id="nickName"
@@ -62,7 +62,7 @@
     </div>
 
     <div>
-      <label for="language" class="mb-1 block font-medium text-lg"><b>{{ "Portal.Language" | translate }}</b></label>
+      <label for="language" class="mb-1 block font-medium text-lg tracking-wide text-zinc-400"><b>{{ "Portal.Language" | translate }}</b></label>
       <select id="language" name="language" [class]="inputClass(registerForm.get('language'))" formControlName="language">
         <option value="en">{{ "Portal.English" | translate }}</option>
         <option value="ru">{{ "Portal.Russian" | translate }}</option>
@@ -77,7 +77,7 @@
 
     <div>
       {{ "Portal.AlreadyHaveAnAccount" | translate }}
-      <a [routerLink]="['/login']" class="text-accent-400 underline hover:no-underline">
+      <a [routerLink]="['/login']" class="text-neon-400 underline hover:no-underline hover:text-neon-200">
         <span class="text-white">{{ "Portal.Login" | translate }}</span>
       </a>
     </div>

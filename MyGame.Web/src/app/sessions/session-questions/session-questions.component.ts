@@ -3,7 +3,6 @@ import { SessionStateService } from "@/src/app/sessions/session-state.service";
 import { ProfileService } from "@/src/app/authentication/profile.service";
 import { SessionRunningState } from "@/src/app/sessions/models/session-running-state";
 import { SessionPlayAreaState } from "@/src/app/sessions/models/session-play-area-state";
-import { NgClass } from "@angular/common";
 import { SessionActionKind } from "@/src/app/sessions/models/session-action-kind";
 
 interface ThemeRow {
@@ -22,9 +21,8 @@ interface QuestionCell {
 }
 
 @Component({
-  imports: [NgClass],
+  imports: [],
   selector: 'mg-session-questions',
-  styleUrl: './session-questions.component.scss',
   templateUrl: './session-questions.component.html',
 })
 export class SessionQuestionsComponent {
@@ -89,5 +87,12 @@ export class SessionQuestionsComponent {
       return;
 
     this.sessionStateService.sessionHub()?.selectQuestion(question.id);
+  }
+
+  protected cellClass(question: QuestionCell): string {
+    const layout = 'flex items-center justify-center text-center min-w-0 [overflow-wrap:break-word] text-[40px] border border-white/10 rounded-sm';
+    if (question.selected) return `${layout} bg-neon-500 text-zinc-100 animate-selected-question`;
+    if (question.selectable) return `${layout} bg-zinc-900/40 text-neon-400 cursor-pointer hover:bg-neon-400/10 hover:border-neon-400/50`;
+    return `${layout} bg-zinc-900/40 text-neon-400`;
   }
 }

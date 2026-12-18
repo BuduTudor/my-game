@@ -1,5 +1,5 @@
-<div class="player-box" [ngClass]="{ 'player-box-showman': showman() }">
-  <div class="player-box-nick-name" [ngClass]="{ 'player-box-nick-name-selecting': isSelecting(), 'player-box-nick-name-selectable': canBeSelectedByActor(), 'player-box-intent': hasIntention(), 'player-box-passed': passed() }">
+<div [class]="cardClass()">
+  <div class="row-start-1 flex items-center justify-center font-nick text-lg" [class]="nickColorClass()">
     @if (!player().Free) {
       <div>
         @if (player().IsDisconnected) {
@@ -12,14 +12,17 @@
       {{ "Game.FreeSlot" | translate }}
     }
   </div>
-  <div class="player-box-avatar" [ngClass]="avatarClass()">
+  <div class="row-start-2 flex items-center justify-center">
     <img
       [src]="avatar()"
-      (click)="onPlayerClick()">
+      class="size-[148px] object-cover rounded-full"
+      [class]="avatarStateClass()"
+      (click)="onPlayerClick()"
+      alt="Player avatar"/>
   </div>
 
   @if (canDisplayReadiness()) {
-    <div class="player-readiness">
+    <div class="row-start-3 flex items-center justify-center">
       @if (canChangeReadiness()) {
         <button
           type="button"
@@ -45,15 +48,15 @@
   }
 
   @if (canDisplayPlayerScore()) {
-    <div class="player-box-score"
-         [ngClass]="{ 'player-box-score-changeable': canChangePlayerScore() }"
+    <div class="row-start-3 flex items-center justify-center text-lg font-bold rounded-md m-1 border border-white/10 bg-zinc-900 text-white"
+         [class]="canChangePlayerScore() ? 'cursor-pointer hover:bg-zinc-700 hover:border-white/20' : ''"
          (click)="changePlayerScore()">
       {{score()}}
     </div>
   }
 
   @if (canDisplayBetValue()) {
-    <div class="player-box-question-price">
+    <div class="row-start-4 flex items-center justify-center text-lg font-bold rounded-md m-1 border border-neon-500/40 bg-zinc-900 text-neon-300">
       {{ betValue() | translate }}
     </div>
   }

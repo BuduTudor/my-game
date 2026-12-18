@@ -1,29 +1,36 @@
-<div class="my-game-main-grid-sidebar">
-  <div class="my-game-main-grid-sidebar-home">
-    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-house-door-fill" viewBox="0 0 16 16" [routerLink]="['/sessions']">
+<div class="flex h-full flex-col gap-4 px-4 py-4 text-2xl">
+  <button
+    type="button"
+    [routerLink]="['/sessions']"
+    [title]="'Game.Home' | translate"
+    class="inline-flex items-center gap-3 self-center rounded-xl border border-white/10 bg-zinc-900/50 px-4 py-2 text-zinc-300 transition cursor-pointer hover:border-neon-500/60 hover:bg-neon-500/10 hover:text-neon-200 hover:shadow-[0_0_18px_rgb(217_70_239_/_0.25)] active:scale-[0.97]">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="size-5" viewBox="0 0 16 16">
       <path d="M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5z"/>
     </svg>
-  </div>
-  <div class="my-game-main-grid-sidebar-showman">
+    <span class="font-display tracking-wide">{{ "Game.Home" | translate }}</span>
+  </button>
+
+  <div class="flex items-center justify-center py-2">
     <mg-session-player [player]="state().Showman" [showman]="true">
     </mg-session-player>
   </div>
+
   @if (canDisplayRoundNumber()) {
-    <div class="my-game-main-grid-sidebar-round-state">
+    <div class="mx-auto w-fit rounded-lg border border-white/10 bg-zinc-900/50 px-3 text-center font-bold text-neon-300">
         {{ "Game.Round" | translate }}: {{state().CurrentRound}} / {{totalNumberOfRounds()}}
     </div>
   }
 
-  <div class="my-game-main-grid-sidebar-question">
+  <div class="flex flex-col [&>*]:flex [&>*]:w-full [&>*]:justify-center">
     <mg-session-question-showman-answer></mg-session-question-showman-answer>
   </div>
 
   @if (canViewShowmanControls()) {
-    <div class="my-game-main-grid-sidebar-showman-controls">
+    <div class="flex items-center justify-evenly gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-2 py-2 [&_svg]:size-7">
       @if (started()) {
         <button
           type="button"
-          [class]="btnClass('primary')"
+          [class]="iconBtnClass"
           (click)="restart()"
           [disabled]="!canExecuteShowmanControls()"
           [title]="'Game.Restart' | translate">
@@ -34,7 +41,7 @@
         </button>
         <button
           type="button"
-          [class]="btnClass('primary')"
+          [class]="iconBtnClass"
           (click)="skipQuestion()"
           [disabled]="!canExecuteShowmanControls()"
           [title]="'Game.SkipQuestion' | translate">
@@ -45,7 +52,7 @@
         </button>
         <button
           type="button"
-          [class]="btnClass('primary')"
+          [class]="iconBtnClass"
           (click)="nextRound()"
           [disabled]="!canExecuteShowmanControls()"
           [title]="'Game.NextRound' | translate">
@@ -57,7 +64,7 @@
       } @else {
         <button
           type="button"
-          [class]="btnClass('primary')"
+          [class]="iconBtnClass"
           (click)="start()"
           [disabled]="!canExecuteShowmanControls()"
           [title]="'Game.Start' | translate">
@@ -71,7 +78,7 @@
   }
 
   @if (canShowPlayerControls()) {
-    <div class="my-game-main-grid-sidebar-player-controls px-4 gap-4">
+    <div class="flex items-center px-1 gap-4">
       <button
         type="button"
         class="flex grow flex-1"
@@ -91,24 +98,26 @@
     </div>
   }
 
-  <div class="my-game-main-grid-sidebar-start-pause-controls">
-    @if (canPause()) {
-      <button type="button" [class]="btnClass('primary')" (click)="pause()"
-              [title]="'Game.Pause' | translate">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pause-circle" viewBox="0 0 16 16">
-          <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
-          <path d="M5 6.25a1.25 1.25 0 1 1 2.5 0v3.5a1.25 1.25 0 1 1-2.5 0zm3.5 0a1.25 1.25 0 1 1 2.5 0v3.5a1.25 1.25 0 1 1-2.5 0z"/>
-        </svg>
-      </button>
-    }
-    @if (canUnpause()) {
-      <button type="button" [class]="btnClass('primary')" (click)="unpause()"
-              [title]="'Game.Unpause' | translate">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-play-circle" viewBox="0 0 16 16">
-          <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
-          <path d="M6.271 5.055a.5.5 0 0 1 .52.038l3.5 2.5a.5.5 0 0 1 0 .814l-3.5 2.5A.5.5 0 0 1 6 10.5v-5a.5.5 0 0 1 .271-.445"/>
-        </svg>
-      </button>
-    }
-  </div>
+  @if (canPause() || canUnpause()) {
+    <div class="flex items-center justify-evenly [&_svg]:size-7">
+      @if (canPause()) {
+        <button type="button" [class]="iconBtnClass" (click)="pause()"
+                [title]="'Game.Pause' | translate">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pause-circle" viewBox="0 0 16 16">
+            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+            <path d="M5 6.25a1.25 1.25 0 1 1 2.5 0v3.5a1.25 1.25 0 1 1-2.5 0zm3.5 0a1.25 1.25 0 1 1 2.5 0v3.5a1.25 1.25 0 1 1-2.5 0z"/>
+          </svg>
+        </button>
+      }
+      @if (canUnpause()) {
+        <button type="button" [class]="iconBtnClass" (click)="unpause()"
+                [title]="'Game.Unpause' | translate">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-play-circle" viewBox="0 0 16 16">
+            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+            <path d="M6.271 5.055a.5.5 0 0 1 .52.038l3.5 2.5a.5.5 0 0 1 0 .814l-3.5 2.5A.5.5 0 0 1 6 10.5v-5a.5.5 0 0 1 .271-.445"/>
+          </svg>
+        </button>
+      }
+    </div>
+  }
 </div>

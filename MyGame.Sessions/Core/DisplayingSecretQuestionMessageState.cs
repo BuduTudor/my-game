@@ -34,6 +34,13 @@ public class DisplayingSecretQuestionMessageState : CommonSessionState
     public override void HandleTick(Session session)
     {
         var state = session.GameState;
+
+        if (state.RunningState == SessionRunningState.Running && !state.Players.Any(x => !x.IsDisconnected && x.Id != state.Action.Actor))
+        {
+            SelectPlayer(session, state.Action.Actor!.Value);
+            return;
+        }
+
         if (!state.Timer.IsExpired()) return;
         
         var players = state

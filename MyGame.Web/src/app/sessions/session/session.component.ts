@@ -41,7 +41,6 @@ import { ModalService } from "@/src/app/shared/modals/modal.service";
 @Component({
   selector: 'mg-session',
   templateUrl: './session.component.html',
-  styleUrls: ['./session.component.scss'],
   host: {
     '(document:keydown.space)': 'onSubmitKeyboardPress($event)',
     '(document:keydown.control)': 'onSubmitKeyboardPress($event)'

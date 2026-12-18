@@ -5,7 +5,6 @@ import { SessionPlayAreaState } from "@/src/app/sessions/models/session-play-are
 @Component({
   imports: [],
   selector: 'mg-session-player-answer',
-  styleUrl: './session-player-answer.component.scss',
   templateUrl: './session-player-answer.component.html',
 })
 export class SessionPlayerAnswerComponent {

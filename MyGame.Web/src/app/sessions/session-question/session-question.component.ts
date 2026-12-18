@@ -39,7 +39,6 @@ const sameItems = (a: PackageQuestionItem[], b: PackageQuestionItem[]) => a.leng
     SessionQuestionAnswerInputComponent
   ],
   selector: 'mg-session-question',
-  styleUrl: './session-question.component.scss',
   templateUrl: './session-question.component.html',
 })
 export class SessionQuestionComponent {

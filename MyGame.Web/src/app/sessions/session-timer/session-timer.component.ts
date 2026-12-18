@@ -6,7 +6,6 @@ import { SessionTimer } from "@/src/app/sessions/models/session-timer";
 @Component({
   imports: [],
   selector: 'mg-session-timer',
-  styleUrl: './session-timer.component.scss',
   templateUrl: './session-timer.component.html',
 })
 export class SessionTimerComponent {

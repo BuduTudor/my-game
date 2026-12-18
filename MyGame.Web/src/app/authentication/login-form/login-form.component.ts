@@ -11,11 +11,10 @@ import { btnClass, inputClass } from "@/src/app/shared/forms/ui";
 import { FormErrorComponent } from "@/src/app/shared/forms/form-error.component";
 
 @Component({
-    selector: 'app-login-form',
-    templateUrl: './login-form.component.html',
-    styleUrls: ['./login-form.component.scss'],
+  selector: 'app-login-form',
+  templateUrl: './login-form.component.html',
   imports: [ReactiveFormsModule, RouterLink, TranslatePipe, FormErrorComponent],
-    changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LoginFormComponent implements OnInit {
   isLoggingIn = signal(false);

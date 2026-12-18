@@ -15,7 +15,6 @@ import { ToastService } from "@/src/app/shared/toasts/toast.service";
 @Component({
   selector: 'mg-package-upload',
   templateUrl: './package-upload.component.html',
-  styleUrls: ['./package-upload.component.scss'],
   imports: [ReactiveFormsModule, TranslatePipe, FormErrorComponent]
 })
 export class PackageUploadComponent implements OnInit, OnDestroy {

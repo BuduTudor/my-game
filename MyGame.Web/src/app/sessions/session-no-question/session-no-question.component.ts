@@ -8,7 +8,6 @@ import { TranslatePipe } from "@ngx-translate/core";
     TranslatePipe
   ],
   selector: 'mg-session-no-question',
-  styleUrl: './session-no-question.component.scss',
   templateUrl: './session-no-question.component.html',
 })
 export class SessionNoQuestionComponent {

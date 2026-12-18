@@ -10,14 +10,36 @@
   src: url(/assets/fonts/museo.otf);
 }
 
+/*
+ * Global dark scheme — synthwave: deep violet void, neon fuchsia accents,
+ * a cool cyan hint in the corner. Component-level styling is done with
+ * Tailwind classes (tokens live in tailwind.css @theme); only global
+ * resets/base live here.
+ */
 body {
   min-height: 100vh;
-  background: linear-gradient(#273FB9, #001752);
-  color: rgb(255, 212, 46);
-  font-family: futura, serif;
+  background:
+    radial-gradient(60rem 32rem at 50% -8rem, rgb(217 70 239 / 0.12), transparent 60%),
+    radial-gradient(45rem 26rem at 105% 108%, rgb(34 211 238 / 0.07), transparent 60%),
+    linear-gradient(180deg, #10071c 0%, #070310 100%);
+  background-color: #10071c;
+  color: var(--color-zinc-200, #d4d4d8);
+  font-family: futura, 'Trebuchet MS', ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-@keyframes selectedQuestion {
-  0% { background: #20308E; }
-  100% { background: #69A1F6; }
+::selection {
+  background: rgb(217 70 239 / 0.4);
+}
+
+/* Slim dark scrollbars to match the scheme */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(217 70 239 / 0.4) transparent;
+}
+
+input,
+select,
+textarea {
+  color-scheme: dark;
 }

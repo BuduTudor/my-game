@@ -1,8 +1,22 @@
 @import 'tailwindcss';
 
 @theme {
+  /* Display + accent fonts (local @font-face files declared in styles.scss) */
+  --font-display: futura, 'Trebuchet MS', ui-sans-serif, system-ui, sans-serif;
+  --font-nick: museo, 'Trebuchet MS', ui-sans-serif, system-ui, sans-serif;
+
+  /* Neon accent scale — synthwave fuchsia; the game's identity color
+     (prices, picks, highlights, primary buttons) */
+  --color-neon-200: #f5b8ff;
+  --color-neon-300: #ea86ff;
+  --color-neon-400: #d946ef;
+  --color-neon-500: #c026d3;
+  --color-neon-600: #9a1ea8;
+
+  /* Motion */
   --animate-modal-in: modal-in 150ms ease-out;
   --animate-toast-in: toast-in 200ms ease-out;
+  --animate-selected-question: selected-question 1000ms ease-in-out 2 alternate-reverse;
 
   @keyframes modal-in {
     from {
@@ -23,6 +37,15 @@
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+
+  @keyframes selected-question {
+    from {
+      background-color: #9a1ea8;
+    }
+    to {
+      background-color: #d946ef;
     }
   }
 }

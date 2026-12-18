@@ -9,7 +9,6 @@ import { btnClass } from "@/src/app/shared/forms/ui";
 @Component({
   imports: [TranslatePipe],
   selector: 'mg-session-question-price',
-  styleUrl: './session-question-price.component.scss',
   templateUrl: './session-question-price.component.html',
 })
 export class SessionQuestionPriceComponent {

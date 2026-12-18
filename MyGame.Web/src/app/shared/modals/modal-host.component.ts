@@ -16,7 +16,7 @@ import { ModalDialogDirective } from './modal-dialog.directive';
              aria-modal="true"
              tabindex="-1"
              [attr.aria-label]="modal.ariaLabel"
-             class="animate-modal-in w-full rounded-lg bg-white text-gray-900 shadow-xl outline-none"
+             class="animate-modal-in w-full rounded-xl border border-white/10 bg-zinc-900 text-zinc-100 shadow-2xl outline-none"
              [class]="sizeClasses[modal.size]">
           <ng-container *ngComponentOutlet="modal.component; injector: modal.injector" />
         </div>

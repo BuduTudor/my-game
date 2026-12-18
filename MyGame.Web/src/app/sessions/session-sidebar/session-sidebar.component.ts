@@ -16,7 +16,6 @@ import { SessionActionKind } from "@/src/app/sessions/models/session-action-kind
 @Component({
   selector: 'mg-session-sidebar',
   templateUrl: './session-sidebar.component.html',
-  styleUrls: ['./session-sidebar.component.scss'],
   imports: [
     RouterLink,
     SessionPlayerComponent,
@@ -116,4 +115,9 @@ export class SessionSidebarComponent {
   }
 
   protected readonly btnClass = btnClass;
+  protected readonly iconBtnClass =
+    'flex size-[52px] items-center justify-center rounded-full border border-white/10 bg-zinc-900/60 text-zinc-300 ' +
+    'cursor-pointer transition hover:border-neon-500/70 hover:bg-neon-500/10 hover:text-neon-200 ' +
+    'hover:shadow-[0_0_20px_rgb(217_70_239_/_0.35)] active:scale-[0.95] ' +
+    'disabled:cursor-not-allowed disabled:opacity-40';
 }

@@ -8,7 +8,6 @@ import { SessionPlayAreaState } from "@/src/app/sessions/models/session-play-are
     TranslatePipe
   ],
   selector: 'mg-session-no-risk-question-message',
-  styleUrl: './session-no-risk-question-message.component.scss',
   templateUrl: './session-no-risk-question-message.component.html',
 })
 export class SessionNoRiskQuestionMessageComponent {

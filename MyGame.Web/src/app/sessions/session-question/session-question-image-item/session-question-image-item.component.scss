@@ -4,7 +4,3 @@ img {
   max-width: 100%;
   @include media-height.media-height-ladder;
 }
-
-img.point-target {
-  cursor: crosshair;
-}

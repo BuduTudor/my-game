@@ -1,17 +1,30 @@
 <div class="flex flex-col h-screen">
-  <p class="flex text-3xl px-16 justify-center items-center border-b-2 h-16"> {{ "Portal.GameSessions" | translate }}</p>
-  <div class="px-3 py-3">
-    <input id="sessions-filter" [(ngModel)]="searchTerm" class="{{ui.input}}" />
+  <p class="flex h-16 items-center border-b border-white/10 px-4 text-2xl font-display font-bold text-zinc-100 [text-shadow:0_0_14px_rgb(217_70_239_/_0.3)]">
+    {{ "Portal.GameSessions" | translate }}
+  </p>
+  <div class="px-4 py-3">
+    <input id="sessions-filter"
+           type="text"
+           [placeholder]="'Portal.SearchSessions' | translate"
+           [(ngModel)]="searchTerm"
+           [class]="ui.input" />
   </div>
-  <div class="flex flex-col grow overflow-scroll">
+  <div class="flex flex-col gap-2 grow overflow-y-auto px-4 py-3">
+    @if (filteredSessions().length === 0) {
+      <div class="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 text-center text-lg text-zinc-500">
+        {{ "Portal.NoSessionsFound" | translate }}
+      </div>
+    }
     @for (session of filteredSessions(); track session.id) {
       <a [routerLink]="['/sessions/details', session.id]"
-         routerLinkActive="bg-blue-500"
-         class="border-y p-4 flex align-middle justify-center text-2xl cursor-pointer hover:bg-blue-500">{{ session.name }}</a>
+         routerLinkActive="!border-neon-500/60 !bg-neon-500/10 !text-neon-200 shadow-[0_0_18px_rgb(217_70_239_/_0.25)]"
+         class="block rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 text-xl font-medium text-zinc-200 cursor-pointer break-words transition hover:border-neon-500/60 hover:bg-neon-500/10 hover:text-neon-200">
+        {{ session.name }}
+      </a>
     }
   </div>
-  <div class="p-3 text-right text-2xl border-t-2">
-    {{ "Portal.TotalSessions" | translate }} : {{sessions().length}}
+  <div class="border-t border-white/10 px-4 py-3 text-right text-sm text-zinc-500">
+    {{ "Portal.TotalSessions" | translate }}:
+    <span class="font-display font-bold text-neon-200">{{ sessions().length }}</span>
   </div>
 </div>
-

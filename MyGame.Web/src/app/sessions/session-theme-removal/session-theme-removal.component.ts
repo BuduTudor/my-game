@@ -2,7 +2,6 @@ import { Component, computed, inject } from '@angular/core';
 import { SessionStateService } from "@/src/app/sessions/session-state.service";
 import { SessionPlayAreaState } from "@/src/app/sessions/models/session-play-area-state";
 import { ProfileService } from "@/src/app/authentication/profile.service";
-import { NgClass } from "@angular/common";
 import { SessionRunningState } from "@/src/app/sessions/models/session-running-state";
 
 interface Theme {
@@ -13,11 +12,8 @@ interface Theme {
   selected: boolean;
 }
 @Component({
-  imports: [
-    NgClass
-  ],
+  imports: [],
   selector: 'mg-session-theme-removal',
-  styleUrl: './session-theme-removal.component.scss',
   templateUrl: './session-theme-removal.component.html',
 })
 export class SessionThemeRemovalComponent {
@@ -56,5 +52,12 @@ export class SessionThemeRemovalComponent {
     if (!this.canRemoveTheme()) return;
 
     this.sessionStateService.sessionHub()?.removeFinaleTheme(theme.id);
+  }
+
+  protected themeClass(theme: Theme): string {
+    const layout = 'flex items-center justify-center text-center min-w-0 [overflow-wrap:break-word] text-3xl border border-white/10 rounded-sm flex-1 bg-zinc-900/40 text-neon-400';
+    if (theme.selected) return `${layout} bg-neon-500 text-zinc-100 animate-selected-question`;
+    if (theme.removable) return `${layout} cursor-pointer hover:bg-neon-400/10 hover:border-neon-400/50`;
+    return `${layout} bg-zinc-900/40 text-neon-400`;
   }
 }

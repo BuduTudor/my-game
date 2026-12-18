@@ -1,8 +1,8 @@
 @if (hasConnection()) {
-  <div class="session-main-grid">
-    <mg-session-sidebar></mg-session-sidebar>
-    <div class="session-main-grid-view">
-      <div class="session-main-grid-view-content">
+  <div class="grid h-screen grid-cols-[300px_auto] grid-rows-[auto_300px]">
+    <mg-session-sidebar class="row-start-1 col-start-1"></mg-session-sidebar>
+    <div class="row-start-1 col-start-2 grid grid-rows-[auto_20px]">
+      <div class="row-start-1 relative overflow-hidden rounded-lg border border-white/10 bg-zinc-950/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
         <mg-session-round-presentation></mg-session-round-presentation>
         <mg-session-questions></mg-session-questions>
         <mg-session-question></mg-session-question>
@@ -15,17 +15,16 @@
         <mg-session-player-answer></mg-session-player-answer>
         <mg-session-theme-removal></mg-session-theme-removal>
       </div>
-      <div class="session-main-grid-view-timer">
+      <div class="row-start-2 [&>mg-session-timer]:flex [&>mg-session-timer]:w-full">
         <mg-session-timer></mg-session-timer>
       </div>
     </div>
-    <mg-session-players></mg-session-players>
+    <mg-session-players class="row-start-2 col-span-2"></mg-session-players>
   </div>
 } @else {
-  <div class="h-screen items-center flex justify-center">
-    <div class="bg-white rounded-lg shadow-md p-4 animate-pulse max-w-2xl grow">
-      <div class="w-full h-64 bg-gray-300 rounded"></div>
+  <div class="flex h-screen items-center justify-center">
+    <div class="animate-pulse max-w-2xl grow rounded-xl border border-white/10 bg-zinc-900/70 p-4 shadow-xl">
+      <div class="h-64 w-full rounded-lg bg-zinc-800"></div>
     </div>
   </div>
 }
-

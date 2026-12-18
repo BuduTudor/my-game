@@ -12,7 +12,6 @@ import { RouterLink, RouterLinkActive } from "@angular/router";
 @Component({
   selector: 'mg-sessions-list',
   templateUrl: './sessions-list.component.html',
-  styleUrls: ['./sessions-list.component.scss'],
   imports: [TranslatePipe, FormsModule, RouterLink, RouterLinkActive]
 })
 export class SessionsListComponent {

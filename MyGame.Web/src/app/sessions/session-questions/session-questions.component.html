@@ -1,16 +1,14 @@
 @if (isVisible()) {
-  <div class="session-questions">
+  <div class="grid w-full h-full grid-cols-[minmax(0,3fr)] [grid-auto-columns:minmax(0,1fr)] [grid-auto-rows:minmax(0,1fr)] font-display pr-[2px]">
     @for (theme of themes(); track theme.id; let row = $index) {
-      <div class="session-questions-theme"
-           [style.grid-row]="row + 1">
-        <div class="session-questions-cell session-questions-cell--theme">
+      <div class="contents" [style.grid-row]="row + 1">
+        <div class="col-start-1 flex items-center justify-center text-center text-2xl font-display tracking-wide border border-white/10 rounded-sm bg-zinc-900/60 text-zinc-300 min-w-0 [overflow-wrap:break-word]">
           {{!theme.finished ? theme.name : '\u00A0'}}
         </div>
         @for (question of theme.questions; track question.id; let col = $index) {
-          <div class="session-questions-cell session-questions-cell--question"
+          <div [class]="cellClass(question)"
                [style.grid-row]="row + 1"
                [style.grid-column]="col + 2"
-               [ngClass]="{ 'session-questions-cell--active': question.selectable, 'session-questions-cell--selected': question.selected }"
                (click)="selectQuestion(question)">
             @if (!question.answered) {
               <span>{{question.price}}</span>

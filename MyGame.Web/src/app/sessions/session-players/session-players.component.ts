@@ -7,13 +7,14 @@ import {
 import { ProfileService } from '@/src/app/authentication/profile.service';
 import { SessionStateService } from "@/src/app/sessions/session-state.service";
 import { SessionPlayerComponent } from "@/src/app/sessions/session-player/session-player.component";
+import { TranslatePipe } from "@ngx-translate/core";
 
 @Component({
   selector: 'mg-session-players',
   templateUrl: './session-players.component.html',
-  styleUrls: ['./session-players.component.scss'],
   imports: [
-    SessionPlayerComponent
+    SessionPlayerComponent,
+    TranslatePipe
   ]
 })
 export class SessionPlayersComponent {

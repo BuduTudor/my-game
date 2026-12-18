@@ -1,19 +1,19 @@
 <div class="grid grid-cols-6 h-screen">
-  <div class="flex flex-col border-e-2 col-span-2">
+  <div class="flex flex-col border-e border-white/10 col-span-2">
     <mg-sessions-list></mg-sessions-list>
   </div>
   <div class="flex flex-col col-span-3 min-h-0">
-    <div class="flex justify-end px-8 border-b-2 items-center h-16 shrink-0 gap-4">
+    <div class="flex justify-end px-8 border-b border-white/10 items-center h-16 shrink-0 gap-4">
       <a type="button"
          [class]="btnClass('primary')"
          [routerLink]="['/packages/upload']"
-         routerLinkActive="bg-blue-400!">
+         routerLinkActive="bg-neon-300!">
         {{ "Portal.UploadPackage" | translate }}
       </a>
       <a type="button"
          [class]="btnClass('primary')"
          [routerLink]="['/sessions/create']"
-         routerLinkActive="bg-blue-400!">
+         routerLinkActive="bg-neon-300!">
         {{ "Portal.CreateSession" | translate }}
       </a>
     </div>
@@ -21,7 +21,7 @@
       <router-outlet></router-outlet>
     </div>
   </div>
-  <div class="flex flex-col min-h-0 border-s-2 overflow-hidden">
+  <div class="flex flex-col min-h-0 border-s border-white/10 overflow-hidden">
     <mg-profile></mg-profile>
   </div>
 </div>

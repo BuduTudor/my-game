@@ -1,19 +1,19 @@
 @if (visible()) {
-  <div class="question-grid">
+  <div class="flex flex-col h-full">
     @if (isPointReveal()) {
-      <div class="question-point-reveal">
+      <div class="flex h-full items-center justify-center">
         @if (pointImage() != null) {
-          <div class="question-point-reveal-image">
+          <div class="relative leading-none reveal-image-host">
             <img [src]="pointImage()!" alt="Image for the question"/>
             @let right = rightPoint();
             @if (right != null) {
-              <div class="question-point-correct"
+              <div class="absolute -translate-x-1/2 -translate-y-1/2 aspect-square rounded-full border-4 border-neon-400 shadow-[0_0_12px_rgba(217,70,239,0.8)] pointer-events-none"
                    [style.left.%]="right.x * 100"
                    [style.top.%]="right.y * 100"
                    [style.height.%]="pointDeviation() * 200"></div>
             }
             @for (answer of pointAnswers(); track answer.player.Id) {
-              <div class="question-point-marker"
+              <div class="absolute w-[14px] h-[14px] -translate-x-1/2 -translate-y-1/2 bg-[#40e0ff] border-2 border-white rounded-full pointer-events-none"
                    [style.left.%]="answer.point.x * 100"
                    [style.top.%]="answer.point.y * 100"></div>
             }
@@ -24,11 +24,11 @@
       </div>
     } @else {
       @if (canDisplayRightAnswerHeader()) {
-        <div class="question-right-answer">
+        <div class="text-center font-bold text-[28px] py-2">
           {{ rightAnswer() }}
         </div>
       }
-      <div class="question-content">
+      <div class="flex h-full items-center justify-center text-3xl flex-col">
         @let item = currentItem();
         @switch (item.MediaType) {
           @case (MediaType.Text) {

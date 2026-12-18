@@ -1,5 +1,4 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { NgClass } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ProfileService } from '@/src/app/authentication/profile.service';
 import { SessionParticipant, SessionPlayer } from "@/src/app/sessions/models/session-participant";
@@ -17,8 +16,7 @@ import { DEFAULT_AVATAR } from "@/src/app/shared/default-avatar";
 @Component({
   selector: 'mg-session-player',
   templateUrl: './session-player.component.html',
-  styleUrls: ['./session-player.component.scss'],
-  imports: [NgClass, TranslatePipe]
+  imports: [TranslatePipe]
 })
 export class SessionPlayerComponent {
   private profileService = inject(ProfileService);
@@ -29,6 +27,12 @@ export class SessionPlayerComponent {
   showman = input<boolean>(false);
 
   avatar = computed(() => this.player().Avatar || DEFAULT_AVATAR);
+  protected readonly cardClass = computed(() => {
+    const base = 'grid w-[225px] rounded-xl transition';
+    const rows = this.showman() ? 'grid-rows-[24px_156px]' : 'grid-rows-[24px_156px_40px_40px]';
+    if (this.player().Free) return `${base} ${rows} outline-2 outline-dashed outline-white/15 bg-white/[0.01]`;
+    return `${base} ${rows} ring-1 ring-white/10 bg-white/[0.03]`;
+  });
   userId = computed(() => this.profileService.userId());
   isSelecting = computed(() => {
     const state = this.sessionStateService.state();
@@ -123,15 +127,23 @@ export class SessionPlayerComponent {
     const isFinalRound = state.CurrentRound === this.sessionStateService.package().Rounds.length;
     return player.BetAmount != null ? (isFinalRound ? '#####' : (player.FullSend ? 'Full Send' : player.BetAmount.toString())) : '';
   });
-  avatarClass = computed(() => ({
-    'player-box-selecting': this.isSelecting(),
-    'player-box-selectable': this.canBeSelectedByActor(),
-    'player-box-selectable-clickable': this.canBeSelectedByMe(),
-    'player-box-intent': this.hasIntention(),
-    'player-box-passed': this.passed(),
-    'player-box-answer-correct': this.answeredCorrectly(),
-    'player-box-answer-incorrect': this.answeredIncorrectly()
-  }))
+  protected readonly avatarStateClass = computed(() => {
+    if (this.answeredIncorrectly()) return 'border-4 border-[#f43f5e] shadow-[0_0_25px_#f43f5e]';
+    if (this.answeredCorrectly()) return 'border-4 border-[#34d399] shadow-[0_0_25px_#34d399]';
+    if (this.passed()) return 'border-4 border-[#8b8f9b] shadow-[0_0_25px_#8b8f9b]';
+    if (this.hasIntention()) return 'border-4 border-[#ff8366] shadow-[0_0_25px_#ff8366]';
+    if (this.canBeSelectedByMe()) return 'border-4 border-neon-400 hover:border-white hover:shadow-[0_0_25px_#fff] cursor-pointer';
+    if (this.canBeSelectedByActor()) return 'border-4 border-neon-400';
+    if (this.isSelecting()) return 'border-4 border-[#1dd6d4] shadow-[0_0_50px_#1dd6d4]';
+    return 'border border-white/20';
+  });
+  protected readonly nickColorClass = computed(() => {
+    if (this.passed()) return 'text-[#8b8f9b]';
+    if (this.hasIntention()) return 'text-[#ff8366]';
+    if (this.canBeSelectedByActor()) return 'text-neon-400';
+    if (this.isSelecting()) return 'text-[#58fcdb]';
+    return '';
+  });
 
   get state() {
     return this.sessionStateService.state;

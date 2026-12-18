@@ -13,7 +13,6 @@ import { btnClass, inputClass } from "@/src/app/shared/forms/ui";
 @Component({
   selector: 'mg-create-session',
   templateUrl: './create-session.component.html',
-  styleUrls: ['./create-session.component.scss'],
   imports: [ReactiveFormsModule, TranslatePipe, FormErrorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
