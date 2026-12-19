@@ -6,7 +6,7 @@
       <path d="M8 2.82a1 1 0 0 1 .804-.98l3-.6A1 1 0 0 1 13 2.22V4L8 5V2.82z"/>
     </svg>
   </div>
-  <audio [mgPlayback]="playing()" [src]="url()" (ended)="finished.emit()" (error)="onMediaError()"></audio>
+  <audio [mgPlayback]="playing()" [volume]="volume()" [src]="url()" (ended)="finished.emit()" (error)="onMediaError()"></audio>
 } @else {
   <div>
     {{ "Game.AudioNotFound" | translate }}

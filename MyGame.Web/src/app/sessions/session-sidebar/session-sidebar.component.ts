@@ -12,6 +12,7 @@ import {
 import { btnClass } from "@/src/app/shared/forms/ui";
 import { ModalService } from "@/src/app/shared/modals/modal.service";
 import { SessionActionKind } from "@/src/app/sessions/models/session-action-kind";
+import { MediaVolumeService } from "@/src/app/sessions/media-volume.service";
 
 @Component({
   selector: 'mg-session-sidebar',
@@ -27,6 +28,7 @@ export class SessionSidebarComponent {
   private sessionStateService = inject(SessionStateService);
   private profileService = inject(ProfileService);
   private modalService = inject(ModalService);
+  private mediaVolumeService = inject(MediaVolumeService);
 
   canDisplayRoundNumber = computed(() => this.state().RunningState != SessionRunningState.NotStarted);
   totalNumberOfRounds = computed(() => this.sessionStateService.package().Rounds.length);
@@ -58,6 +60,13 @@ export class SessionSidebarComponent {
   });
   started = computed(() => this.sessionStateService.state().RunningState != SessionRunningState.NotStarted);
   private submittingIntentToAnswer = signal(false);
+
+  readonly volume = computed(() => this.mediaVolumeService.volume());
+  readonly volumePercent = computed(() => Math.round(this.mediaVolumeService.volume() * 100));
+
+  setVolume(event: Event): void {
+    this.mediaVolumeService.set(Number((event.target as HTMLInputElement).value));
+  }
 
   get state() {
     return this.sessionStateService.state;

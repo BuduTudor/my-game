@@ -17,10 +17,6 @@ public class SelectingQuestionState : CommonSessionState
     {
         session.GameState.PlayAreaState = SessionPlayAreaState.DisplayingQuestions;
         session.GameState.Timer = SessionTimer.Create(TimeSpan.FromSeconds(session.Rules.TimeToChooseQuestionByPlayers));
-        if (session.RemainingQuestions.Count == 1)
-        {
-            SelectQuestion(session, session.RemainingQuestions.First());
-        }
     }
 
     protected override void HandleStateSpecificCommand(Session session, object command, IUserContext userContext)

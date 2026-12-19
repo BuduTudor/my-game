@@ -9,11 +9,11 @@ import { FormErrorComponent } from "@/src/app/shared/forms/form-error.component"
 import { AuthenticationService } from "@/src/app/authentication/authentication.service";
 import { Router } from "@angular/router";
 import { DEFAULT_AVATAR } from "@/src/app/shared/default-avatar";
+import { debounceTime, filter } from 'rxjs/operators';
 
 @Component({
   selector: 'mg-profile',
   templateUrl: './profile.component.html',
-  styleUrls: ['./profile.component.scss'],
   imports: [ReactiveFormsModule, TranslatePipe, FormErrorComponent],
   host: { class: 'flex flex-col flex-1 min-h-0' }
 })
@@ -46,6 +46,9 @@ export class ProfileComponent implements OnInit {
         next: profile => {
           this.profile.set(profile);
           this.createForm();
+          this.profileForm.valueChanges
+            .pipe(debounceTime(750), filter(() => this.profileForm.valid))
+            .subscribe(() => this.save());
         },
         error: () => {
           this.toastService.error('Portal.FailedToGetProfile');
@@ -53,7 +56,7 @@ export class ProfileComponent implements OnInit {
       })
   }
 
-  handleSubmit(): void {
+  private save(): void {
     const profile = this.getFormValue();
 
     this.profileService
@@ -61,8 +64,6 @@ export class ProfileComponent implements OnInit {
       .subscribe({
         next: () => {
           this.profile.set(profile);
-          this.createForm();
-          this.toastService.success('Portal.ProfileSaved');
         },
         error: () => {
           this.toastService.error('Portal.FailedToSaveProfile');
@@ -89,7 +90,6 @@ export class ProfileComponent implements OnInit {
     reader.onerror = () => this.toastService.error('Portal.FailedToReadAvatarFile');
     reader.onload = () => {
       this.profileForm.get('avatar')?.setValue(reader.result?.toString() || '');
-      this.profileForm.markAsDirty();
     };
     reader.readAsDataURL(file);
   }

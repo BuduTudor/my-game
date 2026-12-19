@@ -35,7 +35,6 @@
     "Register": "Register",
     "PasswordsDoNotMatchError": "The passwords do not match",
     "PasswordLengthError": "The password must be at least {{requiredLength}} characters",
-    "Save": "Save",
     "NickName": "Nick Name",
     "AvatarUpload": "Avatar (Max 1MB)",
     "AvatarUploadSizeError": "The size of the selected file is too large",
@@ -73,7 +72,6 @@
     "FailedToSaveProfile": "Failed to save profile",
     "FailedToSignOut": "Failed to sign out",
     "FailedToRegister": "Failed to register",
-    "ProfileSaved": "Profile saved",
     "Required": "Required",
     "InvalidEmail": "Invalid email address",
     "FailedToLoadPackages": "Failed to load packages",
@@ -145,7 +143,8 @@
     "Price": "Price",
     "Theme": "Theme",
     "Comments": "Comments",
-    "CommandFailed": "Command failed. Please try again."
+    "CommandFailed": "Command failed. Please try again.",
+    "Volume": "Volume"
   },
   "common": { "yes": "Yes", "no": "No" },
   "modals": { "confirmation": { "title": "Are you sure you want to execute this operation?" } }

@@ -10,15 +10,24 @@
       {{ "Portal.SignOut" | translate }}
     </button>
   </div>
-  <form [formGroup]="profileForm" (ngSubmit)="handleSubmit()" class="flex-1 min-h-0 overflow-y-auto p-8">
+  <form [formGroup]="profileForm" class="flex-1 min-h-0 overflow-y-auto p-8">
     <h3 class="text-3xl font-display text-center text-neon-400">{{user.username}}</h3>
     <div class="flex justify-center">
-      @if (profileForm.get('avatar')?.value) {
-        <img [src]="profileForm.get('avatar')?.value" alt="Avatar" class="size-64 rounded-full border-2 border-neon-500/60 shadow-[0_0_18px_rgb(217_70_239_/_0.3)] object-cover" />
-      } @else {
-        <img class="size-64 rounded-full border-2 border-neon-500/60 shadow-[0_0_18px_rgb(217_70_239_/_0.3)] object-cover" [src]="defaultAvatar" alt="Avatar"/>
-      }
+      <label
+        for="avatarPicker"
+        [title]="'Portal.AvatarUpload' | translate"
+        class="cursor-pointer rounded-full border-2 border-neon-500/60 shadow-[0_0_18px_rgb(217_70_239_/_0.3)] transition hover:border-neon-400 hover:shadow-[0_0_24px_rgb(217_70_239_/_0.5)] active:scale-[0.97]">
+        @if (profileForm.get('avatar')?.value) {
+          <img [src]="profileForm.get('avatar')?.value" alt="Avatar" class="size-64 rounded-full object-cover" />
+        } @else {
+          <img class="size-64 rounded-full object-cover" [src]="defaultAvatar" alt="Avatar"/>
+        }
+      </label>
     </div>
+    @if (sizeTooLarge()) {
+      <div class="text-center text-rose-400">{{ "Portal.AvatarUploadSizeError" | translate }}</div>
+    }
+    <input id="avatarPicker" type="file" class="hidden" accept=".png,.jpg,.jpeg" (change)="onAvatarChange($event)" />
 
     <fieldset class="mb-3">
       <label for="nickName" class="mb-1 block text-lg font-medium tracking-wide text-zinc-400">
@@ -31,19 +40,6 @@
         formControlName="nickName"
         [class]="inputClass(profileForm.get('nickName'))"/>
       <mg-form-error [control]="profileForm.get('nickName')" error="required" message="Portal.Required"></mg-form-error>
-    </fieldset>
-    <fieldset class="mb-3">
-      <label for="avatar" class="mb-1 block text-lg font-medium tracking-wide text-zinc-400">{{ "Portal.AvatarUpload" | translate }}</label>
-      @if (sizeTooLarge()) {
-        <div class="text-rose-400 mb-2">{{ "Portal.AvatarUploadSizeError" | translate }}</div>
-      }
-      <input
-        type="file"
-        id="avatar"
-        name="avatar"
-        [class]="inputClass(profileForm.get('avatar'))"
-        accept=".png,.jpg,.jpeg"
-        (change)="onAvatarChange($event)"/>
     </fieldset>
     <fieldset class="mb-3">
       <label for="language" class="mb-1 block text-lg font-medium tracking-wide text-zinc-400">{{ "Portal.Language" | translate }}</label>
@@ -61,7 +57,7 @@
       </label>
       <input
         type="range"
-        class="w-full"
+        class="w-full accent-neon-500"
         id="timeToChooseQuestionByPlayers"
         name="timeToChooseQuestionByPlayers"
         min="5"
@@ -72,7 +68,7 @@
       <label for="timeToAnswerQuestion" class="mb-1 block text-lg font-medium tracking-wide text-zinc-400">{{ "Portal.TimeToAnswerAQuestion" | translate }} ({{profileForm.get('timeToAnswerQuestion')?.value}})</label>
       <input
         type="range"
-        class="w-full"
+        class="w-full accent-neon-500"
         id="timeToAnswerQuestion"
         name="timeToAnswerQuestion"
         min="5"
@@ -83,7 +79,7 @@
       <label for="timeToGiveSecretQuestionAway" class="mb-1 block text-lg font-medium tracking-wide text-zinc-400">{{ "Portal.TimeToGiveASecretQuestionAway" | translate }} ({{profileForm.get('timeToGiveSecretQuestionAway')?.value}})</label>
       <input
         type="range"
-        class="w-full"
+        class="w-full accent-neon-500"
         id="timeToGiveSecretQuestionAway"
         name="timeToGiveSecretQuestionAway"
         min="5"
@@ -94,7 +90,7 @@
       <label for="timeToMakeABet" class="mb-1 block text-lg font-medium tracking-wide text-zinc-400">{{ "Portal.TimeToMakeABet" | translate }} ({{profileForm.get('timeToMakeABet')?.value}})</label>
       <input
         type="range"
-        class="w-full"
+        class="w-full accent-neon-500"
         id="timeToMakeABet"
         name="timeToMakeABet"
         min="5"
@@ -105,7 +101,7 @@
       <label for="timeToSelectFinalTheme" class="mb-1 block text-lg font-medium tracking-wide text-zinc-400">{{ "Portal.TimeToSelectAFinalTheme" | translate }} ({{profileForm.get('timeToSelectFinalTheme')?.value}})</label>
       <input
         type="range"
-        class="w-full"
+        class="w-full accent-neon-500"
         id="timeToSelectFinalTheme"
         name="timeToSelectFinalTheme"
         min="5"
@@ -116,18 +112,12 @@
       <label for="timeToThinkOnFinalQuestion" class="mb-1 block text-lg font-medium tracking-wide text-zinc-400">{{ "Portal.TimeToThinkOnFinalQuestion" | translate }} ({{profileForm.get('timeToThinkOnFinalQuestion')?.value}})</label>
       <input
         type="range"
-        class="w-full"
+        class="w-full accent-neon-500"
         id="timeToThinkOnFinalQuestion"
         name="timeToThinkOnFinalQuestion"
         min="5"
         max="60"
         formControlName="timeToThinkOnFinalQuestion" />
-    </fieldset>
-    <fieldset class="mb-3">
-      <button
-        type="submit"
-        [class]="btnClass('primary')"
-        [disabled]="profileForm.invalid || !profileForm.dirty">{{ "Portal.Save" | translate }}</button>
     </fieldset>
   </form>
 }

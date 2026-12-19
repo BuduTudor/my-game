@@ -35,7 +35,6 @@
     "Register": "Зарегистрироваться",
     "PasswordsDoNotMatchError": "Пароли не совпадают",
     "PasswordLengthError": "Пароль должен быть длиной как минимум {{requiredLength}} знаков",
-    "Save": "Сохранить",
     "NickName": "Никнейм",
     "AvatarUpload": "Аватар (Макс 1МБ)",
     "AvatarUploadSizeError": "Размер выбранного файла слишком большой",
@@ -71,7 +70,6 @@
     "FailedToSaveProfile": "Не удалось сохранить профиль",
     "FailedToSignOut": "Не удалось выйти из аккаунта",
     "FailedToRegister": "Не удалось зарегистрироваться",
-    "ProfileSaved": "Профиль сохранен",
     "Required": "Обязательное поле",
     "InvalidEmail": "Неверный адрес электронной почты",
     "FailedToLoadPackages": "Не удалось загрузить пакеты",
@@ -141,7 +139,8 @@
     "Price": "Цена",
     "Theme": "Тема",
     "Comments": "Комментарии",
-    "CommandFailed": "Команда не выполнена. Попробуйте ещё раз"
+    "CommandFailed": "Команда не выполнена. Попробуйте ещё раз",
+    "Volume": "Громкость"
   },
   "common": { "yes": "Да", "no": "Нет" },
   "modals": { "confirmation": { "title": "Вы уверены, что хотите выполнить эту операцию?" } }
