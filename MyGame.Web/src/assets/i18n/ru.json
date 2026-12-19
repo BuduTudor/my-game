@@ -85,6 +85,14 @@
     "FailedToReadAvatarFile": "Не удалось прочитать выбранный файл"
   },
   "Game": {
+    "FinalResults": "Финальные результаты",
+    "CorrectAnswers": "Верных ответов",
+    "IncorrectAnswers": "Неверных ответов",
+    "PointsGained": "Набрано очков",
+    "PointsLost": "Потеряно очков",
+    "ShowmanAdjustment": "Правки ведущего",
+    "FinalScore": "Итоговый счёт",
+    "CouldNotLoadStatistics": "Не удалось загрузить статистику",
     "RightAnswer": "Правильный ответ",
     "Correct": "Верно",
     "Wrong": "Неверно",

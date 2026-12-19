@@ -30,4 +30,10 @@ public class SessionsController(IMediator mediator)
     {
         return await Mediator.Send(new GetSessionDetailsQuery(sessionId), cancellationToken);
     }
+
+    [HttpGet("{sessionId:guid}/statistics")]
+    public async Task<ActionResult<SessionStatistics?>> GetSessionStatistics(Guid sessionId, CancellationToken cancellationToken = default)
+    {
+        return await Mediator.Send(new GetSessionStatisticsQuery(sessionId), cancellationToken);
+    }
 }

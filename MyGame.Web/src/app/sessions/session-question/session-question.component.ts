@@ -88,9 +88,10 @@ export class SessionQuestionComponent {
     this.profileService.language();
 
     const question = this.question();
+    const state = this.sessionStateService.state();
     if (question == null) return '';
 
-    let result = this.translateService.instant('Game.Price') + ': ' + question.DisplayPrice;
+    let result = this.translateService.instant('Game.Price') + ': ' + state.QuestionPrice
     if (question.Theme != null)
       result += ' - ' + this.translateService.instant('Game.Theme') + ': ' + question.Theme;
     if (question.Comments != null)

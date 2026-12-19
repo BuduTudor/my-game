@@ -1,0 +1,73 @@
+@if (visible()) {
+  <div class="flex h-full w-full flex-col items-center gap-4 overflow-auto px-6 py-4">
+    <h1 class="text-3xl font-display font-bold text-zinc-100 break-words [text-shadow:0_0_18px_rgb(217_70_239_/_0.35)]">
+      {{ "Game.FinalResults" | translate }}
+    </h1>
+
+    @if (statistics() != null) {
+      <div class="grid w-full max-w-5xl grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        @for (player of statistics()!.players; track player.playerId) {
+          <div class="rounded-xl border border-white/10 bg-zinc-900/70 p-4 shadow-xl backdrop-blur-sm">
+            <div class="flex items-center gap-3 border-b border-white/10 pb-3">
+              <img
+                [src]="avatar(player)"
+                [attr.alt]="player.name"
+                class="size-10 rounded-full border-2 border-white/20 object-cover" />
+              <span class="flex-1 text-lg font-semibold text-zinc-200 break-words">{{ player.name }}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-3">
+              <div class="rounded-lg border border-white/10 bg-white/[0.03] px-2 py-2 text-center">
+                <div class="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">
+                  {{ "Game.CorrectAnswers" | translate }}
+                </div>
+                <div [class]="goodClass(player.correctAnswers)">{{ player.correctAnswers }}</div>
+              </div>
+              <div class="rounded-lg border border-white/10 bg-white/[0.03] px-2 py-2 text-center">
+                <div class="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">
+                  {{ "Game.IncorrectAnswers" | translate }}
+                </div>
+                <div [class]="badClass(player.incorrectAnswers)">{{ player.incorrectAnswers }}</div>
+              </div>
+              <div class="rounded-lg border border-white/10 bg-white/[0.03] px-2 py-2 text-center">
+                <div class="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">
+                  {{ "Game.PointsGained" | translate }}
+                </div>
+                <div [class]="goodClass(player.pointsGained)">{{ player.pointsGained }}</div>
+              </div>
+              <div class="rounded-lg border border-white/10 bg-white/[0.03] px-2 py-2 text-center">
+                <div class="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">
+                  {{ "Game.PointsLost" | translate }}
+                </div>
+                <div [class]="badClass(player.pointsLost)">{{ player.pointsLost }}</div>
+              </div>
+              <div class="rounded-lg border border-white/10 bg-white/[0.03] px-2 py-2 text-center">
+                <div class="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">
+                  {{ "Game.ShowmanAdjustment" | translate }}
+                </div>
+                <div [class]="signedClass(player.showmanAdjustment)">{{ formatSigned(player.showmanAdjustment) }}</div>
+              </div>
+              <div class="rounded-lg border border-white/10 bg-white/[0.03] px-2 py-2 text-center">
+                <div class="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">
+                  {{ "Game.FinalScore" | translate }}
+                </div>
+                <div [class]="signedClass(player.finalScore)">{{ player.finalScore }}</div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="w-full max-w-5xl animate-pulse rounded-xl border border-white/10 bg-zinc-900/70 p-4 shadow-xl">
+        <div class="h-10 w-2/3 rounded bg-zinc-800"></div>
+        <div class="mt-3 grid grid-cols-3 gap-2">
+          <div class="h-16 rounded-lg bg-zinc-800"></div>
+          <div class="h-16 rounded-lg bg-zinc-800"></div>
+          <div class="h-16 rounded-lg bg-zinc-800"></div>
+          <div class="h-16 rounded-lg bg-zinc-800"></div>
+          <div class="h-16 rounded-lg bg-zinc-800"></div>
+          <div class="h-16 rounded-lg bg-zinc-800"></div>
+        </div>
+      </div>
+    }
+  </div>
+}

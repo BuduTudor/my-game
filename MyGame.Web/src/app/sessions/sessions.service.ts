@@ -5,6 +5,7 @@ import { inject, Injectable } from "@angular/core";
 import { SessionsListItem } from "@/src/app/sessions/models/sessions-list-item";
 import { CreateSessionCommand } from "@/src/app/sessions/models/create-session-command";
 import { SessionDetails } from "@/src/app/sessions/models/session-details";
+import { SessionStatistics } from "@/src/app/sessions/models/session-statistics";
 
 @Injectable({
   providedIn: 'root'
@@ -22,5 +23,9 @@ export class SessionsService {
 
   getSessionDetails(sessionId: string): Observable<SessionDetails> {
     return this.httpClient.get<SessionDetails>(`${environment.apiUrl}sessions/${sessionId}`);
+  }
+
+  getSessionStatistics(sessionId: string): Observable<SessionStatistics> {
+    return this.httpClient.get<SessionStatistics>(`${environment.apiUrl}sessions/${sessionId}/statistics`);
   }
 }

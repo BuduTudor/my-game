@@ -34,6 +34,7 @@ import {
 import { SessionNoQuestionComponent } from "@/src/app/sessions/session-no-question/session-no-question.component";
 import { SessionPlayerAnswerComponent } from "@/src/app/sessions/session-player-answer/session-player-answer.component";
 import { SessionThemeRemovalComponent } from "@/src/app/sessions/session-theme-removal/session-theme-removal.component";
+import { SessionFinalResultsComponent } from "@/src/app/sessions/session-final-results/session-final-results.component";
 import { ToastService } from "@/src/app/shared/toasts/toast.service";
 import { PackagesService } from "@/src/app/packages/packages.service";
 import { ModalService } from "@/src/app/shared/modals/modal.service";
@@ -59,7 +60,8 @@ import { ModalService } from "@/src/app/shared/modals/modal.service";
     SessionBettingComponent,
     SessionNoQuestionComponent,
     SessionPlayerAnswerComponent,
-    SessionThemeRemovalComponent
+    SessionThemeRemovalComponent,
+    SessionFinalResultsComponent
   ]
 })
 export class SessionComponent implements OnInit, OnDestroy {

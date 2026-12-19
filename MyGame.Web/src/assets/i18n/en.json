@@ -87,6 +87,14 @@
     "FailedToReadAvatarFile": "Failed to read the selected file"
   },
   "Game": {
+    "FinalResults": "Final Results",
+    "CorrectAnswers": "Correct Answers",
+    "IncorrectAnswers": "Wrong Answers",
+    "PointsGained": "Points Gained",
+    "PointsLost": "Points Lost",
+    "ShowmanAdjustment": "Showman Adjustments",
+    "FinalScore": "Final Score",
+    "CouldNotLoadStatistics": "Could not load the statistics",
     "RightAnswer": "Right Answer",
     "Correct": "Correct",
     "Wrong": "Wrong",
