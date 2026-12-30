@@ -128,11 +128,11 @@ export class SessionPlayerComponent {
     return player.BetAmount != null ? (isFinalRound ? '#####' : (player.FullSend ? 'Full Send' : player.BetAmount.toString())) : '';
   });
   protected readonly avatarStateClass = computed(() => {
-    if (this.answeredIncorrectly()) return 'border-4 border-[#f43f5e] shadow-[0_0_25px_#f43f5e]';
-    if (this.answeredCorrectly()) return 'border-4 border-[#34d399] shadow-[0_0_25px_#34d399]';
-    if (this.passed()) return 'border-4 border-[#8b8f9b] shadow-[0_0_25px_#8b8f9b]';
-    if (this.hasIntention()) return 'border-4 border-[#ff8366] shadow-[0_0_25px_#ff8366]';
-    if (this.canBeSelectedByMe()) return 'border-4 border-neon-400 hover:border-white hover:shadow-[0_0_25px_#fff] cursor-pointer';
+    if (this.answeredIncorrectly()) return 'border-4 border-[#f43f5e] shadow-[0_0_50px_#f43f5e]';
+    if (this.answeredCorrectly()) return 'border-4 border-[#34d399] shadow-[0_0_50px_#34d399]';
+    if (this.passed()) return 'border-4 border-[#8b8f9b] shadow-[0_0_50px_#8b8f9b]';
+    if (this.hasIntention()) return 'border-4 border-[#ff8366] shadow-[0_0_50px_#ff8366]';
+    if (this.canBeSelectedByMe()) return 'border-4 border-neon-400 hover:border-white hover:shadow-[0_0_50px_#fff] cursor-pointer';
     if (this.canBeSelectedByActor()) return 'border-4 border-neon-400';
     if (this.isSelecting()) return 'border-4 border-[#1dd6d4] shadow-[0_0_50px_#1dd6d4]';
     return 'border border-white/20';
